@@ -1,0 +1,196 @@
+nav {
+  padding: 10px 3px 13px;
+}
+nav button {
+  font-size: 11px;
+  min-width: 0;
+}
+nav button:nth-child(3) {
+  flex: 1.32;
+}
+nav i {
+  width: 44px;
+}
+.colHead {
+  margin-bottom: 15px;
+}
+.colHead h1 {
+  font-size: 28px;
+  letter-spacing: -1.2px;
+}
+.round,
+.message {
+  background: #e1ede5;
+  color: #006753;
+  width: 44px;
+  border-radius: 50%;
+  position: relative;
+  flex: none;
+}
+.round u {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ed8c43;
+  border: 1px solid white;
+}
+.dueHero {
+  padding: 15px 20px 18px;
+}
+.dueHero strong {
+  color: #e1ff9f;
+  margin: 0 0 7px;
+  font-size: 36px;
+}
+.dueHero small {
+  margin: 0;
+}
+.arcs {
+  position: absolute;
+  z-index: -1;
+  width: 230px;
+  height: 230px;
+  right: -112px;
+  top: -35px;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 6px,
+    #c4fd882e 6px 7px
+  );
+  mask-image: linear-gradient(135deg, #000, transparent 75%);
+}
+.split {
+  display: flex;
+  border-top: 1px solid #ffffff30;
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.split button {
+  flex: 1;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 17px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.split button + button {
+  border-left: 1px solid #ffffff30;
+  padding-left: 18px;
+}
+.followHeading {
+  margin: 19px 0 9px;
+}
+.followHeading h2 {
+  margin: 0;
+}
+.filters {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+.filters button {
+  font-size: 13px;
+  min-height: 36px;
+  flex: auto;
+  padding: 0 8px;
+  border-radius: 20px;
+  background: #e8ede8;
+  color: #405b52;
+}
+.filters [aria-pressed="true"] {
+  background: #005c4c;
+  color: white;
+}
+.follow,
+.who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.follow {
+  padding: 11px 0;
+  border-bottom: 1px solid #dfe7e2;
+}
+.follow:last-child {
+  border: 0;
+}
+.who {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  font-size: 14px;
+}
+.who span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.who i {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+.who b {
+  letter-spacing: -0.4px;
+}
+.who small {
+  font-size: 12px;
+  font-weight: 550;
+}
+.due1 {
+  color: #a63c1c;
+}
+.due2 {
+  color: #875200;
+}
+.due3 {
+  color: #006753;
+}
+.message {
+  background: white;
+  border: 1px solid #dbe5df;
+}
+.message svg {
+  width: 19px;
+}
+.termsBox {
+  background: white;
+  border: 1px solid #dde5df;
+  border-radius: 18px;
+  padding: 10px 16px;
+}
+.termsBox h2 {
+  margin: 0;
+}
+.termsBox .line {
+  padding: 6px 0;
+}
+.termsBox progress {
+  width: 100%;
+  accent-color: #006753;
+}
+@media (max-width: 365px) {
+  nav button {
+    font-size: 10px;
+  }
+  .who i {
+    display: none;
+  }
+  .filters button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .dueHero {
+    padding: 14px;
+  }
+  .dueHero strong {
+    font-size: 31px;
+  }
+  .split button {
+    font-size: 15px;
+  }
+}

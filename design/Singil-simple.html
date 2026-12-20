@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Singil · Design prototype</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font: 15px system-ui;
+      color: #132f2b;
+    }
+    main {
+      margin: auto;
+      max-width: 402px;
+      height: 756px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #f7f8f5;
+      color: #132f2b;
+      border: 1px solid #dde3dd;
+      --g: #006753;
+      --m: #61736e;
+    }
+    article {
+      overflow: auto;
+      padding: 20px;
+      flex: 1;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+    }
+    button {
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 650;
+      min-height: 44px;
+    }
+    button:active {
+      opacity: 0.65;
+    }
+    header,
+    .row,
+    aside,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      margin-bottom: 19px;
+      min-height: 44px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 25px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.6px;
+    }
+    small {
+      display: block;
+      font-size: 13px;
+      color: var(--m);
+      margin-top: 4px;
+      font-weight: 450;
+    }
+    i {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #e3eee7;
+      color: var(--g);
+      font: 700 14px system-ui;
+      flex-shrink: 0;
+    }
+    .brand {
+      background: #004c40;
+      color: #dfff85;
+      border-radius: 13px;
+      transform: rotate(-6deg);
+    }
+    section {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(110deg, #003f36, #00624d);
+      color: white;
+      padding: 18px 21px 22px;
+      border-radius: 24px;
+    }
+    section > svg {
+      position: absolute;
+      bottom: -8px;
+      right: -10px;
+      z-index: -1;
+    }
+    section small {
+      color: #d1eee4;
+    }
+    strong {
+      display: block;
+      font-size: clamp(30px, 9vw, 39px);
+      letter-spacing: -1.6px;
+      margin: 2px 0 11px;
+      font-weight: 650;
+    }
+    section button {
+      width: 44px;
+      color: #daf5e9;
+    }
+    section .line {
+      margin-top: -6px;
+    }
+    aside {
+      margin: 14px 0;
+    }
+    aside button,
+    .primary {
+      background: #005c4c;
+      color: white;
+      border-radius: 16px;
+      flex: 1;
+      min-height: 54px;
+      font-size: 14px;
+    }
+    .lime {
+      background: #d6f783;
+      color: #15392d;
+    }
+    .warm {
+      background: #ffebd5;
+      color: #97430d;
+    }
+    .panel {
+      padding: 16px;
+      border: 1px solid #e1e6e1;
+      border-radius: 18px;
+      background: white;
+    }
+    .panel > div {
+      flex: 1;
+    }
+    .panel b {
+      display: block;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+    .panel small {
+      margin: 0;
+    }
+    .panel > div + div {
+      border-left: 1px solid #e1e6e1;
+      padding-left: 16px;
+    }
+    .link {
+      color: var(--g);
+      font-size: 14px;
+    }
+    .row {
+      width: 100%;
+      text-align: left;
+      padding: 13px 0;
+      border-bottom: 1px solid #e3e9e4;
+      font-size: 14px;
+    }
+    .row span {
+      flex: 1;
+      font-weight: 650;
+    }
+    .green {
+      color: var(--g);
+    }
+    nav {
+      background: white;
+      border-top: 1px solid #e4e9e6;
+      padding: 10px 14px 15px;
+    }
+    nav button {
+      flex: 1;
+      flex-direction: column;
+      font-size: 12px;
+      color: var(--m);
+      gap: 4px;
+    }
+    nav .active {
+      color: #005a48;
+    }
+    nav i {
+      height: 31px;
+      width: 58px;
+      border-radius: 22px;
+      background: transparent;
+      color: inherit;
+    }
+    .active i {
+      background: #dff5ad;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      background: white;
+      border: 1px solid #d6e1db;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+    .primary {
+      width: 100%;
+      margin: 18px 0;
+      background: #005c4c;
+    }
+    .primary:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 20px 0 8px;
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .chips button {
+      padding: 0 12px;
+      background: #e4efe8;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    .sticky {
+      position: sticky;
+      top: -20px;
+      background: #f7f8f5;
+      padding: 12px 0;
+    }
+    .detail {
+      padding: 14px 0;
+    }
+    .center {
+      text-align: center;
+      margin: 44px 0 26px;
+    }
+    .center i {
+      margin: 0 auto 16px;
+      background: #d6f783;
+      width: 60px;
+      height: 60px;
+    }
+    #amount {
+      font-size: 32px;
+      font-weight: 650;
+    }
+    .error {
+      color: #a43b16;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted-foreground, #75827f);
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    footer button {
+      display: inline;
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    main {
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      margin-bottom: 15px;
+    }
+    .brand {
+      border-radius: 14px;
+      color: #dbff84;
+    }
+    header h1 {
+      font-size: 28px;
+      letter-spacing: -1.4px;
+    }
+    section {
+      background: linear-gradient(115deg, #003a35 10%, #006452);
+      box-shadow: 0 7px 15px #004b3614;
+    }
+    section strong {
+      font-size: clamp(32px, 10vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -1.7px;
+      margin: 3px 0 16px;
+    }
+    section strong em {
+      font-size: 0.68em;
+      color: #cbebdc;
+      font-style: normal;
+      letter-spacing: -0.8px;
+    }
+    section small {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    section small svg,
+    .panel small svg {
+      width: 16px;
+      height: 16px;
+    }
+    section > svg {
+      pointer-events: none;
+      right: -25px;
+      bottom: -2px;
+    }
+    .panel small {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .panel small svg {
+      color: var(--g);
+    }
+    .panel > div + div small svg {
+      color: #a14d14;
+    }
+    .panel b {
+      font-size: 19px;
+      letter-spacing: -0.45px;
+    }
+    .panel > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .row {
+      font-size: 15px;
+      gap: 12px;
+    }
+    .row b {
+      letter-spacing: -0.35px;
+    }
+    .row:last-child {
+      border-bottom: 0;
+    }
+    .row i {
+      width: 39px;
+      height: 39px;
+    }
+    .row small {
+      font-size: 12px;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #4fa28c;
+      outline-offset: 2px;
+    }
+    .sticky svg {
+      position: absolute;
+      left: 13px;
+      top: 26px;
+      color: var(--m);
+    }
+    .sticky input {
+      padding-left: 43px;
+    }
+    .entry {
+      position: relative;
+    }
+    .entry span {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 26px;
+      color: var(--g);
+    }
+    #amount {
+      padding-left: 46px;
+      letter-spacing: -1px;
+    }
+    .chips button.selected {
+      background: #005c4c;
+      color: white;
+    }
+    .chips button {
+      flex: auto;
+      padding: 0 9px;
+    }
+    #balance {
+      margin-top: 18px;
+      background: #e6f1e9;
+      padding: 4px 15px;
+      border-radius: 16px;
+    }
+    #balance .error {
+      padding: 13px 0;
+    }
+    .primary + .link {
+      width: 100%;
+    }
+    .panel .detail + .detail {
+      padding-left: 0;
+      border: 0;
+      border-top: 1px dashed #ccd9d1;
+      color: var(--g);
+    }
+    @media (max-width: 365px) {
+      article {
+        padding: 16px;
+      }
+      .row {
+        gap: 8px;
+        font-size: 14px;
+      }
+      .panel {
+        padding: 12px;
+      }
+      .panel b {
+        font-size: 16px;
+      }
+      .panel small {
+        font-size: 12px;
+      }
+      .panel > div + div {
+        padding-left: 10px;
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    nav {
+      gap: 0;
+      padding-inline: 4px;
+    }
+    nav i {
+      width: 48px;
+    }
+    nav button {
+      font-size: 11px;
+    }
+    .ticket {
+      background: white;
+      border: 1px solid #dde5df;
+      border-radius: 22px;
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .ticket .line {
+      padding: 12px 0;
+      border-bottom: 1px dashed #d2ddd6;
+      font-size: 14px;
+    }
+    .ticket .line:last-child {
+      border: none;
+    }
+    .mini {
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      font-weight: 750;
+      color: #50736b;
+      margin: 24px 0 6px;
+    }
+    .hint {
+      line-height: 1.5;
+      font-size: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #e6efe9;
+      color: #35574c;
+    }
+    .danger {
+      background: #a13821;
+      color: white;
+    }
+    .dangerText {
+      color: #a13821;
+      width: 100%;
+    }
+    .focus {
+      text-align: center;
+      padding: 24px 10px;
+      background: radial-gradient(ellipse at top right, #176c50, #003f36 75%);
+    }
+    .focus i {
+      margin: 0 auto 12px;
+    }
+    .focus strong {
+      margin: 8px 0;
+    }
+    .focus small {
+      justify-content: center;
+    }
+    .shortcuts {
+      max-width: 402px;
+      margin: 0 auto 10px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .shortcuts button {
+      padding: 0 10px;
+      min-height: 36px;
+      background: #e4eee7;
+      color: #12483b;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .shortcuts button[aria-pressed="true"] {
+      background: #004c40;
+      color: white;
+    }
+    .row span {
+      overflow-wrap: anywhere;
+    }
+    .row small {
+      line-height: 1.45;
+    }
+    textarea {
+      font: inherit;
+      resize: vertical;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #bfd4c8;
+      border-radius: 12px;
+      background: white;
+      color: #153d32;
+    }
+    .optional {
+      margin: 14px 0;
+      border: 1px solid #d8e3da;
+      background: white;
+      border-radius: 16px;
+      padding: 6px 14px;
+    }
+    .optional button {
+      font-size: 14px;
+    }
+    .optional input {
+      margin-bottom: 10px;
+      color-scheme: light;
+    }
+    .late {
+      color: #a33b19;
+      font-weight: 650;
+    }
+    .remind {
+      background: #e0eee6;
+      color: #005b48;
+      width: 100%;
+      margin-bottom: 18px;
+    }
+    .optional small {
+      margin: 0;
+    }
+    .optional svg {
+      flex: none;
+    }
+    .dateLabel {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .dateLabel em {
+      font-weight: 400;
+      color: #60736a;
+      font-style: normal;
+    }
+    .entry + .chips {
+      margin-bottom: 14px;
+    }
+    #balance {
+      margin-top: 14px;
+    }
+    header h2 {
+      text-align: center;
+    }
+    .row span {
+      min-width: 0;
+    }
+  </style>
+  <main></main>
+  <footer>
+    Sample data　·　<button onclick="resetDemo()">Reset demo</button>
+  </footer>
+  <script>
+    (() => {
+      const svg = (body) =>
+        `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+      window.icons = {
+        home: svg(
+          '<path d="M3 10.5a3 3 0 0 1 1.1-2.3l6-4.9a3 3 0 0 1 3.8 0l6 4.9a3 3 0 0 1 1.1 2.3V18a3 3 0 0 1-3 3h-3.5v-5a2.5 2.5 0 0 0-5 0v5H6a3 3 0 0 1-3-3Z"/>',
+        ),
+        users: svg(
+          '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1c0-3 2.9-5 6.5-5s6.5 2 6.5 5v1M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.5 14.5c2.5.8 4 2.4 4 4.5v1"/>',
+        ),
+        history: svg(
+          '<path d="M3 4.5V10h5.5M3.2 10a9 9 0 1 1 .6 5.7M12 7.5V12l3 2"/>',
+        ),
+        plus: svg('<path d="M12 4v16M4 12h16"/>'),
+        down: svg('<path d="M12 4v16m-6.5-6.5L12 20l6.5-6.5"/>'),
+        up: svg('<path d="M12 20V4m-6.5 6.5L12 4l6.5 6.5"/>'),
+        back: svg('<path d="M20 12H4m6.5-6.5L4 12l6.5 6.5"/>'),
+        search: svg(
+          '<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/>',
+        ),
+        check: svg('<path d="m4.5 12.5 5 5 10-11"/>'),
+        eye: svg(
+          '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        ),
+        hidden: svg(
+          '<path d="m3 3 18 18M9.5 5.3Q10.7 5 12 5c6.5 0 10 7 10 7s-.9 1.8-2.7 3.6M16.5 18Q14.4 19 12 19C5.5 19 2 12 2 12s1.5-3 4.5-5M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+        ),
+        right: svg('<path d="m9 5.5 6.5 6.5L9 18.5"/>'),
+        receipt: svg(
+          '<path d="M4.5 21V5.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3V21L17 19l-2.5 2-2.5-2-2.5 2L7 19Z M8.5 8h7m-7 4h4m3 0h.1"/>',
+        ),
+      };
+    })();
+    const I = window.icons,
+      root = document.querySelector("main"),
+      money = (n) =>
+        "₱" +
+        (n / 100).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+    let people,
+      events,
+      mask = false,
+      q = "",
+      who = 0,
+      mode = 0,
+      draft = 0,
+      tab = 0;
+    function resetDemo() {
+      people = [
+        ["Ana Reyes", "4231", 125000],
+        ["Ben Cruz", "9102", 68000],
+        ["Mila Santos", "3825", 0],
+        ["Liza Garcia", "5634", 234050],
+        ["Jose Ramos", "1278", 85000],
+      ];
+      events = [
+        [0, -25000, "10:42 AM"],
+        [1, 18000, "9:30 AM"],
+        [2, -50000, "8:15 AM"],
+        [3, 4050, "8:02 AM"],
+        [4, 85000, "Yesterday"],
+        [0, 150000, "Yesterday"],
+        [3, 230000, "Yesterday"],
+        [2, 50000, "Yesterday"],
+        [1, 50000, "Yesterday"],
+      ];
+      q = "";
+      mask = false;
+      resetSecurity();
+      resetBackup();
+      events[4].due = "2026-12-18";
+      events[6].due = "2026-12-25";
+      tab = 1;
+      edit(0, 1, 0);
+    }
+    const btn = (text, fn, cls = "") =>
+      '<button class="' + cls + '" onclick="' + fn + '">' + text + "</button>";
+    const screenHeader = (title, back) =>
+      "<header>" +
+      btn(I.back + " Back", back, "link") +
+      "<h2>" +
+      title +
+      "</h2><div></div></header>";
+    function render(body) {
+      root.innerHTML =
+        "<article>" +
+        body +
+        "</article><nav>" +
+        ["Home", "Customers", "Activity", "Settings"]
+          .map((x, j) =>
+            btn(
+              "<i>" +
+                I[["home", "users", "history", "settings"][j]] +
+                "</i>" +
+                x,
+              ["home()", "list(0)", "activity()", "settings()"][j],
+              tab === j || (tab < 0 && j === 3) ? "active" : "",
+            ),
+          )
+          .join("") +
+        "</nav>";
+    }
+    const total = () => people.reduce((a, p) => a + p[2], 0),
+      cash = (n) => (mask ? "••••" : money(n));
+    function historyRows(arr) {
+      return arr
+        .map((e) => {
+          const [j, n, time] = e;
+          return btn(
+            '<i class="' +
+              (n > 0 ? "warm" : "") +
+              '">' +
+              (n > 0 ? I.up : I.down) +
+              "</i><span>" +
+              people[j][0] +
+              "<small>" +
+              (e.voided
+                ? "Voided"
+                : e.reversal
+                  ? "Reversal"
+                  : n > 0
+                    ? "Utang"
+                    : "Bayad") +
+              " · " +
+              time +
+              '</small></span><b class="' +
+              (n > 0 ? "" : "green") +
+              '">' +
+              (n > 0 ? "+" : "−") +
+              cash(Math.abs(n)) +
+              "</b>",
+            "details(" + events.indexOf(e) + ")",
+            "row",
+          );
+        })
+        .join("");
+    }
+    function home() {
+      tab = 0;
+      let today = events.filter(
+          (e) => e[2] !== "Yesterday" && !e.voided && !e.reversal,
+        ),
+        sum = (s) => today.reduce((a, e) => a + Math.max(0, s * e[1]), 0);
+      render(
+        '<header><div class="line"><i class="brand">' +
+          I.receipt +
+          '</i><h1>Singil</h1></div><small>Sunday, Dec 20</small></header><section><div class="line">Total to collect<button aria-label="Toggle amounts" onclick="mask=!mask;home()">' +
+          (mask ? I.hidden : I.eye) +
+          "</button></div><strong>" +
+          cash(total()).replace(/(\.\d{2})$/, "<em>$1</em>") +
+          "</strong><small>" +
+          I.users +
+          people.filter((p) => p[2]).length +
+          ' customers with a balance</small><svg width="165" height="120" aria-hidden="true">' +
+          Array.from(
+            { length: 18 },
+            (_, j) =>
+              '<path d="M ' +
+              j * 5 +
+              " 130 Q 72 " +
+              (120 + j * 2) +
+              " 107 " +
+              (56 + j * 3) +
+              " T 190 " +
+              (4 + j * 4) +
+              '" fill="none" stroke="#bded85" opacity=".38"/>',
+          ).join("") +
+          "</svg></section><aside>" +
+          btn(I.plus + " Add utang", "list(1)") +
+          btn(I.down + " Bayad", "list(-1)", "lime") +
+          '</aside><div class="panel line"><div><small>' +
+          I.down +
+          'Bayad today</small><b class="green">' +
+          cash(sum(-1)) +
+          "</b></div><div><small>" +
+          I.up +
+          "Utang today</small><b>" +
+          cash(sum(1)) +
+          '</b></div></div><div class="line" style="margin-top:14px"><h2>Recent activity</h2>' +
+          btn("View all " + I.right, "activity()", "link") +
+          "</div>" +
+          historyRows(events.slice(0, 3)),
+      );
+    }
+    function activity() {
+      tab = 2;
+      render("<header><h1>Activity</h1></header>" + historyRows(events));
+    }
+    function person(j) {
+      let [name, phone] = people[j];
+      return (
+        "<i>" +
+        name
+          .split(" ")
+          .map((s) => s[0])
+          .join("") +
+        "</i><span>" +
+        name +
+        "<small>09•• ••• " +
+        phone +
+        "</small></span>"
+      );
+    }
+    function list(m) {
+      tab = 1;
+      mode = m;
+      render(
+        (m
+          ? screenHeader(m > 0 ? "Add utang" : "Record bayad", "home()") +
+            "<h2>Choose customer</h2>"
+          : "<h1>Customers</h1>") +
+          '<div class="sticky">' +
+          I.search +
+          '<input type="search" aria-label="Search customers" placeholder="Search name or last 4 digits" oninput="q=this.value;rows()"></div><div id="rows"></div>',
+      );
+      document.querySelector("input").value = q;
+      rows();
+    }
+    function rows() {
+      document.querySelector("#rows").innerHTML =
+        people
+          .map(([name, phone, b], j) =>
+            (mode < 0 && !b) ||
+            !(name + " " + phone).toLowerCase().includes(q.toLowerCase().trim())
+              ? ""
+              : btn(
+                  person(j).replace("</span>", dueLine(j) + "</span>") +
+                    (b ? cash(b) : "Paid") +
+                    I.right,
+                  mode
+                    ? "edit(" + j + "," + mode + ",0)"
+                    : "profile(" + j + ")",
+                  "row",
+                ),
+          )
+          .join("") || "<small>No matches. Try another name or number.</small>";
+    }
+    function profile(j) {
+      who = j;
+      render(
+        screenHeader("Customer", ["home()", "list(0)", "activity()"][tab]) +
+          '<div class="row">' +
+          person(j) +
+          btn("Edit", "editProfile()", "link") +
+          "</div><label>Remaining balance</label><strong>" +
+          money(people[j][2]) +
+          "</strong>" +
+          dueLine(j) +
+          "<aside>" +
+          btn(I.plus + " Add utang", "edit(who,1,0)") +
+          (people[j][2]
+            ? btn(I.down + " Bayad", "edit(who,-1,0)", "lime")
+            : "") +
+          "</aside>" +
+          (people[j][2] ? btn("Remind", "reminder(" + j + ")", "remind") : "") +
+          "<h2>History</h2>" +
+          historyRows(events.filter((e) => e[0] === j)),
+      );
+    }
+    function edit(j, m, n) {
+      if (!n) draftDue = "";
+      who = j;
+      mode = m;
+      let b = people[j][2];
+      render(
+        screenHeader(m > 0 ? "Add utang" : "Record bayad", "profile(who)") +
+          '<div class="row">' +
+          person(j) +
+          money(b) +
+          '</div><label for="amount">Amount in pesos</label><div class="entry"><span>₱</span><input id="amount" inputmode="decimal" placeholder="0.00" oninput="calculate()"></div><div class="chips">' +
+          [5000, 10000, 50000]
+            .filter((x) => m > 0 || x < b)
+            .map((x) => btn("₱" + x / 100, "fillAmount(" + x + ")"))
+            .join("") +
+          (m < 0 ? btn("Bayad lahat", "fillAmount(" + b + ")") : "") +
+          "</div>" +
+          (m > 0 ? '<div class="optional" id="dateBox"></div>' : "") +
+          '<div id="balance" aria-live="polite"></div><button class="primary" disabled onclick="review()">Review ' +
+          (m > 0 ? "utang" : "bayad") +
+          "</button>",
+      );
+      if (m > 0) showDate(false);
+      fillAmount(n);
+    }
+    function fillAmount(n) {
+      document.querySelector("#amount").value = n ? (n / 100).toFixed(2) : "";
+      calculate();
+    }
+    function calculate() {
+      let v = document.querySelector("#amount").value,
+        b = people[who][2];
+      draft = /^\d{1,9}(\.\d{1,2})?$/.test(v) ? Math.round(Number(v) * 100) : 0;
+      document.querySelectorAll(".chips button").forEach((chip) => {
+        const selected =
+          draft ===
+          (chip.textContent === "Bayad lahat"
+            ? b
+            : Number(chip.textContent.slice(1)) * 100);
+        chip.classList.toggle("selected", selected);
+        chip.setAttribute("aria-pressed", String(selected));
+      });
+      let after = b + mode * draft;
+      document.querySelector(".primary").disabled =
+        !draft || after < 0 || after > 99999999999;
+      document.querySelector("#balance").innerHTML =
+        after < 0
+          ? '<p class="error">Payment is ' +
+            money(-after) +
+            " over the balance. Tap Bayad lahat to record " +
+            money(b) +
+            ".</p>"
+          : after > 99999999999 || (v && !draft)
+            ? '<p class="error">Enter a valid positive amount within the balance limit.</p>'
+            : '<div class="line detail">New balance <b>' +
+              money(after) +
+              "</b></div>";
+    }
+    function review() {
+      let b = people[who][2];
+      render(
+        screenHeader("Review", "edit(who,mode,draft)") +
+          '<div class="row">' +
+          person(who) +
+          "</div><label>" +
+          (mode > 0 ? "Utang to add" : "Bayad received") +
+          "</label><strong>" +
+          money(draft) +
+          '</strong><div class="panel"><div class="line detail">Previous balance<b>' +
+          money(b) +
+          '</b></div><div class="line detail">New balance<b>' +
+          money(b + mode * draft) +
+          "</b></div>" +
+          (mode > 0 && draftDue ? pair("Due date", fmtDate(draftDue)) : "") +
+          "</div>" +
+          (mode < 0
+            ? "<small>Payments go to the oldest utang first.</small>"
+            : "") +
+          btn(
+            "Confirm " + (mode > 0 ? "utang" : "bayad") + " · " + money(draft),
+            "save()",
+            "primary",
+          ) +
+          btn("Edit amount", "edit(who,mode,draft)", "link"),
+      );
+    }
+    function save() {
+      people[who][2] += mode * draft;
+      events.unshift(
+        Object.assign([who, mode * draft, "Just now"], {
+          due: mode > 0 ? draftDue : "",
+        }),
+      );
+      render(
+        '<div class="center"><i>' +
+          I.check +
+          "</i><h1>" +
+          (mode > 0 ? "Utang added" : "Bayad recorded") +
+          "</h1><strong>" +
+          money(draft) +
+          "</strong>" +
+          people[who][0] +
+          "<small>Balance · " +
+          money(people[who][2]) +
+          "</small></div>" +
+          btn("Done", "home()", "primary") +
+          btn("View customer", "profile(who)", "link"),
+      );
+    }
+    /* ---- Security prototype (simulated only: demo PIN 2468, nothing stored) ---- */
+    const DEMO_PIN = "2468";
+    let sec = {
+      pin: false,
+      face: false,
+      locked: false,
+      step: "",
+      entry: "",
+      first: "",
+      err: "",
+    };
+    (function securityStyles() {
+      if (document.querySelector("#sec-style")) return;
+      const s = document.createElement("style");
+      s.id = "sec-style";
+      s.textContent =
+        ".sec-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #e1e6e1;border-radius:18px;background:white;margin-bottom:10px}" +
+        ".sec-card span{flex:1;font-weight:650}.sec-card small{margin-top:2px}" +
+        ".sec-toggle{width:52px;min-height:32px;height:32px;border-radius:16px;background:#d6e1db;position:relative;flex-shrink:0}" +
+        ".sec-toggle::after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .18s}" +
+        ".sec-toggle[aria-checked=true]{background:#005c4c}.sec-toggle[aria-checked=true]::after{transform:translateX(20px)}" +
+        ".sec-toggle:disabled{opacity:.4;cursor:default}" +
+        ".sec-badge{display:inline-block;font-size:12px;font-weight:650;padding:3px 9px;border-radius:10px;background:#e4efe8;color:#005a48}" +
+        ".sec-badge.off{background:#ffebd5;color:#97430d}" +
+        ".sec-demo{font-size:12px;color:#61736e;text-align:center;background:#eef3ee;border-radius:12px;padding:8px 10px;margin:14px 0 0}" +
+        ".sec-pad{text-align:center}.sec-pad h1{margin-top:8px}" +
+        ".sec-dots{display:flex;justify-content:center;gap:14px;margin:22px 0 8px}" +
+        ".sec-dots b{width:14px;height:14px;border-radius:50%;border:2px solid #005c4c}.sec-dots b.on{background:#005c4c}" +
+        ".sec-dots.shake{animation:sec-shake .32s}@keyframes sec-shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}" +
+        ".sec-msg{min-height:20px;font-size:13px}" +
+        ".sec-keys{display:grid;grid-template-columns:repeat(3,64px);justify-content:center;gap:12px 22px;margin:14px 0 6px}" +
+        ".sec-keys button{width:64px;height:64px;border-radius:50%;background:white;border:1px solid #e1e6e1;font-size:24px;font-weight:550}" +
+        ".sec-keys button.plain{background:none;border:0;font-size:14px;color:#006753}" +
+        ".sec-lock{background:linear-gradient(160deg,#003a35,#006452);color:white;margin:-20px;min-height:calc(100% + 40px);padding:44px 20px 20px}" +
+        ".sec-lock small,.sec-lock .sec-msg{color:#d1eee4}.sec-lock .sec-dots b{border-color:#dbff84}.sec-lock .sec-dots b.on{background:#dbff84}" +
+        ".sec-lock .sec-keys button{background:#ffffff1a;border-color:#ffffff26;color:white}.sec-lock .sec-keys button.plain{background:none;color:#dbff84}" +
+        ".sec-lock .sec-demo{background:#ffffff14;color:#d1eee4}" +
+        ".sec-face{width:96px;height:96px;margin:30px auto 14px;border-radius:28px;border:3px solid #005c4c;display:grid;place-items:center;font-size:40px;position:relative;overflow:hidden}" +
+        ".sec-face::after{content:'';position:absolute;left:0;right:0;height:3px;background:#9fe05a;animation:sec-scan 1.1s ease-in-out infinite alternate}" +
+        "@keyframes sec-scan{from{top:6px}to{top:84px}}" +
+        "main.sec-locked nav{display:none}";
+      document.head.appendChild(s);
+    })();
+    const lockSvg =
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+      faceSvg =
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9 16q3 2 6 0"/></svg>';
+
+    function lockStatus() {
+      if (!sec.pin) return "Off";
+      return sec.face ? "PIN + Face ID" : "PIN on";
+    }
+    function resetSecurity() {
+      sec = {
+        pin: false,
+        face: false,
+        locked: false,
+        step: "",
+        entry: "",
+        first: "",
+        err: "",
+      };
+      root.classList.remove("sec-locked");
+    }
+    function security() {
+      root.classList.remove("sec-locked");
+      sec.step = "";
+      render(
+        screenHeader("Security", "settings()") +
+          '<div class="center" style="margin:10px 0 20px"><i>' +
+          lockSvg +
+          "</i><h2>App lock</h2><small>Keep balances private when you hand over your phone.</small>" +
+          '<p style="margin-top:10px"><span class="sec-badge' +
+          (sec.pin ? "" : " off") +
+          '">' +
+          lockStatus() +
+          "</span></p></div>" +
+          '<div class="sec-card"><i>' +
+          lockSvg +
+          "</i><span>App PIN<small>" +
+          (sec.pin ? "4-digit PIN is set" : "Ask for a PIN when Singil opens") +
+          "</small></span>" +
+          (sec.pin
+            ? btn("Turn off", "secTurnOff()", "link")
+            : btn("Set up", "secPin('setup')", "link")) +
+          "</div>" +
+          '<div class="sec-card"><i>' +
+          faceSvg +
+          "</i><span>Face ID<small>" +
+          (sec.pin
+            ? "Unlock faster, PIN stays as backup"
+            : "Set up a PIN first") +
+          '</small></span><button class="sec-toggle" role="switch" aria-label="Face ID" aria-checked="' +
+          sec.face +
+          '"' +
+          (sec.pin ? "" : " disabled") +
+          ' onclick="secFace()"></button></div>' +
+          (sec.pin ? btn(lockSvg + " Lock now", "secLock()", "primary") : "") +
+          '<p class="sec-demo">Prototype only. Uses demo PIN ' +
+          DEMO_PIN +
+          ". Nothing is saved or sent.</p>",
+      );
+    }
+    function secPin(step) {
+      sec.step = step;
+      sec.entry = "";
+      sec.err = "";
+      if (step === "setup") sec.first = "";
+      secPad();
+    }
+    function secPad(shake) {
+      const titles = {
+          setup: ["Create a PIN", "Enter demo PIN " + DEMO_PIN],
+          confirm: ["Confirm your PIN", "Enter it once more"],
+          unlock: ["Singil is locked", "Enter your PIN to continue"],
+        },
+        [title, hint] = titles[sec.step],
+        locked = sec.step === "unlock",
+        dots = [0, 1, 2, 3]
+          .map(
+            (k) => '<b class="' + (k < sec.entry.length ? "on" : "") + '"></b>',
+          )
+          .join(""),
+        keys =
+          ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+            .map((d) => btn(d, "secKey('" + d + "')"))
+            .join("") +
+          (locked && sec.face
+            ? btn("Face ID", "secFaceUnlock()", "plain")
+            : "<span></span>") +
+          btn("0", "secKey('0')") +
+          btn("Delete", "secDel()", "plain");
+      root.classList.toggle("sec-locked", locked);
+      render(
+        (locked
+          ? '<div class="sec-pad sec-lock">'
+          : screenHeader("", "security()") + '<div class="sec-pad">') +
+          "<i" +
+          (locked
+            ? ' class="brand" style="margin:0 auto"'
+            : ' style="margin:0 auto"') +
+          ">" +
+          (locked ? I.receipt : lockSvg) +
+          "</i><h1>" +
+          title +
+          "</h1><small>" +
+          hint +
+          '</small><div class="sec-dots' +
+          (shake ? " shake" : "") +
+          '" role="img" aria-label="' +
+          sec.entry.length +
+          ' of 4 digits entered">' +
+          dots +
+          '</div><p class="sec-msg ' +
+          (sec.err && !locked ? "error" : "") +
+          '" aria-live="polite">' +
+          sec.err +
+          '</p><div class="sec-keys">' +
+          keys +
+          '</div><p class="sec-demo">Demo PIN: ' +
+          DEMO_PIN +
+          "</p></div>",
+      );
+    }
+    function secKey(d) {
+      if (sec.entry.length >= 4) return;
+      sec.entry += d;
+      sec.err = "";
+      secPad();
+      if (sec.entry.length === 4) setTimeout(secCheck, 160);
+    }
+    function secDel() {
+      sec.entry = sec.entry.slice(0, -1);
+      sec.err = "";
+      secPad();
+    }
+    function secCheck() {
+      const v = sec.entry;
+      sec.entry = "";
+      if (sec.step === "setup") {
+        if (v !== DEMO_PIN) {
+          sec.err = "For this prototype, use demo PIN " + DEMO_PIN + ".";
+          return secPad(true);
+        }
+        sec.first = v;
+        sec.step = "confirm";
+        return secPad();
+      }
+      if (sec.step === "confirm") {
+        if (v !== sec.first) {
+          sec.err = "PINs don’t match. Try again.";
+          return secPad(true);
+        }
+        sec.pin = true;
+        sec.first = "";
+        return secDone(
+          "PIN is on",
+          "Singil will ask for it when it opens.",
+          sec.face ? "security()" : "secOfferFace()",
+          sec.face ? "Done" : "Continue",
+        );
+      }
+      if (sec.step === "unlock") {
+        if (v !== DEMO_PIN) {
+          sec.err = "Wrong PIN. Try again.";
+          return secPad(true);
+        }
+        secUnlocked();
+      }
+    }
+    function secDone(title, text, next, label) {
+      root.classList.remove("sec-locked");
+      render(
+        '<div class="center"><i>' +
+          I.check +
+          "</i><h1>" +
+          title +
+          "</h1><small>" +
+          text +
+          "</small></div>" +
+          btn(label, next, "primary"),
+      );
+    }
+    function secOfferFace() {
+      render(
+        '<div class="center"><i>' +
+          faceSvg +
+          "</i><h1>Use Face ID?</h1><small>Unlock Singil with a glance. Your PIN still works anytime.</small></div>" +
+          btn("Turn on Face ID", "secFaceScan('setup')", "primary") +
+          btn("Not now", "security()", "link"),
+      );
+    }
+    function secFace() {
+      if (!sec.pin) return;
+      if (sec.face) {
+        sec.face = false;
+        return security();
+      }
+      secFaceScan("setup");
+    }
+    function secFaceScan(purpose) {
+      const locked = purpose === "unlock";
+      root.classList.toggle("sec-locked", locked);
+      render(
+        '<div class="sec-pad' +
+          (locked ? " sec-lock" : "") +
+          '"><div class="sec-face" role="img" aria-label="Simulated Face ID scan">' +
+          faceSvg.replace(/width="22" height="22"/, 'width="44" height="44"') +
+          "</div><h2>" +
+          (locked ? "Unlocking…" : "Checking Face ID…") +
+          '</h2><small aria-live="polite">Simulated, no camera is used.</small></div>',
+      );
+      setTimeout(() => {
+        if (!document.querySelector(".sec-face")) return;
+        if (locked) return secUnlocked();
+        sec.face = true;
+        secDone(
+          "Face ID is on",
+          "You can still unlock with your PIN.",
+          "security()",
+          "Done",
+        );
+      }, 1200);
+    }
+    function secFaceUnlock() {
+      secFaceScan("unlock");
+    }
+    function secTurnOff() {
+      sec.pin = false;
+      sec.face = false;
+      security();
+    }
+    function secLock() {
+      sec.locked = true;
+      secPin("unlock");
+    }
+    function secUnlocked() {
+      sec.locked = false;
+      sec.entry = "";
+      root.classList.remove("sec-locked");
+      security();
+    }
+    let localBackup = null;
+
+    function resetBackup() {
+      localBackup = null;
+    }
+
+    function backupStatus() {
+      return localBackup ? "Saved at " + localBackup.time : "No backup yet";
+    }
+
+    function backupCounts(data) {
+      return `<div class="panel line">
+    <div><small>${I.users} Customers</small><b>${data.people.length}</b></div>
+    <div><small>${I.history} Transactions</small><b>${data.events.length}</b></div>
+  </div>`;
+    }
+
+    function backups(message = "") {
+      tab = 3;
+      render(
+        screenHeader("Backup & restore", "settings()") +
+          `<section>
+      <div class="line"><h2>Local backup</h2><i class="lime">${I.history}</i></div>
+      <p>${backupStatus()}</p>
+      <small>This demo keeps one copy until you reload or reset it.</small>
+    </section>` +
+          (message
+            ? `<p class="line green" role="status" style="justify-content:start;margin-top:14px">${I.check} ${message}</p>`
+            : "") +
+          "<aside><h2>Current records</h2></aside>" +
+          backupCounts({ people, events }) +
+          btn(
+            localBackup ? "Update backup" : "Create backup",
+            localBackup ? "previewBackup(false)" : "saveBackup()",
+            "primary",
+          ) +
+          (localBackup
+            ? btn(
+                `<i>${I.history}</i><span>Restore backup<small>Preview saved records first</small></span>${I.right}`,
+                "previewBackup(true)",
+                "row",
+              )
+            : "<small>Create a backup to enable restore.</small>"),
+      );
+    }
+
+    function previewBackup(restore) {
+      if (!localBackup) return backups();
+      render(
+        screenHeader(
+          restore ? "Restore backup" : "Update backup",
+          "backups()",
+        ) +
+          `<aside><h2>Saved backup</h2><small>${localBackup.time}</small></aside>` +
+          backupCounts(localBackup) +
+          "<aside><h2>Current records</h2></aside>" +
+          backupCounts({ people, events }) +
+          `<p class="warm" style="padding:14px;border-radius:14px;margin-top:18px;font-size:14px;line-height:1.45">
+      ${
+        restore
+          ? "This will replace all current customers and transactions with the saved copy. Changes since the backup will be lost."
+          : "This will replace the saved backup with your current records. The previous copy will be lost."
+      }
+    </p>` +
+          btn(
+            restore ? "Replace records & restore" : "Replace backup",
+            restore ? "restoreBackup()" : "saveBackup()",
+            "primary",
+          ) +
+          btn("Cancel", "backups()", "link"),
+      );
+    }
+
+    function saveBackup() {
+      localBackup = structuredClone({
+        people,
+        events,
+        time: new Date().toLocaleTimeString("en-PH", {
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+      });
+      backups("Backup saved");
+    }
+
+    function restoreBackup() {
+      if (!localBackup) return backups();
+      ({ people, events } = structuredClone(localBackup));
+      q = "";
+      who = 0;
+      backups("Backup restored");
+    }
+    I.settings = I.home.replace(
+      /<path.*\/>/,
+      '<path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>',
+    );
+    function tour(i) {
+      if (root.classList.contains("sec-locked")) return;
+      document
+        .querySelectorAll(".shortcuts button")
+        .forEach((b, k) => b.setAttribute("aria-pressed", i === k));
+      tab = [2, 1, 3, 3][i];
+      [
+        () => details(events.findIndex((e) => !e.reversal)),
+        () => profile(0),
+        backups,
+        security,
+      ][i]();
+    }
+    function settings() {
+      tab = 3;
+      const option = (icon, title, status, fn) =>
+        btn(
+          "<i>" +
+            icon +
+            "</i><span>" +
+            title +
+            "<small>" +
+            status +
+            "</small></span>" +
+            I.right,
+          fn,
+          "row",
+        );
+      render(
+        '<header><h1>Settings</h1></header><section><div class="line"><i class="lime">' +
+          I.receipt +
+          '</i><h2>Singil</h2></div><p style="margin-top:20px">Local ledger</p><small>' +
+          people.length +
+          " customers · " +
+          events.length +
+          ' entries</small></section><p class="mini">Data & privacy</p>' +
+          option(I.history, "Backup & restore", backupStatus(), "backups()") +
+          option(lockSvg, "Security", lockStatus(), "security()") +
+          '<p class="mini">About this preview</p><p class="hint">Sample records only. Backup, PIN and Face ID are simulated. Reset demo clears all changes.</p>',
+      );
+    }
+    const pair = (title, val) =>
+      '<div class="line"><span>' + title + "</span><b>" + val + "</b></div>";
+    const safe = (t) =>
+      t
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    function details(k) {
+      let e = events[k],
+        [j, n, time] = e,
+        b = people[j][2],
+        status = e.reversal
+          ? "Reversal"
+          : n < 0
+            ? "Bayad received"
+            : "Utang added";
+      render(
+        screenHeader(
+          "Transaction",
+          tab === 0
+            ? "home()"
+            : tab === 1
+              ? "profile(" + j + ")"
+              : "activity()",
+        ) +
+          '<section class="focus"><i class="' +
+          (n < 0 ? "lime" : "warm") +
+          '">' +
+          (n < 0 ? I.down : I.up) +
+          "</i>" +
+          status +
+          "<strong>" +
+          money(Math.abs(n)) +
+          "</strong><small>" +
+          time +
+          " · #" +
+          String(events.length - k).padStart(4, "0") +
+          "</small></section>" +
+          btn(person(j) + I.right, "profile(" + j + ")", "row") +
+          '<div class="ticket">' +
+          pair("Status", e.voided ? "Voided" : "Recorded") +
+          pair("Balance change", (n < 0 ? "−" : "+") + money(Math.abs(n))) +
+          (e.due ? pair("Due date", fmtDate(e.due)) : "") +
+          pair("Current balance", money(b)) +
+          "</div>" +
+          (e.reason
+            ? '<p class="hint" style="overflow-wrap:anywhere">Reason · ' +
+              safe(e.reason) +
+              "</p>"
+            : b - n < 0
+              ? '<p class="hint">Voiding this sale would leave a negative balance. Check later payments first.</p>'
+              : btn("Void transaction", "voidForm(" + k + ")", "dangerText")),
+      );
+    }
+    function voidForm(k) {
+      let [j, n] = events[k],
+        b = people[j][2];
+      render(
+        screenHeader("Void transaction", "details(" + k + ")") +
+          "<h2>" +
+          people[j][0] +
+          '</h2><div class="ticket">' +
+          pair(n < 0 ? "Reverse bayad" : "Reverse utang", money(Math.abs(n))) +
+          (e.due ? pair("Due date", fmtDate(e.due)) : "") +
+          pair("Current balance", money(b)) +
+          pair("New balance", money(b - n)) +
+          '</div><p class="hint">The original stays in history. A reversing entry will offset it.</p><label for="why">Reason for voiding</label><textarea id="why" placeholder="e.g. Duplicate entry" rows="2" maxlength="120" oninput="root.querySelector(\'.danger\').disabled=!this.value.trim()"></textarea><button class="primary danger" disabled onclick="commitVoid(' +
+          k +
+          ')">Confirm void · ' +
+          money(Math.abs(n)) +
+          "</button>" +
+          btn("Cancel", "details(" + k + ")", "link"),
+      );
+    }
+    function commitVoid(k) {
+      const e = events[k],
+        [j, n] = e,
+        r = document.querySelector("#why").value.trim();
+      if (!r || e.voided || e.reversal || people[j][2] - n < 0) return;
+      e.reason = r;
+      e.voided = true;
+      people[j][2] -= n;
+      events.unshift(
+        Object.assign([j, -n, "Just now"], { reversal: true, reason: r }),
+      );
+      render(
+        '<div class="center"><i>' +
+          I.check +
+          "</i><h1>Transaction voided</h1><small>" +
+          people[j][0] +
+          " · New balance</small><strong>" +
+          money(people[j][2]) +
+          "</strong></div>" +
+          btn("View activity", "activity()", "primary") +
+          btn("View original", "details(" + (k + 1) + ")", "link"),
+      );
+    }
+    function editProfile() {
+      const [name, phone, b] = people[who];
+      render(
+        screenHeader("Edit customer", "profile(who)") +
+          '<div class="row">' +
+          person(who) +
+          '</div><label for="cname">Customer name</label><input id="cname" maxlength="48"><label for="digits">Phone · last four digits</label><input id="digits" inputmode="numeric" maxlength="4"><p class="error" role="alert"></p><p class="hint" style="margin-top:18px">Changes apply to all past entries. The ' +
+          money(b) +
+          " balance stays the same.</p>" +
+          btn("Save changes", "saveProfile()", "primary") +
+          btn("Cancel", "profile(who)", "link"),
+      );
+      document.querySelector("#cname").value = name;
+      document.querySelector("#digits").value = phone;
+    }
+    function saveProfile() {
+      let name = document
+          .querySelector("#cname")
+          .value.trim()
+          .replace(/\s+/g, " "),
+        phone = document.querySelector("#digits").value;
+      if (!name || /[<>]/.test(name) || !/^\d{4}$/.test(phone)) {
+        document.querySelector(".error").textContent =
+          "Enter a name and four digits.";
+        return;
+      }
+      if (
+        people.some(
+          ([n, p], j) =>
+            j !== who && n.toLowerCase() === name.toLowerCase() && p === phone,
+        )
+      ) {
+        document.querySelector(".error").textContent =
+          "Customer already exists.";
+        return;
+      }
+      people[who] = [name, phone, people[who][2]];
+      q = "";
+      profile(who);
+    }
+
+    let draftDue = "";
+    const today = "2026-12-20";
+    const fmtDate = (d) =>
+      new Date(d + "T12:00:00").toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    function showDate(open) {
+      const box = document.querySelector("#dateBox");
+      box.innerHTML =
+        btn(
+          '<span class="dateLabel">' +
+            I.calendar +
+            " Due date <em>(optional)</em></span>" +
+            (draftDue ? fmtDate(draftDue) : open ? "Close" : I.plus),
+          "showDate(" + !open + ")",
+          "line dateToggle",
+        ) +
+        (open
+          ? '<input type="date" id="due" aria-label="Due date" value="' +
+            draftDue +
+            '"><div class="line">' +
+            btn("No due date", "chooseDate(0)", "link") +
+            btn("Tomorrow", "chooseDate(1)", "link") +
+            btn("In 7 days", "chooseDate(7)", "link") +
+            "</div>"
+          : "");
+      box.firstChild.style.width = "100%";
+      if (open)
+        box.querySelector("input").onchange = (e) => {
+          draftDue = e.target.value;
+          showDate(false);
+        };
+    }
+    function chooseDate(n) {
+      draftDue = n
+        ? new Date(Date.parse(today) + 86400000 * n).toISOString().slice(0, 10)
+        : "";
+      showDate(false);
+    }
+    function dueInfo(j) {
+      let rows = events
+          .filter((e) => e[0] === j && !e.voided && !e.reversal)
+          .reverse(),
+        paid = rows.reduce((a, e) => a + Math.max(0, -e[1]), 0),
+        late = 0,
+        next = "";
+      for (const e of rows) {
+        if (e[1] <= 0) continue;
+        const remaining = Math.max(0, e[1] - paid);
+        paid = Math.max(0, paid - e[1]);
+        if (!remaining || !e.due) continue;
+        if (e.due < today) late += remaining;
+        else if (!next || e.due < next) next = e.due;
+      }
+      return { late, next };
+    }
+    function dueLine(j) {
+      const { late, next } = dueInfo(j);
+      return late
+        ? '<small class="late">' + cash(late) + " overdue</small>"
+        : next
+          ? "<small>Due " + fmtDate(next) + "</small>"
+          : "";
+    }
+    function reminder(j) {
+      const [name, phone, b] = people[j],
+        { late, next } = dueInfo(j);
+      render(
+        screenHeader("Reminder", "profile(" + j + ")") +
+          '<div class="row">' +
+          person(j) +
+          money(b) +
+          '</div><label for="msg">Message</label><textarea id="msg" rows="6" maxlength="480"></textarea>' +
+          btn("Preview share", "previewMessage()", "primary") +
+          '<small id="status" role="status">Demo only. No message will be sent.</small>',
+      );
+      const msg = document.querySelector("#msg");
+      msg.value =
+        "Hi " +
+        name.split(" ")[0] +
+        "! Paalala lang po na " +
+        money(b) +
+        " ang kabuuang balanse ninyo." +
+        (late
+          ? " Lampas na po sa takdang petsa ang " +
+            money(late) +
+            " sa halagang ito."
+          : next
+            ? " Ang susunod na takdang petsa ay " + fmtDate(next) + "."
+            : "") +
+        " Salamat po!";
+      msg.oninput = () => {
+        root.querySelector(".primary").disabled = !msg.value.trim();
+        document.querySelector("#status").textContent =
+          "Demo only. No message will be sent.";
+      };
+    }
+    function previewMessage() {
+      document.querySelector("#status").textContent =
+        "In the app, choose a recipient in the share sheet. Nothing was sent.";
+    }
+    I.calendar = I.home.replace(
+      /<path.*\/>/,
+      '<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+    );
+    resetDemo();
+  </script>
+</html>

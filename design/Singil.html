@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Singil · Design prototype</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font: 15px system-ui;
+      color: #132f2b;
+    }
+    main {
+      margin: auto;
+      max-width: 402px;
+      height: 756px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #f7f8f5;
+      color: #132f2b;
+      border: 1px solid #dde3dd;
+      --g: #006753;
+      --m: #61736e;
+    }
+    article {
+      overflow: auto;
+      padding: 20px;
+      flex: 1;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+    }
+    button {
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 650;
+      min-height: 44px;
+    }
+    button:active {
+      opacity: 0.65;
+    }
+    header,
+    .row,
+    aside,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      margin-bottom: 19px;
+      min-height: 44px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 25px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.6px;
+    }
+    small {
+      display: block;
+      font-size: 13px;
+      color: var(--m);
+      margin-top: 4px;
+      font-weight: 450;
+    }
+    i {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #e3eee7;
+      color: var(--g);
+      font: 700 14px system-ui;
+      flex-shrink: 0;
+    }
+    .brand {
+      background: #004c40;
+      color: #dfff85;
+      border-radius: 13px;
+      transform: rotate(-6deg);
+    }
+    section {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(110deg, #003f36, #00624d);
+      color: white;
+      padding: 18px 21px 22px;
+      border-radius: 24px;
+    }
+    section > svg {
+      position: absolute;
+      bottom: -8px;
+      right: -10px;
+      z-index: -1;
+    }
+    section small {
+      color: #d1eee4;
+    }
+    strong {
+      display: block;
+      font-size: clamp(30px, 9vw, 39px);
+      letter-spacing: -1.6px;
+      margin: 2px 0 11px;
+      font-weight: 650;
+    }
+    section button {
+      width: 44px;
+      color: #daf5e9;
+    }
+    section .line {
+      margin-top: -6px;
+    }
+    aside {
+      margin: 14px 0;
+    }
+    aside button,
+    .primary {
+      background: #005c4c;
+      color: white;
+      border-radius: 16px;
+      flex: 1;
+      min-height: 54px;
+      font-size: 14px;
+    }
+    .lime {
+      background: #d6f783;
+      color: #15392d;
+    }
+    .warm {
+      background: #ffebd5;
+      color: #97430d;
+    }
+    .panel {
+      padding: 16px;
+      border: 1px solid #e1e6e1;
+      border-radius: 18px;
+      background: white;
+    }
+    .panel > div {
+      flex: 1;
+    }
+    .panel b {
+      display: block;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+    .panel small {
+      margin: 0;
+    }
+    .panel > div + div {
+      border-left: 1px solid #e1e6e1;
+      padding-left: 16px;
+    }
+    .link {
+      color: var(--g);
+      font-size: 14px;
+    }
+    .row {
+      width: 100%;
+      text-align: left;
+      padding: 13px 0;
+      border-bottom: 1px solid #e3e9e4;
+      font-size: 14px;
+    }
+    .row span {
+      flex: 1;
+      font-weight: 650;
+    }
+    .green {
+      color: var(--g);
+    }
+    nav {
+      background: white;
+      border-top: 1px solid #e4e9e6;
+      padding: 10px 14px 15px;
+    }
+    nav button {
+      flex: 1;
+      flex-direction: column;
+      font-size: 12px;
+      color: var(--m);
+      gap: 4px;
+    }
+    nav .active {
+      color: #005a48;
+    }
+    nav i {
+      height: 31px;
+      width: 58px;
+      border-radius: 22px;
+      background: transparent;
+      color: inherit;
+    }
+    .active i {
+      background: #dff5ad;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      background: white;
+      border: 1px solid #d6e1db;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+    .primary {
+      width: 100%;
+      margin: 18px 0;
+      background: #005c4c;
+    }
+    .primary:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 20px 0 8px;
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .chips button {
+      padding: 0 12px;
+      background: #e4efe8;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    .sticky {
+      position: sticky;
+      top: -20px;
+      background: #f7f8f5;
+      padding: 12px 0;
+    }
+    .detail {
+      padding: 14px 0;
+    }
+    .center {
+      text-align: center;
+      margin: 44px 0 26px;
+    }
+    .center i {
+      margin: 0 auto 16px;
+      background: #d6f783;
+      width: 60px;
+      height: 60px;
+    }
+    #amount {
+      font-size: 32px;
+      font-weight: 650;
+    }
+    .error {
+      color: #a43b16;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted-foreground, #75827f);
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    footer button {
+      display: inline;
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    main {
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      margin-bottom: 15px;
+    }
+    .brand {
+      border-radius: 14px;
+      color: #dbff84;
+    }
+    header h1 {
+      font-size: 28px;
+      letter-spacing: -1.4px;
+    }
+    section {
+      background: linear-gradient(115deg, #003a35 10%, #006452);
+      box-shadow: 0 7px 15px #004b3614;
+    }
+    section strong {
+      font-size: clamp(32px, 10vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -1.7px;
+      margin: 3px 0 16px;
+    }
+    section strong em {
+      font-size: 0.68em;
+      color: #cbebdc;
+      font-style: normal;
+      letter-spacing: -0.8px;
+    }
+    section small {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    section small svg,
+    .panel small svg {
+      width: 16px;
+      height: 16px;
+    }
+    section > svg {
+      pointer-events: none;
+      right: -25px;
+      bottom: -2px;
+    }
+    .panel small {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .panel small svg {
+      color: var(--g);
+    }
+    .panel > div + div small svg {
+      color: #a14d14;
+    }
+    .panel b {
+      font-size: 19px;
+      letter-spacing: -0.45px;
+    }
+    .panel > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .row {
+      font-size: 15px;
+      gap: 12px;
+    }
+    .row b {
+      letter-spacing: -0.35px;
+    }
+    .row:last-child {
+      border-bottom: 0;
+    }
+    .row i {
+      width: 39px;
+      height: 39px;
+    }
+    .row small {
+      font-size: 12px;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #4fa28c;
+      outline-offset: 2px;
+    }
+    .sticky svg {
+      position: absolute;
+      left: 13px;
+      top: 26px;
+      color: var(--m);
+    }
+    .sticky input {
+      padding-left: 43px;
+    }
+    .entry {
+      position: relative;
+    }
+    .entry span {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 26px;
+      color: var(--g);
+    }
+    #amount {
+      padding-left: 46px;
+      letter-spacing: -1px;
+    }
+    .chips button.selected {
+      background: #005c4c;
+      color: white;
+    }
+    .chips button {
+      flex: auto;
+      padding: 0 9px;
+    }
+    #balance {
+      margin-top: 18px;
+      background: #e6f1e9;
+      padding: 4px 15px;
+      border-radius: 16px;
+    }
+    #balance .error {
+      padding: 13px 0;
+    }
+    .primary + .link {
+      width: 100%;
+    }
+    .panel .detail + .detail {
+      padding-left: 0;
+      border: 0;
+      border-top: 1px dashed #ccd9d1;
+      color: var(--g);
+    }
+    @media (max-width: 365px) {
+      article {
+        padding: 16px;
+      }
+      .row {
+        gap: 8px;
+        font-size: 14px;
+      }
+      .panel {
+        padding: 12px;
+      }
+      .panel b {
+        font-size: 16px;
+      }
+      .panel small {
+        font-size: 12px;
+      }
+      .panel > div + div {
+        padding-left: 10px;
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+  <main></main>
+  <footer>
+    Sample data　·　<button onclick="resetDemo()">Reset demo</button>
+  </footer>
+  <script>
+    (() => {
+      const svg = (body) =>
+        `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+      window.icons = {
+        home: svg(
+          '<path d="M3 10.5a3 3 0 0 1 1.1-2.3l6-4.9a3 3 0 0 1 3.8 0l6 4.9a3 3 0 0 1 1.1 2.3V18a3 3 0 0 1-3 3h-3.5v-5a2.5 2.5 0 0 0-5 0v5H6a3 3 0 0 1-3-3Z"/>',
+        ),
+        users: svg(
+          '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1c0-3 2.9-5 6.5-5s6.5 2 6.5 5v1M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.5 14.5c2.5.8 4 2.4 4 4.5v1"/>',
+        ),
+        history: svg(
+          '<path d="M3 4.5V10h5.5M3.2 10a9 9 0 1 1 .6 5.7M12 7.5V12l3 2"/>',
+        ),
+        plus: svg('<path d="M12 4v16M4 12h16"/>'),
+        down: svg('<path d="M12 4v16m-6.5-6.5L12 20l6.5-6.5"/>'),
+        up: svg('<path d="M12 20V4m-6.5 6.5L12 4l6.5 6.5"/>'),
+        back: svg('<path d="M20 12H4m6.5-6.5L4 12l6.5 6.5"/>'),
+        search: svg(
+          '<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/>',
+        ),
+        check: svg('<path d="m4.5 12.5 5 5 10-11"/>'),
+        eye: svg(
+          '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        ),
+        hidden: svg(
+          '<path d="m3 3 18 18M9.5 5.3Q10.7 5 12 5c6.5 0 10 7 10 7s-.9 1.8-2.7 3.6M16.5 18Q14.4 19 12 19C5.5 19 2 12 2 12s1.5-3 4.5-5M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+        ),
+        right: svg('<path d="m9 5.5 6.5 6.5L9 18.5"/>'),
+        receipt: svg(
+          '<path d="M4.5 21V5.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3V21L17 19l-2.5 2-2.5-2-2.5 2L7 19Z M8.5 8h7m-7 4h4m3 0h.1"/>',
+        ),
+      };
+    })();
+    const I = window.icons,
+      root = document.querySelector("main"),
+      money = (n) =>
+        "₱" +
+        (n / 100).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+    let people,
+      events,
+      mask = false,
+      q = "",
+      who = 0,
+      mode = 0,
+      draft = 0,
+      tab = 0;
+    function resetDemo() {
+      people = [
+        ["Ana Reyes", "4231", 125000],
+        ["Ben Cruz", "9102", 68000],
+        ["Mila Santos", "3825", 0],
+        ["Liza Garcia", "5634", 234050],
+        ["Jose Ramos", "1278", 85000],
+      ];
+      events = [
+        [0, -25000, "10:42 AM"],
+        [1, 18000, "9:30 AM"],
+        [2, -50000, "8:15 AM"],
+        [3, 4050, "8:02 AM"],
+        [4, 85000, "Yesterday"],
+        [0, 150000, "Yesterday"],
+        [3, 230000, "Yesterday"],
+        [2, 50000, "Yesterday"],
+        [1, 50000, "Yesterday"],
+      ];
+      q = "";
+      mask = false;
+      home();
+    }
+    const btn = (text, fn, cls = "") =>
+      '<button class="' + cls + '" onclick="' + fn + '">' + text + "</button>";
+    const screenHeader = (title, back) =>
+      "<header>" +
+      btn(I.back + " Back", back, "link") +
+      "<h2>" +
+      title +
+      "</h2><div></div></header>";
+    function render(body) {
+      root.innerHTML =
+        "<article>" +
+        body +
+        "</article><nav>" +
+        ["Home", "Customers", "Activity"]
+          .map((x, j) =>
+            btn(
+              "<i>" + I[["home", "users", "history"][j]] + "</i>" + x,
+              ["home()", "list(0)", "activity()"][j],
+              tab === j ? "active" : "",
+            ),
+          )
+          .join("") +
+        "</nav>";
+    }
+    const total = () => people.reduce((a, p) => a + p[2], 0),
+      cash = (n) => (mask ? "••••" : money(n));
+    function historyRows(arr) {
+      return arr
+        .map(([j, n, time]) =>
+          btn(
+            '<i class="' +
+              (n > 0 ? "warm" : "") +
+              '">' +
+              (n > 0 ? I.up : I.down) +
+              "</i><span>" +
+              people[j][0] +
+              "<small>" +
+              (n > 0 ? "Utang" : "Bayad") +
+              " · " +
+              time +
+              '</small></span><b class="' +
+              (n > 0 ? "" : "green") +
+              '">' +
+              (n > 0 ? "+" : "−") +
+              cash(Math.abs(n)) +
+              "</b>",
+            "profile(" + j + ")",
+            "row",
+          ),
+        )
+        .join("");
+    }
+    function home() {
+      tab = 0;
+      let today = events.filter((e) => e[2] !== "Yesterday"),
+        sum = (s) => today.reduce((a, e) => a + Math.max(0, s * e[1]), 0);
+      render(
+        '<header><div class="line"><i class="brand">' +
+          I.receipt +
+          '</i><h1>Singil</h1></div><small>Sunday, Dec 20</small></header><section><div class="line">Total to collect<button aria-label="Toggle amounts" onclick="mask=!mask;home()">' +
+          (mask ? I.hidden : I.eye) +
+          "</button></div><strong>" +
+          cash(total()).replace(/(\.\d{2})$/, "<em>$1</em>") +
+          "</strong><small>" +
+          I.users +
+          people.filter((p) => p[2]).length +
+          ' customers with a balance</small><svg width="165" height="120" aria-hidden="true">' +
+          Array.from(
+            { length: 18 },
+            (_, j) =>
+              '<path d="M ' +
+              j * 5 +
+              " 130 Q 72 " +
+              (120 + j * 2) +
+              " 107 " +
+              (56 + j * 3) +
+              " T 190 " +
+              (4 + j * 4) +
+              '" fill="none" stroke="#bded85" opacity=".38"/>',
+          ).join("") +
+          "</svg></section><aside>" +
+          btn(I.plus + " Add utang", "list(1)") +
+          btn(I.down + " Bayad", "list(-1)", "lime") +
+          '</aside><div class="panel line"><div><small>' +
+          I.down +
+          'Bayad today</small><b class="green">' +
+          cash(sum(-1)) +
+          "</b></div><div><small>" +
+          I.up +
+          "Utang today</small><b>" +
+          cash(sum(1)) +
+          '</b></div></div><div class="line" style="margin-top:14px"><h2>Recent activity</h2>' +
+          btn("View all " + I.right, "activity()", "link") +
+          "</div>" +
+          historyRows(events.slice(0, 3)),
+      );
+    }
+    function activity() {
+      tab = 2;
+      render("<header><h1>Activity</h1></header>" + historyRows(events));
+    }
+    function person(j) {
+      let [name, phone] = people[j];
+      return (
+        "<i>" +
+        name
+          .split(" ")
+          .map((s) => s[0])
+          .join("") +
+        "</i><span>" +
+        name +
+        "<small>09•• ••• " +
+        phone +
+        "</small></span>"
+      );
+    }
+    function list(m) {
+      tab = 1;
+      mode = m;
+      render(
+        (m
+          ? screenHeader(m > 0 ? "Add utang" : "Record bayad", "home()") +
+            "<h2>Choose customer</h2>"
+          : "<h1>Customers</h1>") +
+          '<div class="sticky">' +
+          I.search +
+          '<input type="search" aria-label="Search customers" placeholder="Search name or last 4 digits" oninput="q=this.value;rows()"></div><div id="rows"></div>',
+      );
+      document.querySelector("input").value = q;
+      rows();
+    }
+    function rows() {
+      document.querySelector("#rows").innerHTML =
+        people
+          .map(([name, phone, b], j) =>
+            (mode < 0 && !b) ||
+            !(name + " " + phone).toLowerCase().includes(q.toLowerCase().trim())
+              ? ""
+              : btn(
+                  person(j) + (b ? cash(b) : "Paid") + I.right,
+                  mode
+                    ? "edit(" + j + "," + mode + ",0)"
+                    : "profile(" + j + ")",
+                  "row",
+                ),
+          )
+          .join("") || "<small>No matches. Try another name or number.</small>";
+    }
+    function profile(j) {
+      who = j;
+      render(
+        screenHeader("Customer", ["home()", "list(0)", "activity()"][tab]) +
+          '<div class="row">' +
+          person(j) +
+          "</div><label>Remaining balance</label><strong>" +
+          money(people[j][2]) +
+          "</strong><aside>" +
+          btn(I.plus + " Add utang", "edit(who,1,0)") +
+          (people[j][2]
+            ? btn(I.down + " Bayad", "edit(who,-1,0)", "lime")
+            : "") +
+          "</aside><h2>History</h2>" +
+          historyRows(events.filter((e) => e[0] === j)),
+      );
+    }
+    function edit(j, m, n) {
+      who = j;
+      mode = m;
+      let b = people[j][2];
+      render(
+        screenHeader(m > 0 ? "Add utang" : "Record bayad", "profile(who)") +
+          '<div class="row">' +
+          person(j) +
+          money(b) +
+          '</div><label for="amount">Amount in pesos</label><div class="entry"><span>₱</span><input id="amount" inputmode="decimal" placeholder="0.00" oninput="calculate()"></div><div class="chips">' +
+          [5000, 10000, 50000]
+            .filter((x) => m > 0 || x < b)
+            .map((x) => btn("₱" + x / 100, "fillAmount(" + x + ")"))
+            .join("") +
+          (m < 0 ? btn("Bayad lahat", "fillAmount(" + b + ")") : "") +
+          '</div><div id="balance" aria-live="polite"></div><button class="primary" disabled onclick="review()">Review ' +
+          (m > 0 ? "utang" : "bayad") +
+          "</button>",
+      );
+      fillAmount(n);
+    }
+    function fillAmount(n) {
+      document.querySelector("#amount").value = n ? (n / 100).toFixed(2) : "";
+      calculate();
+    }
+    function calculate() {
+      let v = document.querySelector("#amount").value,
+        b = people[who][2];
+      draft = /^\d{1,9}(\.\d{1,2})?$/.test(v) ? Math.round(Number(v) * 100) : 0;
+      document.querySelectorAll(".chips button").forEach((chip) => {
+        const selected =
+          draft ===
+          (chip.textContent === "Bayad lahat"
+            ? b
+            : Number(chip.textContent.slice(1)) * 100);
+        chip.classList.toggle("selected", selected);
+        chip.setAttribute("aria-pressed", String(selected));
+      });
+      let after = b + mode * draft;
+      document.querySelector(".primary").disabled =
+        !draft || after < 0 || after > 99999999999;
+      document.querySelector("#balance").innerHTML =
+        after < 0
+          ? '<p class="error">Payment is ' +
+            money(-after) +
+            " over the balance. Tap Bayad lahat to record " +
+            money(b) +
+            ".</p>"
+          : after > 99999999999 || (v && !draft)
+            ? '<p class="error">Enter a valid positive amount within the balance limit.</p>'
+            : '<div class="line detail">New balance <b>' +
+              money(after) +
+              "</b></div>";
+    }
+    function review() {
+      let b = people[who][2];
+      render(
+        screenHeader("Review", "edit(who,mode,draft)") +
+          '<div class="row">' +
+          person(who) +
+          "</div><label>" +
+          (mode > 0 ? "Utang to add" : "Bayad received") +
+          "</label><strong>" +
+          money(draft) +
+          '</strong><div class="panel"><div class="line detail">Previous balance<b>' +
+          money(b) +
+          '</b></div><div class="line detail">New balance<b>' +
+          money(b + mode * draft) +
+          "</b></div></div>" +
+          btn(
+            "Confirm " + (mode > 0 ? "utang" : "bayad") + " · " + money(draft),
+            "save()",
+            "primary",
+          ) +
+          btn("Edit amount", "edit(who,mode,draft)", "link"),
+      );
+    }
+    function save() {
+      people[who][2] += mode * draft;
+      events.unshift([who, mode * draft, "Just now"]);
+      render(
+        '<div class="center"><i>' +
+          I.check +
+          "</i><h1>" +
+          (mode > 0 ? "Utang added" : "Bayad recorded") +
+          "</h1><strong>" +
+          money(draft) +
+          "</strong>" +
+          people[who][0] +
+          "<small>Balance · " +
+          money(people[who][2]) +
+          "</small></div>" +
+          btn("Done", "home()", "primary") +
+          btn("View customer", "profile(who)", "link"),
+      );
+    }
+    resetDemo();
+  </script>
+</html>
