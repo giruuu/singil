@@ -13,7 +13,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Icon } from "./ui";
-import { cents, peso } from "./ledger";
+import { cents, peso } from "../domain/money";
 
 type Customer = { id: number; name: string; phone: string; balance: number };
 type Props = {

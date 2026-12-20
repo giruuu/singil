@@ -1,8 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { schema } from "./ledger.ts";
-import { readBackup, restoreBackup, validateBackup } from "./backup.ts";
+import { schema } from "../src/infrastructure/schema.ts";
+import { readBackup, restoreBackup } from "../src/infrastructure/backup.ts";
+import { validateBackup } from "../src/domain/backup.ts";
+
+import { createLedger } from "../src/application/ledger.ts";
+import { sqliteStore } from "../src/infrastructure/sqlite.ts";
 
 function fixture(t) {
   const sql = new DatabaseSync(":memory:");
@@ -13,7 +17,10 @@ function fixture(t) {
     INSERT INTO reversals VALUES(1,2);`);
   const db = {
     getAllSync: (query) => sql.prepare(query).all(),
-    runSync: (query, ...args) => sql.prepare(query).run(...args),
+    getFirstSync: (query) => sql.prepare(query).get(),
+    runSync: (query, ...args) => ({
+      lastInsertRowId: sql.prepare(query).run(...args).lastInsertRowid,
+    }),
     execSync: (query) => sql.exec(query),
     withTransactionSync(fn) {
       sql.exec("BEGIN");
@@ -106,4 +113,25 @@ test("preview rejects malformed records, invalid balances and broken reversal li
       String(mutate),
     );
   }
+});
+
+test("ledger service persists customer edits and rolls back duplicate reversals", (t) => {
+  const { db } = fixture(t);
+  const ledger = createLedger(sqliteStore(db), () => 42);
+  assert.throws(() => ledger.create(" ", ""));
+  const id = ledger.create(" Ben ", "");
+  ledger.update(id, " Benito ", " 0912 ");
+  const customer = () => ledger.customers().find((row) => row.id === id);
+  assert.equal(customer().name, "Benito");
+  assert.throws(() => ledger.post(id, 1.5, ""));
+  ledger.post(id, 500, " rice ");
+  ledger.post(id, -100, "");
+  const payment = ledger
+    .entries()
+    .find((row) => row.customer === id && row.amount < 0);
+  assert.equal(payment.created, 42);
+  assert.equal(customer().balance, 400);
+  ledger.reverse(payment, "Wrong customer");
+  assert.throws(() => ledger.reverse(payment, "Duplicate"));
+  assert.equal(customer().balance, 500);
 });

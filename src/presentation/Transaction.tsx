@@ -10,9 +10,8 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Icon } from "./ui";
-import { peso } from "./ledger";
-import type { Entry, Customer } from "./activity";
-import { useSQLiteContext } from "expo-sqlite";
+import { peso } from "../domain/money";
+import type { Entry, Customer } from "../domain/activity";
 
 export default function Transaction({
   entry: e,
@@ -21,6 +20,7 @@ export default function Transaction({
   onBack,
   onProfile,
   onSaved,
+  reverse,
   onAll,
   voiding,
   onVoid,
@@ -31,13 +31,13 @@ export default function Transaction({
   reason?: string;
   onBack: () => void;
   onProfile: () => void;
+  reverse: (entry: Entry, reason: string) => void;
   onSaved: () => void;
   onAll: () => void;
   voiding: boolean;
   onVoid: () => void;
   masked: boolean;
 }) {
-  const db = useSQLiteContext();
   const [note, setNote] = useState("");
   const busy = useRef(false);
   const after = customer.balance - e.amount;
@@ -48,20 +48,7 @@ export default function Transaction({
     if (!canVoid || !note.trim() || busy.current) return;
     busy.current = true;
     try {
-      db.withTransactionSync(() => {
-        const { lastInsertRowId } = db.runSync(
-          "INSERT INTO entries(customer,amount,note,created) VALUES(?,?,?,?)",
-          e.customer,
-          -e.amount,
-          note.trim(),
-          Date.now(),
-        );
-        db.runSync(
-          "INSERT INTO reversals(original,reversal) VALUES(?,?)",
-          e.id,
-          lastInsertRowId,
-        );
-      });
+      reverse(e, note);
       onSaved();
     } catch {
       busy.current = false;

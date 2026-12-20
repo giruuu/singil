@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="src/">Source code</a> ·
   <a href="GUIDE.md">User guide</a> ·
   <a href="GUIDE.md#run-locally">Developer setup</a> ·
   <a href="https://github.com/giruuu/singil/issues">Report an issue</a>

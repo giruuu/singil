@@ -62,16 +62,17 @@ Open the QR code in a compatible Expo Go installation, or select a configured si
 
 If iOS asks to open Expo Go, tap **Open**. If Metro’s default port is busy, run `npm start -- --port 8098` and open the new project URL. For a missing backup in Files, use **Browse** and navigate to the original save location.
 
-## Project guide
+## Architecture
 
-| Files | Responsibility |
+[App.tsx](App.tsx) connects the screens to the ledger service, SQLite, secure storage and backup files. The domain and application layers run without React Native or Expo.
+
+| Directory | Responsibility |
 | --- | --- |
-| [App.tsx](App.tsx), [Dashboard.tsx](Dashboard.tsx), [ui.tsx](ui.tsx) | Navigation, customer workflows, dashboard and shared icons |
-| [Tutorial.tsx](Tutorial.tsx), [TourBanner.tsx](TourBanner.tsx) | Introduction and guided practice prompts. The practice ledger runs in App.tsx. |
-| [EntryFlow.tsx](EntryFlow.tsx), [Transaction.tsx](Transaction.tsx) | Amount entry, review, confirmation and corrections |
-| [ledger.ts](ledger.ts), [activity.ts](activity.ts) | Database schema, balance rules, peso formatting and daily totals |
-| [backup.ts](backup.ts), [BackupScreen.tsx](BackupScreen.tsx) | Backup format, validation, export and transactional restore |
-| [Security.tsx](Security.tsx) | PIN setup, automatic locking and biometric unlock |
+| [Domain](src/domain/) | Money, activity totals, PIN rules and backup validation |
+| [Application](src/application/) | Customer and transaction operations, storage and file interfaces |
+| [Infrastructure](src/infrastructure/) | SQLite schema and queries, secure storage, backup import and export |
+| [Presentation](src/presentation/) | Navigation, screens, practice tour and shared controls |
+| [Tests](tests/) | Node tests for ledger behavior and persistence |
 
 Money is stored in integer centavos. The allowed balance per customer runs from zero to ₱999,999,999.99. Daily totals use the device’s local calendar day. Tests cover amount parsing, balance limits, persistence, voids, backup validation, rollback and tutorial eligibility.
 

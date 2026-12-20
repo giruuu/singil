@@ -44,81 +44,17 @@ import {
 } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { SvgXml } from "react-native-svg";
-import * as SecureStore from "expo-secure-store";
 import * as LocalAuthentication from "expo-local-authentication";
-import { openDatabaseAsync } from "expo-sqlite";
 import { Icon } from "./ui";
 
-/* ------------------------------------------------------------------ */
-/* Storage                                                             */
-/* ------------------------------------------------------------------ */
-
-const KEY = {
-  pin: "singil.lock.pin",
-  bio: "singil.lock.biometric",
-  fails: "singil.lock.fails",
-  until: "singil.lock.until",
-} as const;
-const STORE: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-};
-const PIN_LENGTH = 4;
-const FREE_TRIES = 5;
-const BASE_COOLDOWN = 30_000;
-const MAX_COOLDOWN = 15 * 60_000;
-
-const read = (k: string) => SecureStore.getItemAsync(k, STORE);
-const write = (k: string, v: string) => SecureStore.setItemAsync(k, v, STORE);
-const wipe = (k: string) => SecureStore.deleteItemAsync(k, STORE);
-
-/** Cooldown after the n-th consecutive wrong PIN (0 while tries remain). */
-function cooldownFor(fails: number) {
-  if (fails < FREE_TRIES) return 0;
-  return Math.min(BASE_COOLDOWN * 2 ** (fails - FREE_TRIES), MAX_COOLDOWN);
-}
-
-/** Compare without exiting early on the first differing digit. */
-function samePin(a: string, b: string) {
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++)
-    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  return diff === 0;
-}
-
-function weakPin(pin: string) {
-  return (
-    /^(\d)\1{3}$/.test(pin) ||
-    "0123456789".includes(pin) ||
-    "9876543210".includes(pin)
-  );
-}
-
-/**
- * iOS keeps Keychain items after the app is deleted. The ledger database is
- * deleted with the app, so a reinstall would otherwise open an empty Singil
- * behind a PIN nobody remembers. A tiny marker database (deleted together with
- * the app) tells a real reinstall apart from a normal launch.
- * Returns true when this is the first launch of this install.
- */
-async function firstLaunchOfInstall(): Promise<boolean> {
-  const db = await openDatabaseAsync("singil-security.db");
-  try {
-    await db.execAsync(
-      "CREATE TABLE IF NOT EXISTS install (id INTEGER PRIMARY KEY CHECK (id = 1), created INTEGER NOT NULL)",
-    );
-    const row = await db.getFirstAsync<{ id: number }>(
-      "SELECT id FROM install WHERE id = 1",
-    );
-    if (row) return false;
-    await db.runAsync(
-      "INSERT INTO install (id, created) VALUES (1, ?)",
-      Date.now(),
-    );
-    return true;
-  } finally {
-    await db.closeAsync().catch(() => {});
-  }
-}
+import { KEY, type SecurityStorage } from "../application/security";
+import {
+  cooldownFor,
+  samePin,
+  weakPin,
+  PIN_LENGTH,
+  FREE_TRIES,
+} from "../domain/pin";
 
 /* ------------------------------------------------------------------ */
 /* Context                                                             */
@@ -177,7 +113,14 @@ function biometryLabel(types: LocalAuthentication.AuthenticationType[]) {
   return "Biometrics";
 }
 
-export function SecurityProvider({ children }: { children: ReactNode }) {
+export function SecurityProvider({
+  children,
+  storage,
+}: {
+  children: ReactNode;
+  storage: SecurityStorage;
+}) {
+  const { available, firstLaunchOfInstall, read, write, wipe } = storage;
   const [status, setStatus] = useState<SecurityStatus>("loading");
   const [pinEnabled, setPinEnabled] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
@@ -218,7 +161,7 @@ export function SecurityProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     setStatus("loading");
     try {
-      if (!(await SecureStore.isAvailableAsync())) {
+      if (!(await available())) {
         pinRef.current = false;
         setPinEnabled(false);
         setStatus("unavailable");

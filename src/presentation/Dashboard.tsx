@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { peso } from "./ledger";
+import { peso } from "../domain/money";
 import { Icon } from "./ui";
 
 type Props = {

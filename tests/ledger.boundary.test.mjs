@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { cents, peso, schema } from "./ledger.ts";
+import { cents, peso } from "../src/domain/money.ts";
+import { schema } from "../src/infrastructure/schema.ts";
 
 test("customer, history and remaining balance survive closing and reopening SQLite", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "singil-"));

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { schema, cents, peso } from "./ledger.ts";
+import { cents, peso } from "../src/domain/money.ts";
+import { schema } from "../src/infrastructure/schema.ts";
 test("exact centavos and invalid inputs", () => {
   assert.equal(cents("12.3"), 1230);
   assert.equal(peso(cents("1234.05")), "₱1,234.05");
@@ -42,7 +43,7 @@ test("posted entries cannot be rewritten", () => {
     assert.throws(() => db.exec(sql), /Immutable/);
   db.close();
 });
-import { daily } from "./activity.ts";
+import { daily } from "../src/domain/activity.ts";
 test("daily totals separate payments and credit at local midnight", () => {
   const now = new Date(2026, 11, 20, 12);
   const rows = [
@@ -57,7 +58,7 @@ test("daily totals separate payments and credit at local midnight", () => {
   }));
   assert.deepEqual(daily(rows, now), { bayad: 550, utang: 1250 });
 });
-import { activityQuery } from "./ledger.ts";
+import { activityQuery } from "../src/infrastructure/schema.ts";
 test("void links require a reason, matching customer, exact opposite and unique original", () => {
   const db = new DatabaseSync(":memory:");
   db.exec(schema);
@@ -112,7 +113,7 @@ test("upgrade preserves old balances, profile edits and void rollback", () => {
   assert.deepEqual(daily(rows, new Date(1)), { bayad: 0, utang: 500 });
   db.close();
 });
-import { needsTutorial, finishTutorial } from "./ledger.ts";
+import { needsTutorial, finishTutorial } from "../src/infrastructure/schema.ts";
 test("tutorial appears only for an empty ledger until skipped or finished", () => {
   const db = new DatabaseSync(":memory:");
   db.exec(schema);

@@ -1,25 +1,15 @@
 import { useState } from "react";
 import {
   Alert,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { useSQLiteContext } from "expo-sqlite";
-import { File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
-import * as Picker from "expo-document-picker";
+import type { BackupData } from "../domain/backup";
+import type { BackupFiles, LedgerService } from "../application/ledger";
 import { Icon } from "./ui";
-import {
-  readBackup,
-  restoreBackup,
-  validateBackup,
-  type BackupData,
-} from "./backup";
-
 type Counts = { customers: number; entries: number };
 function CountsPanel({ customers, entries }: Counts) {
   return (
@@ -43,18 +33,20 @@ function CountsPanel({ customers, entries }: Counts) {
 }
 
 export default function Backup({
+  ledger,
+  files,
+  counts,
   onBack,
   onRestored,
 }: {
+  ledger: LedgerService;
+  files: BackupFiles;
+  counts: Counts;
   onBack: () => void;
   onRestored: () => void;
 }) {
-  const db = useSQLiteContext();
   const [preview, setPreview] = useState<BackupData>();
   const [busy, setBusy] = useState(false);
-  const counts = db.getFirstSync<Counts>(
-    "SELECT (SELECT count(*) FROM customers) customers, (SELECT count(*) FROM entries) entries",
-  )!;
   const [confirming, ask] = useState(false);
   const cancel = () => {
     ask(false);
@@ -62,36 +54,15 @@ export default function Backup({
   };
 
   async function share() {
-    let file: File | undefined;
     setBusy(true);
     try {
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert("File sharing is unavailable on this device.");
-        return;
-      }
-      const data = readBackup(db);
-      file = new File(Paths.cache, "Singil-" + data.savedAt + ".json");
-      file.create();
-      file.write(JSON.stringify(data));
-      await Sharing.shareAsync(file.uri, {
-        mimeType: "application/json",
-        UTI: "public.json",
-        dialogTitle: "Save Singil backup",
-      });
+      await files.share(ledger.backup());
     } catch {
       Alert.alert(
         "Couldn’t share backup",
         "Check available storage and try again.",
       );
     } finally {
-      // Android recipients may still be reading the shared URI at this point.
-      if (Platform.OS === "ios") {
-        try {
-          if (file?.exists) file.delete();
-        } catch {
-          /* temporary cache */
-        }
-      }
       setBusy(false);
     }
   }
@@ -99,26 +70,7 @@ export default function Backup({
   async function pick() {
     setBusy(true);
     try {
-      const result = await Picker.getDocumentAsync({
-        copyToCacheDirectory: true,
-        type: ["application/json", "text/plain"],
-      });
-      if (result.canceled) return;
-      const file = new File(result.assets[0].uri);
-      try {
-        setPreview(validateBackup(JSON.parse(await file.text())));
-      } finally {
-        // Remove only the picker’s temporary copy.
-        if (
-          file.uri.startsWith(Paths.cache.uri.replace(/\/$/, "") + "/") &&
-          file.exists
-        )
-          try {
-            file.delete();
-          } catch {
-            // Cache cleanup failure does not invalidate a preview.
-          }
-      }
+      setPreview(await files.pick());
     } catch {
       Alert.alert(
         "Couldn’t open backup",
@@ -136,7 +88,7 @@ export default function Backup({
     }
     ask(false);
     try {
-      restoreBackup(db, data);
+      ledger.restore(data);
     } catch {
       Alert.alert("Restore failed", "Your current records were kept.");
       return;
