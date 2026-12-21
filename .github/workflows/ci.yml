@@ -92,7 +92,8 @@ jobs:
           apk="Singil-$RELEASE_TAG.apk"
           "$tools" sign --ks "$key" --ks-key-alias singil --ks-pass env:STORE_PASSWORD \
             --out "$apk" android/app/build/outputs/apk/release/app-release.apk
-          "$tools" verify --verbose --print-certs "$apk"
+          "$tools" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 1273122e333957b4c7cc442dc1bc2986e049be0d25405d4fddca5efea00aeb5f' "$RUNNER_TEMP/cert.txt"
           sha256sum "$apk" > "$apk.sha256"
       - uses: actions/upload-artifact@v4
         with:
@@ -110,6 +111,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:

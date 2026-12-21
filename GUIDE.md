@@ -80,7 +80,9 @@ Money is stored in integer centavos. The allowed balance per customer runs from 
 
 GitHub Actions checks pull requests, pushes to main and version tags with Node 24, TypeScript, tests and Expo exports for Android and iOS.
 
-For a stable release, update the versions in app.json, package.json and package-lock.json. After main passes, push an annotated tag matching the version (for example, `v1.0.1`). Use the tag message for release notes. The workflow repeats verification before publishing a GitHub source ZIP and SHA-256 checksum. The ZIP contains source code and requires the developer setup above. It cannot be installed directly on a phone.
+For a stable release, update the versions in app.json, package.json and package-lock.json. After main passes, push an annotated tag matching the version (for example, `v1.0.1`). Use the tag message for release notes. The workflow repeats verification, builds a signed Android APK and publishes it alongside the source ZIP and SHA-256 checksums. To add a missing APK to an existing release, run **CI and release** from main with the original release tag. Existing assets are never overwritten.
+
+Android updates require the same package (`com.giruuu.singil`), signing key and a higher version code. CI calculates the code as major × 1,000,000 + minor × 1,000 + patch. Keep a secure offline backup of the PKCS12 keystore (alias `singil`) and its password. GitHub Actions reads the base64 keystore from `ANDROID_KEYSTORE` and its password from `ANDROID_STORE_PASSWORD`. Never commit either value.
 
 ## Design preview only
 
