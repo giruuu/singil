@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
+  BackHandler,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -47,13 +48,23 @@ export default function Backup({
 }) {
   const [preview, setPreview] = useState<BackupData>();
   const [busy, setBusy] = useState(false);
-  const [confirming, ask] = useState(false);
+  const pending = useRef(false);
   const cancel = () => {
-    ask(false);
     setPreview(undefined);
   };
 
+  function back() {
+    if (!pending.current) preview ? cancel() : onBack();
+    return true;
+  }
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", back);
+    return () => sub.remove();
+  }, [back]);
+
   async function share() {
+    if (pending.current) return;
+    pending.current = true;
     setBusy(true);
     try {
       await files.share(ledger.backup());
@@ -63,11 +74,14 @@ export default function Backup({
         "Check available storage and try again.",
       );
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
 
   async function pick() {
+    if (pending.current) return;
+    pending.current = true;
     setBusy(true);
     try {
       setPreview(await files.pick());
@@ -77,16 +91,23 @@ export default function Backup({
         "Choose a valid Singil JSON backup. Your records haven’t changed.",
       );
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
 
   function confirm(data: BackupData) {
-    if (!confirming) {
-      ask(true);
-      return;
-    }
-    ask(false);
+    Alert.alert(
+      "Replace all current records?",
+      "Changes since this backup will be lost. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Replace", style: "destructive", onPress: () => restore(data) },
+      ],
+    );
+  }
+
+  function restore(data: BackupData) {
     try {
       ledger.restore(data);
     } catch {
@@ -105,7 +126,7 @@ export default function Backup({
           accessibilityLabel="Back"
           accessibilityRole="button"
           disabled={busy}
-          onPress={preview ? cancel : onBack}
+          onPress={back}
           style={s.back}
         >
           <Icon name="back" />
@@ -147,19 +168,12 @@ export default function Backup({
             This will replace all current customers and transactions with the
             saved copy. Changes since the backup will be lost.
           </Text>
-          {confirming && (
-            <Text style={s.heading}>Replace all current records?</Text>
-          )}
           <Pressable
             accessibilityRole="button"
             style={[s.button, s.danger]}
             onPress={() => confirm(preview)}
           >
-            <Text style={s.action}>
-              {confirming
-                ? "Confirm replacement · cannot undo"
-                : "Replace records & restore"}
-            </Text>
+            <Text style={s.action}>Replace records & restore</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"

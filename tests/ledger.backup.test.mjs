@@ -115,6 +115,25 @@ test("preview rejects malformed records, invalid balances and broken reversal li
   }
 });
 
+test("a failed payment can be retried once to settle the exact remaining balance", (t) => {
+  const { db, sql } = fixture(t);
+  const ledger = createLedger(sqliteStore(db));
+  const balance = () => ledger.customers().find((row) => row.id === 2).balance;
+  ledger.post(2, -125, "");
+  assert.equal(balance(), 175);
+  const before = ledger.entries();
+  assert.throws(() => ledger.post(2, -176, ""), /Invalid balance/);
+  sql.exec("CREATE TRIGGER fail_write BEFORE INSERT ON entries BEGIN SELECT RAISE(ABORT,'disk full'); END");
+  assert.throws(() => ledger.post(2, -175, ""), /disk full/);
+  assert.deepEqual(ledger.entries(), before);
+  assert.equal(balance(), 175);
+  sql.exec("DROP TRIGGER fail_write");
+  ledger.post(2, -175, "");
+  assert.equal(balance(), 0);
+  assert.throws(() => ledger.post(2, -175, ""), /Invalid balance/);
+  assert.equal(ledger.entries().length, before.length + 1);
+});
+
 test("ledger service persists customer edits and rolls back duplicate reversals", (t) => {
   const { db } = fixture(t);
   const ledger = createLedger(sqliteStore(db), () => 42);

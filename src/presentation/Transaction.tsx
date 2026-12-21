@@ -49,14 +49,17 @@ export default function Transaction({
     busy.current = true;
     try {
       reverse(e, note);
-      onSaved();
-    } catch {
+    } catch (error) {
       busy.current = false;
       Alert.alert(
         "Void failed",
-        "No changes saved. Check the current balance.",
+        /Invalid balance|Invalid reversal/.test(String(error))
+          ? "Check the transaction and current balance."
+          : "Couldn’t save to this device. Check available storage and try again.",
       );
+      return;
     }
+    onSaved();
   }
   const row = (label: string, value: string) => (
     <View style={s.row}>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AppState,
@@ -81,6 +81,7 @@ export default function Ledger({
   const back = () =>
     stack.length > 1 ? setStack(stack.slice(0, -1)) : root("Home");
   const [masked, mask] = useState(false);
+  const sharing = useRef(false);
   const [query, search] = useState("");
   const [id, select] = useState(0);
   const [mode, setMode] = useState<1 | -1>(1);
@@ -96,7 +97,7 @@ export default function Ledger({
     };
   }, []);
   useEffect(() => {
-    if (tour || tutorial || screen === "Entry" || screen === "Home") return;
+    if (tour || tutorial || ["Entry", "Backup", "Home"].includes(screen)) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       back();
       return true;
@@ -112,12 +113,23 @@ export default function Ledger({
     push("Profile");
   }
   function start(sign: 1 | -1) {
-    setMode(sign);
-    if (screen === "Profile") push("Entry");
-    else {
-      search("");
-      push("Pick");
+    function proceed() {
+      setMode(sign);
+      if (screen === "Profile") push("Entry");
+      else {
+        search("");
+        push("Pick");
+      }
     }
+    if (!masked) return proceed();
+    Alert.alert(
+      "Show amounts for this entry?",
+      "You’ll see the customer’s balance while recording the transaction.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Continue", onPress: proceed },
+      ],
+    );
   }
   function create() {
     if (!name.trim()) return Alert.alert("Enter a customer name");
@@ -151,10 +163,39 @@ export default function Ledger({
       refresh((n) => n + 1);
       tick(new Date());
       return true;
-    } catch {
-      Alert.alert("Entry not saved", "Check the balance and try again.");
+    } catch (error) {
+      Alert.alert(
+        "Entry not saved",
+        /Invalid balance|Invalid transaction/.test(String(error))
+          ? "Check the amount, balance and note before trying again."
+          : "Couldn’t save to this device. Check available storage and try again.",
+      );
       return false;
     }
+  }
+  function shareReminder(customer: Customer) {
+    async function share() {
+      if (sharing.current) return;
+      sharing.current = true;
+      try {
+        await Share.share({
+          message: `Hi ${customer.name}, your remaining balance is ${peso(customer.balance)}. Thank you!`,
+        });
+      } catch {
+        Alert.alert("Unable to share");
+      } finally {
+        sharing.current = false;
+      }
+    }
+    if (!masked) return share();
+    Alert.alert(
+      "Show balance in reminder?",
+      "The share sheet will show the customer’s name and balance.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Continue", onPress: share },
+      ],
+    );
   }
   const cash = (n: number) => (masked ? "••••" : peso(n));
   const addCustomer = (
@@ -440,11 +481,7 @@ export default function Ledger({
                   <Pressable
                     accessibilityRole="button"
                     style={s.link}
-                    onPress={() =>
-                      Share.share({
-                        message: `Hi ${person.name}, your remaining balance is ${peso(person.balance)}. Thank you!`,
-                      }).catch(() => Alert.alert("Unable to share"))
-                    }
+                    onPress={() => shareReminder(person)}
                   >
                     <Icon name="receipt" />
                     <Text style={s.green}>Share reminder</Text>

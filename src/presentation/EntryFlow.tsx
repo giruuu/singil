@@ -539,6 +539,7 @@ const s = StyleSheet.create({
   error: { color: C.error, paddingVertical: 13, fontSize: 14, lineHeight: 20 },
   detail: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
@@ -551,6 +552,7 @@ const s = StyleSheet.create({
   },
   detailText: { fontSize: 15, color: C.ink },
   detailValue: {
+    marginLeft: "auto",
     fontSize: 17,
     fontWeight: "700",
     color: C.ink,
