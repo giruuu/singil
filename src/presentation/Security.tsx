@@ -1,3 +1,4 @@
+import { s as common } from "./styles";
 /**
  * Singil v0.2 app lock (design/Singil-v0.2.html, "Security").
  *
@@ -45,7 +46,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { SvgXml } from "react-native-svg";
 import * as LocalAuthentication from "expo-local-authentication";
-import { Icon } from "./ui";
+import { Icon, ScreenHeader } from "./ui";
 
 import { KEY, type SecurityStorage } from "../application/security";
 import {
@@ -798,15 +799,7 @@ export function SecurityScreen({ onBack }: { onBack: () => void }) {
   const bioBlocked = !sec.pinEnabled || !sec.biometry.available;
   return (
     <ScrollView contentContainerStyle={s.body}>
-      <View style={s.header}>
-        <Pressable accessibilityRole="button" onPress={onBack} style={s.link}>
-          <Icon name="back" />
-          <Text style={s.green}>Back</Text>
-        </Pressable>
-        <Text style={s.heading} accessibilityRole="header">
-          Security
-        </Text>
-      </View>
+      <ScreenHeader title="Security" onBack={onBack} />
 
       <View style={[s.center, { marginTop: 10, marginBottom: 20 }]}>
         <View style={s.iconTile}>
@@ -1006,12 +999,7 @@ function PinStep({
 
   return (
     <ScrollView contentContainerStyle={s.body}>
-      <View style={s.header}>
-        <Pressable accessibilityRole="button" onPress={onCancel} style={s.link}>
-          <Icon name="back" />
-          <Text style={s.green}>Back</Text>
-        </Pressable>
-      </View>
+      <ScreenHeader onBack={onCancel} />
       <View style={s.center}>
         <View style={s.iconTile}>
           <Glyph xml={lockSvg} />
@@ -1118,16 +1106,9 @@ function OfferBio({ onDone }: { onDone: (s: Step) => void }) {
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  body: { padding: 20, width: "100%", maxWidth: 580, alignSelf: "center" },
+  body: common.body,
   center: { alignItems: "center" },
   centerText: { textAlign: "center" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-    marginBottom: 8,
-  },
   link: {
     flexDirection: "row",
     alignItems: "center",
@@ -1136,7 +1117,6 @@ const s = StyleSheet.create({
     paddingVertical: 8,
   },
   green: { color: "#006753", fontWeight: "700", fontSize: 15 },
-  heading: { fontSize: 20, fontWeight: "800", color: "#10201c" },
   h1: {
     fontSize: 26,
     fontWeight: "800",
@@ -1206,17 +1186,8 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     elevation: 2,
   },
-  primary: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 52,
-    borderRadius: 16,
-    backgroundColor: "#005c4c",
-    paddingHorizontal: 20,
-  },
-  primaryText: { color: "white", fontWeight: "800", fontSize: 16 },
+  primary: common.button,
+  primaryText: common.white,
   note: {
     fontSize: 12,
     color: "#61736e",

@@ -1,3 +1,4 @@
+import { s as common } from "./styles";
 import { useEffect, useState } from "react";
 import {
   BackHandler,
@@ -308,22 +309,7 @@ const s = StyleSheet.create({
     flexShrink: 1,
   },
   footer: { gap: 4 },
-  primary: {
-    backgroundColor: "#005c4c",
-    borderRadius: 16,
-    minHeight: 54,
-    padding: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-  },
+  primary: common.button,
   pressed: { opacity: 0.85 },
-  button: {
-    fontWeight: "700",
-    fontSize: 16,
-    color: "white",
-    flexShrink: 1,
-    textAlign: "center",
-  },
+  button: common.white,
 });

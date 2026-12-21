@@ -12,7 +12,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="260" alt="Singil dashboard showing ₱100 in credit sales, ₱50 collected and ₱50 still owed">
+  <a href="docs/screenshots/overview.png">
+    <img src="docs/screenshots/overview.png" width="960" alt="Singil dashboard and recent activity. A ₱100 credit sale and a ₱50 payment leave ₱50 to collect.">
+  </a>
 </p>
 
 ## At the counter

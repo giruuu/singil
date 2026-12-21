@@ -1,3 +1,5 @@
+import { s as common } from "./styles";
+import { Pressable, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -45,4 +47,32 @@ export function Icon({
   size?: number;
 }) {
   return <SvgXml xml={icons[name]} width={size} height={size} color={color} />;
+}
+
+export function ScreenHeader({
+  title,
+  onBack,
+  disabled = false,
+}: {
+  title?: string;
+  onBack: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <View style={common.header}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={onBack}
+        hitSlop={6}
+        style={({ pressed }) => [common.link, (pressed || disabled) && { opacity: 0.5 }]}
+      >
+        <Icon name="back" color="#006753" size={22} />
+        <Text style={common.green}>Back</Text>
+      </Pressable>
+      {title && <Text accessibilityRole="header" style={common.screenTitle}>{title}</Text>}
+    </View>
+  );
 }

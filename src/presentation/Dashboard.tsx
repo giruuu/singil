@@ -1,3 +1,5 @@
+import { CustomerActions } from "./CustomerControls";
+import { s as common } from "./styles";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   StyleSheet,
@@ -115,24 +117,7 @@ export default function Dashboard({
         </View>
       </LinearGradient>
 
-      <View style={[s.line, s.actions]}>
-        <TouchableOpacity
-          accessibilityRole="button"
-          onPress={onAdd}
-          style={[s.inline, s.action]}
-        >
-          <Icon name="plus" color="white" size={22} />
-          <Text style={s.button}>Add utang</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          accessibilityRole="button"
-          onPress={onPay}
-          style={[s.inline, s.action, s.lime]}
-        >
-          <Icon name="down" color="#15392d" size={22} />
-          <Text style={[s.button, { color: "#15392d" }]}>Bayad</Text>
-        </TouchableOpacity>
-      </View>
+      <CustomerActions pay start={(mode) => mode === 1 ? onAdd() : onPay()} />
 
       <View style={[s.line, s.panel, compact && { padding: 12 }]}>
         {(["Bayad", "Utang"] as const).map((label) => {
@@ -237,23 +222,8 @@ const s = StyleSheet.create({
   },
   cents: { color: "#cbebdc", letterSpacing: -0.8 },
   count: { color: "#d1eee4" },
-  actions: { marginVertical: 14 },
-  action: {
-    flex: 1,
-    justifyContent: "center",
-    minHeight: 54,
-    borderRadius: 16,
-    backgroundColor: "#005c4c",
-  },
-  lime: { backgroundColor: "#d6f783" },
   button: { fontSize: 14, fontWeight: "600", color: "white", flexShrink: 1 },
-  panel: {
-    padding: 16,
-    borderWidth: 1,
-    borderColor: border,
-    borderRadius: 18,
-    backgroundColor: "white",
-  },
+  panel: common.panel,
   column: { flex: 1, minWidth: 0 },
   divider: { borderLeftWidth: 1, borderLeftColor: border, paddingLeft: 16 },
   amount: {

@@ -87,7 +87,7 @@ export function CustomerActions({
           ]}
         >
           <Icon name="down" />
-          <Text style={s.bold}>Bayad</Text>
+          <Text style={[s.white, { color: "#132f2b" }]}>Bayad</Text>
         </Pressable>
       )}
     </View>

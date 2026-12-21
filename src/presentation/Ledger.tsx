@@ -17,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Tutorial from "./Tutorial";
 import Dashboard from "./Dashboard";
 import EntryFlow from "./EntryFlow";
-import { Icon } from "./ui";
+import { Icon, ScreenHeader } from "./ui";
 import Backup from "./BackupScreen";
 import Transaction from "./Transaction";
 import { SecurityScreen, useSecurity } from "./Security";
@@ -213,15 +213,7 @@ export default function Ledger({
       }}
     />
   );
-  const header = (title: string) => (
-    <View style={s.line}>
-      <Pressable accessibilityRole="button" onPress={back} style={s.link}>
-        <Icon name="back" />
-        <Text style={s.green}>Back</Text>
-      </Pressable>
-      <Text style={s.heading}>{title}</Text>
-    </View>
-  );
+  const header = (title: string) => <ScreenHeader title={title} onBack={back} />;
   function activity(e: Entry) {
     const date = new Date(e.created);
     const stamp =

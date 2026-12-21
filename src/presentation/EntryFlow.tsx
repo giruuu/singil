@@ -1,3 +1,4 @@
+import { s as common } from "./styles";
 import { useEffect, useRef, useState } from "react";
 import {
   BackHandler,
@@ -12,7 +13,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { Icon } from "./ui";
+import { Icon, ScreenHeader } from "./ui";
 import { cents, peso } from "../domain/money";
 
 type Customer = { id: number; name: string; phone: string; balance: number };
@@ -224,7 +225,7 @@ export default function EntryFlow({
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Header title="Review" onBack={() => !saving && setStage("edit")} />
+        <ScreenHeader title="Review" disabled={saving} onBack={() => setStage("edit")} />
         {customerRow()}
         <Text style={s.label}>{utang ? "Utang to add" : "Bayad received"}</Text>
         <Text style={s.big}>{peso(amount)}</Text>
@@ -273,7 +274,7 @@ export default function EntryFlow({
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Header title={title} onBack={onBack} />
+        <ScreenHeader title={title} onBack={onBack} />
         {customerRow(peso(balance))}
         <Text style={s.label} nativeID="amountLabel">
           Amount in pesos
@@ -369,27 +370,6 @@ export default function EntryFlow({
   );
 }
 
-function Header({ title, onBack }: { title: string; onBack: () => void }) {
-  return (
-    <View style={s.header}>
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-        hitSlop={8}
-        style={({ pressed }) => [s.back, pressed && s.pressed]}
-      >
-        <Icon name="back" color={C.green} size={22} />
-        <Text style={s.linkText}>Back</Text>
-      </Pressable>
-      <Text style={s.h2} accessibilityRole="header" numberOfLines={1}>
-        {title}
-      </Text>
-      <View style={s.back} />
-    </View>
-  );
-}
-
 function Btn({
   label,
   onPress,
@@ -412,7 +392,7 @@ function Btn({
       style={({ pressed }) => [
         s.btn,
         style,
-        disabled && { opacity: 0.4 },
+        disabled && common.disabled,
         pressed && s.pressed,
       ]}
     >
@@ -430,36 +410,14 @@ const s = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: C.line,
   },
-  content: { padding: 20, flexGrow: 1 },
+  content: { ...common.body, flexGrow: 1 },
   pressed: { opacity: 0.65 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: 44,
-    marginBottom: 15,
-    gap: 10,
-  },
-  back: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    minHeight: 44,
-    minWidth: 72,
-  },
   h1: {
     fontSize: 28,
     fontWeight: "700",
     letterSpacing: -1.4,
     color: C.ink,
     textAlign: "center",
-  },
-  h2: {
-    flexShrink: 1,
-    fontSize: 18,
-    fontWeight: "700",
-    letterSpacing: -0.6,
-    color: C.ink,
   },
   small: { fontSize: 12, color: C.muted, marginTop: 4 },
   row: {
@@ -590,14 +548,8 @@ const s = StyleSheet.create({
     backgroundColor: "white",
   },
   btn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  primary: {
-    minHeight: 54,
-    marginVertical: 18,
-    borderRadius: 16,
-    backgroundColor: C.primary,
-    paddingHorizontal: 16,
-  },
-  primaryText: { color: "white", fontSize: 15, fontWeight: "700" },
+  primary: { ...common.button, marginVertical: 18 },
+  primaryText: common.white,
   linkText: { color: C.green, fontSize: 15, fontWeight: "700" },
   center: { alignItems: "center", marginTop: 44, marginBottom: 26 },
   successIcon: {

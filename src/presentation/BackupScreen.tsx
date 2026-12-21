@@ -1,3 +1,4 @@
+import { s as common } from "./styles";
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -10,7 +11,7 @@ import {
 } from "react-native";
 import type { BackupData } from "../domain/backup";
 import type { BackupFiles, LedgerService } from "../application/ledger";
-import { Icon } from "./ui";
+import { Icon, ScreenHeader } from "./ui";
 type Counts = { customers: number; entries: number };
 function CountsPanel({ customers, entries }: Counts) {
   return (
@@ -121,20 +122,11 @@ export default function Backup({
 
   return (
     <ScrollView style={s.page} contentContainerStyle={s.content}>
-      <View style={s.label}>
-        <Pressable
-          accessibilityLabel="Back"
-          accessibilityRole="button"
-          disabled={busy}
-          onPress={back}
-          style={s.back}
-        >
-          <Icon name="back" />
-        </Pressable>
-        <Text style={s.title}>
-          {preview ? "Restore backup" : "Backup & restore"}
-        </Text>
-      </View>
+      <ScreenHeader
+        title={preview ? "Restore backup" : "Backup & restore"}
+        onBack={back}
+        disabled={busy}
+      />
       {preview ? (
         <>
           <Text style={s.heading}>Saved backup</Text>
@@ -187,7 +179,7 @@ export default function Backup({
         <>
           <Pressable
             accessibilityRole="button"
-            style={s.button}
+            style={[s.button, busy && common.disabled]}
             disabled={busy}
             onPress={share}
           >
@@ -198,7 +190,7 @@ export default function Backup({
           <Pressable
             accessibilityRole="button"
             disabled={busy}
-            style={[s.row, s.panel]}
+            style={[s.row, s.panel, busy && common.disabled]}
             onPress={pick}
           >
             <Icon name="history" />
@@ -215,7 +207,7 @@ export default function Backup({
 }
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: "#f7f8f5" },
-  content: { padding: 20, gap: 16, paddingBottom: 40 },
+  content: { ...common.body, gap: 16, paddingBottom: 40 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -229,26 +221,13 @@ const s = StyleSheet.create({
     flexWrap: "wrap",
   },
   title: { fontSize: 23, fontWeight: "800", color: "#142f28" },
-  heading: { fontSize: 17, fontWeight: "700", color: "#143a30" },
+  heading: { fontSize: 18, fontWeight: "700", color: "#132f2b" },
   small: { fontSize: 14, lineHeight: 21, color: "#52665e" },
-  panel: {
-    backgroundColor: "white",
-    borderRadius: 20,
-    padding: 18,
-    gap: 12,
-    borderWidth: 1,
-    borderColor: "#e2e9e4",
-  },
+  panel: { ...common.panel, gap: 12 },
   column: { flex: 1, gap: 5 },
   badge: { backgroundColor: "#d6f783", padding: 10, borderRadius: 22 },
-  back: { width: 44, height: 44, justifyContent: "center" },
-  button: {
-    alignItems: "center",
-    backgroundColor: "#005c4c",
-    borderRadius: 16,
-    padding: 17,
-  },
-  action: { fontSize: 16, color: "white", fontWeight: "700" },
-  danger: { backgroundColor: "#ad342f" },
+  button: common.button,
+  action: common.white,
+  danger: common.danger,
   cancel: { alignItems: "center", padding: 12 },
 });

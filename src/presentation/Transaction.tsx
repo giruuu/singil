@@ -1,3 +1,4 @@
+import { s as common } from "./styles";
 import { useRef, useState } from "react";
 import {
   View,
@@ -9,7 +10,7 @@ import {
   Alert,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Icon } from "./ui";
+import { Icon, ScreenHeader } from "./ui";
 import { peso } from "../domain/money";
 import type { Entry, Customer } from "../domain/activity";
 
@@ -78,15 +79,10 @@ export default function Transaction({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={s.body}
     >
-      <View style={s.row}>
-        <Pressable style={s.action} accessibilityRole="button" onPress={onBack}>
-          <Icon name="back" />
-          <Text style={s.bold}>Back</Text>
-        </Pressable>
-        <Text style={s.title}>
-          {voiding ? "Void transaction" : "Transaction"}
-        </Text>
-      </View>
+      <ScreenHeader
+        title={voiding ? "Void transaction" : "Transaction"}
+        onBack={onBack}
+      />
       {!voiding && (
         <LinearGradient colors={["#176c50", "#003f36"]} style={s.hero}>
           <View style={s.circle}>
@@ -149,22 +145,26 @@ export default function Transaction({
             accessibilityRole="button"
             disabled={!note.trim() || !canVoid}
             onPress={submit}
-            style={[s.action, s.danger, !note.trim() && { opacity: 0.45 }]}
+            style={[
+              common.button,
+              common.danger,
+              (!note.trim() || !canVoid) && common.disabled,
+            ]}
           >
-            <Text style={s.white}>
+            <Text style={common.white}>
               Confirm void · {cash(Math.abs(e.amount))}
             </Text>
           </Pressable>
-          <Pressable style={s.action} onPress={onBack}>
+          <Pressable accessibilityRole="button" style={s.action} onPress={onBack}>
             <Text style={s.bold}>Cancel</Text>
           </Pressable>
         </>
       ) : canVoid ? (
         <Pressable accessibilityRole="button" style={s.action} onPress={onVoid}>
-          <Text style={[s.bold, { color: "#a13821" }]}>Void transaction</Text>
+          <Text style={[s.bold, { color: common.danger.backgroundColor }]}>Void transaction</Text>
         </Pressable>
       ) : e.reversal || e.original ? (
-        <Pressable style={s.action} onPress={onAll}>
+        <Pressable accessibilityRole="button" style={s.action} onPress={onAll}>
           <Text style={s.bold}>View activity</Text>
         </Pressable>
       ) : (
@@ -177,7 +177,7 @@ export default function Transaction({
   );
 }
 const s = StyleSheet.create({
-  body: { padding: 20, gap: 14 },
+  body: { ...common.body, gap: 14 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -197,13 +197,7 @@ const s = StyleSheet.create({
   title: { fontSize: 19, fontWeight: "700", color: "#132f2b" },
   bold: { fontWeight: "700", fontSize: 15, color: "#005c4c" },
   sub: { fontSize: 15, lineHeight: 22, color: "#53685f" },
-  panel: {
-    backgroundColor: "white",
-    padding: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#dde5df",
-  },
+  panel: common.panel,
   action: {
     minHeight: 46,
     flexDirection: "row",
@@ -212,7 +206,6 @@ const s = StyleSheet.create({
     gap: 6,
   },
   circle: { backgroundColor: "#d6f783", borderRadius: 24, padding: 10 },
-  danger: { backgroundColor: "#a13821", borderRadius: 16, padding: 14 },
   input: {
     backgroundColor: "white",
     borderRadius: 14,
