@@ -16,7 +16,7 @@ function fixture(t) {
     INSERT INTO entries VALUES(1,1,250,'',5),(2,1,-250,'Duplicate',4),(3,2,300,'',3);
     INSERT INTO reversals VALUES(1,2);`);
   const db = {
-    getAllSync: (query) => sql.prepare(query).all(),
+    getAllSync: (query, ...args) => sql.prepare(query).all(...args),
     getFirstSync: (query) => sql.prepare(query).get(),
     runSync: (query, ...args) => ({
       lastInsertRowId: sql.prepare(query).run(...args).lastInsertRowid,
@@ -35,6 +35,19 @@ function fixture(t) {
   };
   return { db, sql, data: JSON.parse(JSON.stringify(readBackup(db))) };
 }
+
+test("scoped reads preserve posting order, reversal links and full ledger counts", (t) => {
+  const { db } = fixture(t);
+  const ledger = createLedger(sqliteStore(db), () => 1);
+  for (let i = 0; i < 4; i++) ledger.post(2, 100, "Older clock");
+  const all = ledger.entries();
+  assert.equal(ledger.entryCount(), 7);
+  assert.deepEqual(ledger.entries(1), all.filter((e) => e.customer === 1));
+  assert.deepEqual(ledger.entries(99), []);
+  assert.deepEqual(ledger.homeEntries(6), all.slice(0, 3));
+  assert.deepEqual(ledger.homeEntries(4), [...all.slice(0, 3), ...all.slice(-2)]);
+  assert.deepEqual(ledger.homeEntries(1), all);
+});
 
 test("JSON round trip restores IDs, reasons and posting order, retaining entry protections", (t) => {
   const { db, sql, data } = fixture(t);

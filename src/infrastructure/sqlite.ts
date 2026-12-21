@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { LedgerStore } from "../application/ledger";
 import type { Customer, Entry } from "../domain/activity";
-import { activityQuery, finishTutorial, needsTutorial } from "./schema.ts";
+import { activityQuery, customerQuery, homeQuery, finishTutorial, needsTutorial } from "./schema.ts";
 import { readBackup, restoreBackup } from "./backup.ts";
 
 export function sqliteStore(db: SQLiteDatabase): LedgerStore {
@@ -28,7 +28,11 @@ export function sqliteStore(db: SQLiteDatabase): LedgerStore {
       db.getAllSync<Customer>(
         "SELECT * FROM balances ORDER BY balance DESC,name COLLATE NOCASE",
       ),
-    entries: () => db.getAllSync<Entry>(activityQuery),
+    entries: (customer) => customer === undefined
+      ? db.getAllSync<Entry>(activityQuery)
+      : db.getAllSync<Entry>(customerQuery, customer),
+    homeEntries: (start) => db.getAllSync<Entry>(homeQuery, start),
+    entryCount: () => db.getFirstSync<{ count: number }>("SELECT count(*) AS count FROM entries")!.count,
     create: (name, phone) =>
       db.runSync("INSERT INTO customers(name,phone) VALUES(?,?)", name, phone)
         .lastInsertRowId,

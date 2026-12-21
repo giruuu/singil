@@ -105,7 +105,13 @@ export default function Ledger({
     return () => sub.remove();
   }, [stack, tutorial, tour]);
   const people = useMemo(() => ledger.customers(), [ledger, revision]);
-  const entries = useMemo(() => ledger.entries(), [ledger, revision]);
+  const dayStart = new Date(now).setHours(0, 0, 0, 0);
+  const entries = useMemo(() => {
+    if (screen === "Home") return ledger.homeEntries(dayStart);
+    if (screen === "Activity") return ledger.entries();
+    if (["Profile", "Details", "Void"].includes(screen)) return ledger.entries(id);
+    return [];
+  }, [ledger, revision, screen, id, dayStart]);
   const person = people.find((p) => p.id === id);
   const pick = screen === "Pick";
   function profile(customer: number) {
@@ -299,7 +305,7 @@ export default function Ledger({
         <Backup
           ledger={ledger}
           files={files}
-          counts={{ customers: people.length, entries: entries.length }}
+          counts={{ customers: people.length, entries: ledger.entryCount() }}
           onBack={back}
           onRestored={() => {
             refresh((n) => n + 1);
@@ -316,7 +322,7 @@ export default function Ledger({
       return (
         <Settings
           customers={people.length}
-          transactions={entries.length}
+          transactions={ledger.entryCount()}
           push={push}
           summary={summary}
           intro={() => showTutorial(true)}
@@ -446,11 +452,7 @@ export default function Ledger({
         <FlatList
           key={screen}
           contentContainerStyle={s.body}
-          data={
-            screen === "Activity"
-              ? entries
-              : entries.filter((e) => e.customer === id)
-          }
+          data={entries}
           keyExtractor={(e) => String(e.id)}
           renderItem={({ item }) => activity(item)}
           ListEmptyComponent={<Text style={s.sub}>No transactions yet.</Text>}

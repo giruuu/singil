@@ -5,7 +5,9 @@ export interface LedgerStore {
   needsIntroduction(): boolean;
   finishIntroduction(): void;
   customers(): Customer[];
-  entries(): Entry[];
+  entries(customer?: number): Entry[];
+  homeEntries(start: number): Entry[];
+  entryCount(): number;
   create(name: string, phone: string): number;
   update(id: number, name: string, phone: string): void;
   post(customer: number, amount: number, note: string, created: number): void;
@@ -30,6 +32,8 @@ export function createLedger(store: LedgerStore, clock = Date.now) {
     finishIntroduction: store.finishIntroduction,
     customers: store.customers,
     entries: store.entries,
+    homeEntries: store.homeEntries,
+    entryCount: store.entryCount,
     backup: store.backup,
     restore: store.restore,
     create: (name: string, phone: string) =>

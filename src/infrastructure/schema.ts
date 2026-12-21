@@ -20,11 +20,16 @@ CREATE TRIGGER IF NOT EXISTS check_balance BEFORE INSERT ON entries
 WHEN NOT EXISTS(SELECT 1 FROM customers WHERE id=NEW.customer) OR (SELECT balance FROM balances WHERE id=NEW.customer)+NEW.amount NOT BETWEEN 0 AND 99999999999
 BEGIN SELECT RAISE(ABORT,'Invalid balance'); END;
 `;
-export const activityQuery = `
+const activityRows = `
  SELECT e.*, c.name, a.reversal, b.original FROM entries e
  JOIN customers c ON e.customer=c.id
  LEFT JOIN reversals a ON a.original=e.id
- LEFT JOIN reversals b ON b.reversal=e.id
+ LEFT JOIN reversals b ON b.reversal=e.id`;
+export const activityQuery = activityRows + " ORDER BY e.id DESC";
+export const customerQuery = activityRows + " WHERE e.customer=? ORDER BY e.id DESC";
+// The dashboard needs today's totals and the three latest postings, even on quiet days.
+export const homeQuery = activityRows + `
+ WHERE e.created >= ? OR e.id IN (SELECT id FROM entries ORDER BY id DESC LIMIT 3)
  ORDER BY e.id DESC`;
 
 // Keep onboarding local to this installation, independent of imported ledger files.
