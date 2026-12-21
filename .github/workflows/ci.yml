@@ -1,0 +1,57 @@
+name: CI and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check version
+        run: |
+          node <<'NODE'
+          const version = require('./package.json').version;
+          if (require('./app.json').expo.version !== version)
+            throw Error('Expo and package versions must match');
+          if (process.env.GITHUB_REF_TYPE === 'tag' &&
+              (!/^\d+\.\d+\.\d+$/.test(version) || process.env.GITHUB_REF_NAME !== 'v' + version))
+            throw Error('Expected a stable tag matching v' + version);
+          NODE
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo export --platform android --platform ios
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish source archive and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="Singil-$GITHUB_REF_NAME"
+          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD
+          sha256sum "$name.zip" > "$name.zip.sha256"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Singil $GITHUB_REF_NAME" \
+            --notes-from-tag "$name.zip" "$name.zip.sha256"

@@ -76,6 +76,12 @@ If iOS asks to open Expo Go, tap **Open**. If Metro’s default port is busy, ru
 
 Money is stored in integer centavos. The allowed balance per customer runs from zero to ₱999,999,999.99. Daily totals use the device’s local calendar day. Tests cover amount parsing, balance limits, persistence, voids, backup validation, rollback and tutorial eligibility.
 
+## Releases
+
+GitHub Actions checks pull requests, pushes to main and version tags with Node 24, TypeScript, tests and Expo exports for Android and iOS.
+
+For a stable release, update the versions in app.json, package.json and package-lock.json. After main passes, push an annotated tag matching the version (for example, `v1.0.1`). Use the tag message for release notes. The workflow repeats verification before publishing a GitHub source ZIP and SHA-256 checksum. The ZIP contains source code and requires the developer setup above. It cannot be installed directly on a phone.
+
 ## Design preview only
 
 Open [the simplified optional due-date prototype](design/Singil-simple.html) in a browser. It is a standalone mockup with sample records and a fixed demo date of December 20, 2026. It does not connect to the mobile ledger or send messages.
