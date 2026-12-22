@@ -66,6 +66,14 @@ const shapes = {
     '<path d="M12 6.5V20"/>',
   ],
   tour: ['<circle cx="12" cy="12" r="9"', '<path d="m15.5 8.5-2 5-5 2 2-5Z"/>'],
+  vibration: [
+    '<rect x="7.5" y="3" width="9" height="18" rx="2.5"',
+    '<path d="M3.5 9v6M20.5 9v6M11.5 17.5h1"/>',
+  ],
+  sound: [
+    '<path d="M11.5 4.5 7 8.5H3.5v7H7l4.5 4Z"',
+    '<path d="M15 9.3a4 4 0 0 1 0 5.4M17.8 6.5a8 8 0 0 1 0 11"/>',
+  ],
   // Controls
   eye: [
     '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"',

@@ -47,9 +47,6 @@ export const savedTheme =
 export const clearTheme =
   "DELETE FROM local_preferences WHERE key IN('theme_light','theme_dark')";
 export const saveTheme = "INSERT INTO local_preferences(key) VALUES(?)";
-export const amountsHidden =
-  "SELECT 1 FROM local_preferences WHERE key='amounts_hidden'";
-export const hideAmounts =
-  "INSERT OR IGNORE INTO local_preferences(key) VALUES('amounts_hidden')";
-export const showAmounts =
-  "DELETE FROM local_preferences WHERE key='amounts_hidden'";
+export const hasFlag = "SELECT 1 FROM local_preferences WHERE key=?";
+export const addFlag = "INSERT OR IGNORE INTO local_preferences(key) VALUES(?)";
+export const removeFlag = "DELETE FROM local_preferences WHERE key=?";

@@ -7,6 +7,8 @@ import { createLedger } from "../../src/application/ledger";
 import { sqliteStore } from "../../src/infrastructure/sqlite";
 import { createPreferences } from "../../src/application/preferences";
 import { sqlitePreferences } from "../../src/infrastructure/preferences";
+import { createFeedback } from "../../src/application/feedback";
+import { FeedbackProvider } from "../../src/presentation/feedback";
 import { ThemeProvider } from "../../src/presentation/theme";
 import { openDatabase } from "./sqljsStore";
 import { createWebBackupFiles, createWebSecurityStorage } from "./adapters";
@@ -27,16 +29,26 @@ const ledger = createLedger(sqliteStore(db as unknown as SQLiteDatabase), () =>
 const preferences = createPreferences(
   sqlitePreferences(db as unknown as SQLiteDatabase),
 );
+const { cues } = window.__singilTest;
+const feedback = createFeedback(
+  {
+    vibration: (cue) => cues.push(`vibration:${cue}`),
+    sound: (cue) => cues.push(`sound:${cue}`),
+  },
+  preferences,
+);
 createRoot(document.getElementById("root")!).render(
   <SafeAreaProvider>
     <ThemeProvider preferences={preferences}>
-      <SecurityProvider storage={createWebSecurityStorage()}>
-        <Ledger
-          ledger={ledger}
-          preferences={preferences}
-          files={createWebBackupFiles()}
-        />
-      </SecurityProvider>
+      <FeedbackProvider feedback={feedback}>
+        <SecurityProvider storage={createWebSecurityStorage()}>
+          <Ledger
+            ledger={ledger}
+            preferences={preferences}
+            files={createWebBackupFiles()}
+          />
+        </SecurityProvider>
+      </FeedbackProvider>
     </ThemeProvider>
     <AlertHost />
   </SafeAreaProvider>,

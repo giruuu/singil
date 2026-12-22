@@ -15,6 +15,8 @@ export interface TestApi {
   backupShareShouldFail: boolean;
   lastExportedBackup?: BackupData;
   announcements: string[];
+  /** Vibrations and sounds the device was asked for, in order. */
+  cues: string[];
   biometry: Biometry & { prompts: string[] };
   setAppState(state: State): void;
   pressBack(): boolean;
@@ -35,7 +37,7 @@ export function installApi(controls: Pick<TestApi, "execSql" | "querySql" | "pre
     prompts: [] as string[],
   };
   window.__singilTest = {
-    ...controls, sharedMessages: [], shareShouldFail: false, backupShareShouldFail: false, announcements: [], biometry,
+    ...controls, sharedMessages: [], shareShouldFail: false, backupShareShouldFail: false, announcements: [], cues: [], biometry,
     setSecurityMode(mode) { localStorage.setItem(modeKey, mode); },
     setBiometry(config) {
       Object.assign(biometry, config);

@@ -6,6 +6,10 @@ export interface PreferenceStore {
   finishIntroduction(): void;
   amountsHidden(): boolean;
   setAmountsHidden(hidden: boolean): void;
+  vibration(): boolean;
+  setVibration(on: boolean): void;
+  sound(): boolean;
+  setSound(on: boolean): void;
   theme(): ThemeChoice;
   setTheme(choice: ThemeChoice): void;
 }
