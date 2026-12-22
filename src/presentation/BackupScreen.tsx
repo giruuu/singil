@@ -20,14 +20,14 @@ function CountsPanel({ customers, entries }: Counts) {
     <View style={[s.panel, s.row]}>
       <View style={s.column}>
         <View style={s.label}>
-          <Icon name="users" size={17} />
+          <Icon name="users" size="sm" />
           <Text style={s.small}>Customers</Text>
         </View>
         <Text style={s.title}>{customers}</Text>
       </View>
       <View style={s.column}>
         <View style={s.label}>
-          <Icon name="history" size={17} />
+          <Icon name="entries" size="sm" />
           <Text style={s.small}>Transactions</Text>
         </View>
         <Text style={s.title}>{entries}</Text>
@@ -197,7 +197,7 @@ export default function Backup({
               </Text>
             </View>
             <View style={s.badge}>
-              <Icon name="history" color={c.onLime} />
+              <Icon name="backup" color={c.onLime} />
             </View>
           </View>
           <Text style={s.small}>
@@ -237,7 +237,7 @@ export default function Backup({
             style={[s.row, s.panel, busy && common.disabled]}
             onPress={pick}
           >
-            <Icon name="history" />
+            <Icon name="restore" />
             <View style={s.column}>
               <Text style={s.heading}>Restore backup</Text>
               <Text style={s.small}>Preview saved records first</Text>

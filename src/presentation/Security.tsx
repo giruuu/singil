@@ -45,7 +45,6 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { SvgXml } from "react-native-svg";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Icon, ScreenHeader } from "./ui";
 import { commonStyles } from "./styles";
@@ -533,7 +532,7 @@ function BrandTile() {
   const s = useStyles();
   return (
     <View style={s.brand}>
-      <Icon name="receipt" color={c.onLime} size={26} />
+      <Icon name="receipt" color={c.onLime} size="lg" />
     </View>
   );
 }
@@ -791,15 +790,6 @@ function Keypad({
 /* Settings screen                                                     */
 /* ------------------------------------------------------------------ */
 
-const lockSvg =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
-const faceSvg =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9 16q3 2 6 0"/></svg>';
-function Glyph({ xml }: { xml: string }) {
-  const c = useTheme().colors;
-  return <SvgXml xml={xml} width={22} height={22} color={c.green} />;
-}
-
 type Step =
   | { name: "home" }
   | { name: "setup" }
@@ -881,7 +871,7 @@ export function SecurityScreen({
 
       <View style={[s.center, { marginTop: 10, marginBottom: 20 }]}>
         <View style={s.iconTile}>
-          <Glyph xml={lockSvg} />
+          <Icon name="lock" />
         </View>
         <Text style={s.h2}>App lock</Text>
         <Text style={[s.small, s.centerText]}>
@@ -897,7 +887,7 @@ export function SecurityScreen({
       </View>
 
       <View style={s.card}>
-        <Glyph xml={lockSvg} />
+        <Icon name="lock" />
         <View style={s.fill}>
           <Text style={s.cardTitle}>App PIN</Text>
           <Text style={s.small}>
@@ -927,7 +917,7 @@ export function SecurityScreen({
       </View>
 
       <View style={s.card}>
-        <Glyph xml={faceSvg} />
+        <Icon name="face" />
         <View style={s.fill}>
           <Text style={s.cardTitle}>{sec.biometry.label}</Text>
           <Text style={s.small}>
@@ -966,7 +956,7 @@ export function SecurityScreen({
             pressed && { opacity: 0.6 },
           ]}
         >
-          <SvgXml xml={lockSvg} width={22} height={22} color={c.onPrimary} />
+          <Icon name="lock" color={c.onPrimary} />
           <Text style={s.primaryText}>Lock now</Text>
         </Pressable>
       )}
@@ -1093,7 +1083,7 @@ function PinStep({
         <View style={[s.center, s.pinIntro, short && { width: 300 }]}>
           {step.name !== "setup" && (
             <View style={s.iconTile}>
-              <Glyph xml={lockSvg} />
+              <Icon name="lock" />
             </View>
           )}
           <Text
@@ -1166,7 +1156,7 @@ function OfferBio({ onDone }: { onDone: (s: Step) => void }) {
     <ScrollView contentContainerStyle={s.body}>
       <View style={[s.center, { marginTop: 40 }]}>
         <View style={s.iconTile}>
-          <Glyph xml={faceSvg} />
+          <Icon name="face" />
         </View>
         <Text style={s.h1} accessibilityRole="header">
           Use {label}?
@@ -1292,7 +1282,7 @@ const useStyles = themed((c) => {
     card: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 12,
+      gap: 10,
       paddingVertical: 14,
       paddingHorizontal: 16,
       borderWidth: 1,

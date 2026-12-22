@@ -160,7 +160,7 @@ export default function EntryFlow({
       >
         <View style={s.center}>
           <View style={s.successIcon}>
-            <Icon name="check" color={c.onLime} size={28} />
+            <Icon name="check" color={c.onLime} size="lg" />
           </View>
           <Text style={s.h1} accessibilityRole="header">
             {utang ? "Utang added" : "Bayad recorded"}

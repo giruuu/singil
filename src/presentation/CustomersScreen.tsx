@@ -81,7 +81,7 @@ export default function CustomersScreen({
                 style={[s.button, s.secondary]}
                 onPress={() => onNew(typed.slice(0, 80))}
               >
-                <Icon name="plus" />
+                <Icon name="addPerson" />
                 <Text style={s.secondaryText}>Add “{typed}”</Text>
               </Tap>
             )}
@@ -97,7 +97,7 @@ export default function CustomersScreen({
             <Text style={s.bold}>
               {item.balance ? (masked ? "••••" : peso(item.balance)) : "Paid"}
             </Text>
-            <Icon name="right" size={17} />
+            <Icon name="right" size="sm" />
           </Tap>
         )}
       />

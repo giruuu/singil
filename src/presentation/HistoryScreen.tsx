@@ -99,7 +99,7 @@ export function ProfileScreen({
       <CustomerActions pay={owes} start={onStart} />
       {owes && (
         <Tap style={[s.button, s.secondary]} onPress={onShare}>
-          <Icon name="share" />
+          <Icon name="message" />
           <Text style={s.secondaryText}>Share reminder</Text>
         </Tap>
       )}

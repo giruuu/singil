@@ -80,6 +80,8 @@ Each layer imports only from itself and the layers above it in the table, except
 
 Colors come from [palette.ts](src/presentation/palette.ts) through `useTheme()`, and screen size decisions from `useLayout()` in [layout.ts](src/presentation/layout.ts). Avoid fixed colors in screens so both themes stay readable. The theme choice stays on the device and is not part of a backup.
 
+Icons live in [icons.tsx](src/presentation/icons.tsx). They share one grid, line width and soft fill, come in three sizes, and each symbol has one meaning. The home screen icon in `assets` uses the same receipt as the app.
+
 Money is stored in integer centavos. The allowed balance per customer runs from zero to ₱999,999,999.99. Daily totals use the device’s local calendar day. Tests cover amount parsing, balance limits, persistence, voids, backup validation, rollback and tutorial eligibility.
 
 ## Releases

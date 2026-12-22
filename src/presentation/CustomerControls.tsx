@@ -157,7 +157,7 @@ export function NewCustomerButton({
       ]}
       onPress={onPress}
     >
-      <Icon name="plus" />
+      <Icon name="addPerson" />
       <Text style={s.green}>New customer</Text>
     </Tap>
   );

@@ -155,7 +155,7 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                 </Text>
                 <View style={[s.row, { borderBottomWidth: 0 }]}>
                   <View style={s.avatar}>
-                    <Icon name="users" />
+                    <Icon name="person" />
                   </View>
                   <Text style={[s.bold, s.flex]}>{customer.name}</Text>
                 </View>
