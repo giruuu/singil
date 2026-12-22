@@ -1,16 +1,15 @@
-import { s as common } from "./styles";
+import { colors, s as common } from "./styles";
 import { useRef, useState } from "react";
 import {
   View,
   Text,
-  Pressable,
   StyleSheet,
   ScrollView,
   TextInput,
   Alert,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Icon, ScreenHeader } from "./ui";
+import { Icon, ScreenHeader, Tap } from "./ui";
 import { peso } from "../domain/money";
 import type { Entry, Customer } from "../domain/activity";
 
@@ -84,7 +83,7 @@ export default function Transaction({
         onBack={onBack}
       />
       {!voiding && (
-        <LinearGradient colors={["#176c50", "#003f36"]} style={s.hero}>
+        <LinearGradient colors={["#003a35", "#006452"]} style={s.hero}>
           <View style={s.circle}>
             <Icon name={e.amount < 0 ? "down" : "up"} />
           </View>
@@ -95,13 +94,13 @@ export default function Transaction({
           </Text>
         </LinearGradient>
       )}
-      <Pressable disabled={voiding} onPress={onProfile} style={s.row}>
+      <Tap disabled={voiding} onPress={onProfile} style={[s.row, common.panel]}>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>{customer.name}</Text>
           {!!customer.phone && <Text style={s.sub}>{customer.phone}</Text>}
         </View>
         {!voiding && <Icon name="right" />}
-      </Pressable>
+      </Tap>
       <View style={s.panel}>
         {!voiding &&
           row(
@@ -139,10 +138,10 @@ export default function Transaction({
             onChangeText={setNote}
             maxLength={120}
             placeholder="e.g. Duplicate entry"
+            placeholderTextColor={colors.muted}
             multiline
           />
-          <Pressable
-            accessibilityRole="button"
+          <Tap
             disabled={!note.trim() || !canVoid}
             onPress={submit}
             style={[
@@ -154,19 +153,19 @@ export default function Transaction({
             <Text style={common.white}>
               Confirm void · {cash(Math.abs(e.amount))}
             </Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={s.action} onPress={onBack}>
+          </Tap>
+          <Tap style={s.action} onPress={onBack}>
             <Text style={s.bold}>Cancel</Text>
-          </Pressable>
+          </Tap>
         </>
       ) : canVoid ? (
-        <Pressable accessibilityRole="button" style={s.action} onPress={onVoid}>
+        <Tap style={s.action} onPress={onVoid}>
           <Text style={[s.bold, { color: common.danger.backgroundColor }]}>Void transaction</Text>
-        </Pressable>
+        </Tap>
       ) : e.reversal || e.original ? (
-        <Pressable accessibilityRole="button" style={s.action} onPress={onAll}>
+        <Tap style={s.action} onPress={onAll}>
           <Text style={s.bold}>View activity</Text>
-        </Pressable>
+        </Tap>
       ) : (
         <Text style={s.sub}>
           This reversal would take the balance outside the allowed range. Check
@@ -194,7 +193,7 @@ const s = StyleSheet.create({
     textAlign: "center",
   },
   money: { fontSize: 33, color: "white", fontWeight: "700" },
-  title: { fontSize: 19, fontWeight: "700", color: "#132f2b" },
+  title: { fontSize: 19, fontWeight: "700", color: colors.ink },
   bold: { fontWeight: "700", fontSize: 15, color: "#005c4c" },
   sub: { fontSize: 15, lineHeight: 22, color: "#53685f" },
   panel: common.panel,
@@ -207,11 +206,13 @@ const s = StyleSheet.create({
   },
   circle: { backgroundColor: "#d6f783", borderRadius: 24, padding: 10 },
   input: {
+    borderWidth: 1,
+    borderColor: colors.control,
     backgroundColor: "white",
     borderRadius: 14,
     padding: 15,
     minHeight: 72,
     fontSize: 16,
-    color: "#132f2b",
+    color: colors.ink,
   },
 });

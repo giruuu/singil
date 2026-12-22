@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import { validateBackup, type BackupData } from "../domain/backup.ts";
+import { recordBackup } from "./schema.ts";
 export function readBackup(db: SQLiteDatabase): BackupData {
   let result: BackupData | undefined;
   db.withTransactionSync(() => {
@@ -50,6 +51,8 @@ export function restoreBackup(db: SQLiteDatabase, value: unknown) {
         r.original,
         r.reversal,
       );
+    // The restored file is itself a backup of these records.
+    db.runSync(recordBackup, data.savedAt, data.entries.length);
     db.execSync(
       "CREATE TRIGGER immutable_delete BEFORE DELETE ON entries BEGIN SELECT RAISE(ABORT,'Immutable entry'); END;",
     );

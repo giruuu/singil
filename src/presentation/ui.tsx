@@ -1,6 +1,18 @@
 import { s as common } from "./styles";
-import { Pressable, Text, View } from "react-native";
-import { SvgXml } from "react-native-svg";
+import type { ReactNode } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Path, SvgXml } from "react-native-svg";
+import { peso } from "../domain/money";
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
@@ -32,6 +44,9 @@ const icons = {
   hidden: svg(
     '<path d="m3 3 18 18M9.5 5.3Q10.7 5 12 5c6.5 0 10 7 10 7s-.9 1.8-2.7 3.6M16.5 18Q14.4 19 12 19C5.5 19 2 12 2 12s1.5-3 4.5-5M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   ),
+  share: svg(
+    '<path d="M12 15V3.5m-4.5 4L12 3l4.5 4.5M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6"/>',
+  ),
   right: svg('<path d="m9 5.5 6.5 6.5L9 18.5"/>'),
   receipt: svg(
     '<path d="M4.5 21V5.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3V21L17 19l-2.5 2-2.5-2-2.5 2L7 19Z M8.5 8h7m-7 4h4m3 0h.1"/>',
@@ -49,6 +64,115 @@ export function Icon({
   return <SvgXml xml={icons[name]} width={size} height={size} color={color} />;
 }
 
+/** A button that visibly reacts while it is pressed. */
+export function Tap({
+  style,
+  ...props
+}: Omit<PressableProps, "style"> & { style?: StyleProp<ViewStyle> }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      {...props}
+      style={({ pressed }) => [style, pressed && { opacity: 0.6 }]}
+    />
+  );
+}
+
+/** Styles for row `index` of `count` so that together they form one card. */
+export const slice = (index: number, count: number) => [
+  common.slice,
+  index === 0 && common.sliceFirst,
+  index === count - 1 && common.sliceLast,
+];
+
+const waves = Array.from({ length: 18 }, (_, j) => (
+  <Path
+    key={j}
+    d={`M ${j * 5} 130 Q 72 ${120 + j * 2} 107 ${56 + j * 3} T 190 ${4 + j * 4}`}
+    fill="none"
+    stroke="#bded85"
+    opacity={0.38}
+  />
+));
+
+export function BalanceCard({
+  label,
+  amount,
+  masked = false,
+  action,
+  children,
+}: {
+  label: string;
+  amount: number;
+  masked?: boolean;
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
+  const { width } = useWindowDimensions();
+  const fontSize = Math.min(40, Math.max(32, width / 10));
+  const balance = masked ? "••••" : peso(amount);
+  return (
+    <LinearGradient
+      colors={["#003a35", "#006452"]}
+      locations={[0.1, 1]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={card.box}
+    >
+      <Svg pointerEvents="none" width={165} height={120} style={card.waves}>
+        {waves}
+      </Svg>
+      <View style={card.top}>
+        <Text style={card.label}>{label}</Text>
+        {action}
+      </View>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[
+          card.balance,
+          { fontSize, lineHeight: Math.round(fontSize * 1.15) },
+        ]}
+      >
+        {masked ? balance : balance.slice(0, -3)}
+        {!masked && (
+          <Text style={[card.cents, { fontSize: fontSize * 0.68 }]}>
+            {balance.slice(-3)}
+          </Text>
+        )}
+      </Text>
+      {children}
+    </LinearGradient>
+  );
+}
+const card = StyleSheet.create({
+  box: {
+    paddingHorizontal: 21,
+    paddingTop: 12,
+    paddingBottom: 22,
+    borderRadius: 24,
+    overflow: "hidden",
+    boxShadow: "0px 7px 15px #004b3614",
+  },
+  waves: { position: "absolute", right: -25, bottom: -2 },
+  top: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  label: { color: "white", fontSize: 15, flexShrink: 1 },
+  balance: {
+    marginTop: 3,
+    fontWeight: "600",
+    color: "white",
+    letterSpacing: -1.7,
+    fontVariant: ["tabular-nums"],
+  },
+  cents: { color: "#cbebdc", letterSpacing: -0.8 },
+});
+
 export function ScreenHeader({
   title,
   onBack,
@@ -60,18 +184,17 @@ export function ScreenHeader({
 }) {
   return (
     <View style={common.header}>
-      <Pressable
-        accessibilityRole="button"
+      <Tap
         accessibilityLabel="Back"
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onBack}
         hitSlop={6}
-        style={({ pressed }) => [common.link, (pressed || disabled) && { opacity: 0.5 }]}
+        style={[common.link, disabled && common.disabled]}
       >
         <Icon name="back" color="#006753" size={22} />
         <Text style={common.green}>Back</Text>
-      </Pressable>
+      </Tap>
       {title && <Text accessibilityRole="header" style={common.screenTitle}>{title}</Text>}
     </View>
   );

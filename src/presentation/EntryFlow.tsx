@@ -1,4 +1,4 @@
-import { s as common } from "./styles";
+import { colors, s as common } from "./styles";
 import { useEffect, useRef, useState } from "react";
 import {
   Keyboard,
@@ -33,18 +33,10 @@ const MAX_BALANCE = 99999999999;
 const CHIPS = [5000, 10000, 50000];
 const NOTE_MAX = 200;
 const C = {
-  bg: "#f7f8f5",
-  ink: "#132f2b",
-  muted: "#61736e",
-  green: "#006753",
-  primary: "#005c4c",
-  line: "#e3e9e4",
+  ...colors,
   chip: "#e4efe8",
   soft: "#e6f1e9",
-  lime: "#d6f783",
   avatar: "#e3eee7",
-  error: "#a43b16",
-  border: "#d6e1db",
 };
 
 function initials(name: string) {
@@ -281,10 +273,10 @@ export default function EntryFlow({
             value={raw}
             onChangeText={change}
             placeholder="0.00"
-            placeholderTextColor="#9aa8a3"
+            placeholderTextColor={C.muted}
             keyboardType="decimal-pad"
             inputMode="decimal"
-            maxLength={12}
+            maxLength={14}
             autoFocus={!practice}
             accessibilityLabel="Amount in pesos"
             accessibilityLabelledBy="amountLabel"
@@ -342,7 +334,7 @@ export default function EntryFlow({
           value={note}
           onChangeText={setNote}
           placeholder={utang ? "e.g. 2 kilo bigas, 1 sardinas" : "e.g. GCash"}
-          placeholderTextColor="#9aa8a3"
+          placeholderTextColor={C.muted}
           maxLength={NOTE_MAX}
           accessibilityLabel="Note, optional"
           accessibilityLabelledBy="noteLabel"
@@ -415,7 +407,7 @@ const s = StyleSheet.create({
     color: C.ink,
     textAlign: "center",
   },
-  small: { fontSize: 12, color: C.muted, marginTop: 4 },
+  small: { fontSize: 13, color: C.muted, marginTop: 4 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -460,7 +452,7 @@ const s = StyleSheet.create({
   amount: {
     backgroundColor: "white",
     borderWidth: 1,
-    borderColor: C.border,
+    borderColor: C.control,
     borderRadius: 14,
     paddingVertical: 12,
     paddingRight: 14,
@@ -502,7 +494,7 @@ const s = StyleSheet.create({
   detailSplit: {
     borderTopWidth: 1,
     borderStyle: "dashed",
-    borderTopColor: "#ccd9d1",
+    borderTopColor: C.line,
   },
   detailText: { fontSize: 15, color: C.ink },
   detailValue: {
@@ -521,7 +513,7 @@ const s = StyleSheet.create({
   note: {
     backgroundColor: "white",
     borderWidth: 1,
-    borderColor: C.border,
+    borderColor: C.control,
     borderRadius: 14,
     padding: 14,
     fontSize: 16,
@@ -539,7 +531,7 @@ const s = StyleSheet.create({
   panel: {
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: "#e1e6e1",
+    borderColor: C.line,
     borderRadius: 18,
     backgroundColor: "white",
   },

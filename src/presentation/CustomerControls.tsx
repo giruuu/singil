@@ -1,6 +1,7 @@
-import { Pressable, Text, TextInput, View } from "react-native";
-import { Icon } from "./ui";
-import { s } from "./styles";
+import { useEffect } from "react";
+import { AccessibilityInfo, Platform, Text, TextInput, View } from "react-native";
+import { Icon, Tap } from "./ui";
+import { colors, s } from "./styles";
 export function CustomerFields({
   name,
   setName,
@@ -8,6 +9,7 @@ export function CustomerFields({
   setPhone,
   editing,
   create,
+  error,
   practice = false,
 }: {
   name: string;
@@ -16,42 +18,63 @@ export function CustomerFields({
   setPhone?: (v: string) => void;
   editing?: boolean;
   create: () => void;
+  error?: string;
   practice?: boolean;
 }) {
+  useEffect(() => {
+    // Android and web read the live region below instead.
+    if (error && Platform.OS === "ios")
+      AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
   return (
     <>
       <Text style={s.label}>Customer name</Text>
       <TextInput
         autoFocus
-        style={[s.field, s.input, practice && !name.trim() && focus]}
+        style={[
+          s.field,
+          s.input,
+          practice && !name.trim() && focus,
+          !!error && s.invalid,
+        ]}
+        accessibilityLabel="Customer name"
         placeholder="Full name"
+        placeholderTextColor={colors.muted}
         maxLength={80}
         value={name}
         onChangeText={setName}
       />
+      <View accessibilityLiveRegion="polite">
+        {!!error && <Text style={s.error}>{error}</Text>}
+      </View>
       {!practice && (
         <>
           <Text style={s.label}>Phone number (optional)</Text>
           <TextInput
             style={[s.field, s.input]}
             keyboardType="phone-pad"
+            accessibilityLabel="Phone number, optional"
             placeholder="09…"
+            placeholderTextColor={colors.muted}
             maxLength={30}
             value={phone}
             onChangeText={setPhone}
           />
         </>
       )}
-      <Pressable
-        accessibilityRole="button"
-        style={[s.button, practice && !!name.trim() && focus]}
+      <Tap
+        style={[
+          s.button,
+          { marginTop: 8 },
+          practice && (name.trim() ? focus : s.disabled),
+        ]}
         disabled={practice && !name.trim()}
         onPress={create}
       >
         <Text style={s.white}>
           {editing ? "Save changes" : "Save customer"}
         </Text>
-      </Pressable>
+      </Tap>
     </>
   );
 }
@@ -66,19 +89,17 @@ export function CustomerActions({
 }) {
   return (
     <View style={[s.line, { marginVertical: 15 }]}>
-      <Pressable
-        accessibilityRole="button"
+      <Tap
         onPress={() => start(1)}
         disabled={practice && pay}
         style={[s.button, s.flex, practice && (pay ? { opacity: 0.4 } : focus)]}
       >
         <Icon name="plus" color="white" />
         <Text style={s.white}>Add utang</Text>
-      </Pressable>
+      </Tap>
       {pay && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => start(-1)}
+        <Tap
+            onPress={() => start(-1)}
           style={[
             s.button,
             s.flex,
@@ -88,7 +109,7 @@ export function CustomerActions({
         >
           <Icon name="down" />
           <Text style={[s.white, { color: "#132f2b" }]}>Bayad</Text>
-        </Pressable>
+        </Tap>
       )}
     </View>
   );
@@ -107,8 +128,7 @@ export function NewCustomerButton({
   practice?: boolean;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Tap
       style={[
         s.link,
         practice && {
@@ -122,6 +142,6 @@ export function NewCustomerButton({
     >
       <Icon name="plus" />
       <Text style={s.green}>New customer</Text>
-    </Pressable>
+    </Tap>
   );
 }

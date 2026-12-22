@@ -5,8 +5,8 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
+  SectionList,
   Share,
   Text,
   TextInput,
@@ -16,7 +16,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Tutorial from "./Tutorial";
 import Dashboard from "./Dashboard";
 import EntryFlow from "./EntryFlow";
-import { Icon, ScreenHeader } from "./ui";
+import { BalanceCard, Icon, ScreenHeader, slice, Tap } from "./ui";
+import { dayLabel, shortDate } from "./dates";
 import Backup from "./BackupScreen";
 import Transaction from "./Transaction";
 import { SecurityScreen, useBackHandler, useSecurity } from "./Security";
@@ -29,8 +30,9 @@ import {
   CustomerActions,
   NewCustomerButton,
 } from "./CustomerControls";
-import { s, tabs } from "./styles";
-import { daily, type Customer, type Entry } from "../domain/activity";
+import { colors, s, tabs } from "./styles";
+import { backupDue } from "../domain/backup";
+import { byDay, daily, type Customer, type Entry } from "../domain/activity";
 
 type Tab = (typeof tabs)[number];
 type Screen =
@@ -96,7 +98,8 @@ export default function Ledger({
   const [id, select] = useState(0);
   const [mode, setMode] = useState<1 | -1>(1);
   const [name, setName] = useState(""),
-    [phone, setPhone] = useState("");
+    [phone, setPhone] = useState(""),
+    [nameError, setNameError] = useState("");
   useEffect(() => {
     const update = () => tick(new Date());
     const timer = setInterval(update, 30000);
@@ -111,6 +114,25 @@ export default function Ledger({
     !tour && !tutorial && !["Entry", "Backup", "Home"].includes(screen),
   );
   const people = useMemo(() => ledger.customers(), [ledger, revision]);
+  const { count, last } = useMemo(
+    () => ({ count: ledger.entryCount(), last: ledger.lastBackup() }),
+    [ledger, revision],
+  );
+  const lastBackup = last
+    ? "Last backup · " + shortDate(last.saved, now)
+    : "No backup yet";
+  const added = count - (last?.entries ?? 0);
+  const reminder = backupDue(count, last, now.getTime())
+    ? last
+      ? {
+          title: "Time for a new backup",
+          text: `${added} new ${added === 1 ? "entry" : "entries"} since ${shortDate(last.saved, now)}.`,
+        }
+      : {
+          title: "Back up your records",
+          text: "They’re only on this phone. Save a copy in case it’s lost.",
+        }
+    : undefined;
   const dayStart = new Date(now).setHours(0, 0, 0, 0);
   const entries = useMemo(() => {
     if (screen === "Home") return ledger.homeEntries(dayStart);
@@ -118,6 +140,7 @@ export default function Ledger({
     if (["Profile", "Details", "Void"].includes(screen)) return ledger.entries(id);
     return [];
   }, [ledger, revision, screen, id, dayStart]);
+  const days = useMemo(() => byDay(entries), [entries]);
   const person = people.find((p) => p.id === id);
   const pick = screen === "Pick";
   function profile(customer: number) {
@@ -144,7 +167,7 @@ export default function Ledger({
     );
   }
   function create() {
-    if (!name.trim()) return Alert.alert("Enter a customer name");
+    if (!name.trim()) return setNameError("Enter a customer name.");
     try {
       if (screen === "Edit") {
         ledger.update(id, name, phone);
@@ -162,11 +185,11 @@ export default function Ledger({
         stack.at(-2) === "Pick" ? "Entry" : "Profile",
       ]);
     } catch (e) {
-      Alert.alert(
-        String(e).includes("UNIQUE")
-          ? "Customer already exists"
-          : "Could not save customer",
-      );
+      if (String(e).includes("UNIQUE"))
+        setNameError(
+          "This customer already exists. Change the name or phone number.",
+        );
+      else Alert.alert("Could not save customer");
     }
   }
   function save(amount: number, note: string) {
@@ -210,20 +233,18 @@ export default function Ledger({
     );
   }
   const cash = (n: number) => (masked ? "••••" : peso(n));
-  const addCustomer = (
-    <NewCustomerButton
-      onPress={() => {
-        setName("");
-        setPhone("");
-        push("New");
-      }}
-    />
-  );
+  function openForm(form: "New" | "Edit", name = "", phone = "") {
+    setName(name);
+    setPhone(phone);
+    setNameError("");
+    push(form);
+  }
+  const addCustomer = <NewCustomerButton onPress={() => openForm("New")} />;
   const header = (title: string) => <ScreenHeader title={title} onBack={back} />;
-  function activity(e: Entry) {
+  function activity(e: Entry, index: number, rows: number, dated = false) {
     const date = new Date(e.created);
     const stamp =
-      date.toDateString() === now.toDateString()
+      !dated || date.toDateString() === now.toDateString()
         ? date.toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "2-digit",
@@ -238,15 +259,14 @@ export default function Ledger({
     const credit = e.amount > 0;
     const kind = e.original ? "Reversal" : credit ? "Utang" : "Bayad";
     return (
-      <Pressable
+      <Tap
         key={e.id}
-        accessibilityRole="button"
         onPress={() => {
           select(e.customer);
           setEntry(e.id);
           push("Details");
         }}
-        style={s.row}
+        style={[s.row, slice(index, rows)]}
       >
         <View style={[s.avatar, credit && { backgroundColor: "#ffebd5" }]}>
           <Icon
@@ -269,7 +289,7 @@ export default function Ledger({
           {credit ? "+" : "−"}
           {cash(Math.abs(e.amount))}
         </Text>
-      </Pressable>
+      </Tap>
     );
   }
   function identity(p: Customer) {
@@ -303,7 +323,9 @@ export default function Ledger({
         <Backup
           ledger={ledger}
           files={files}
-          counts={{ customers: people.length, entries: ledger.entryCount() }}
+          counts={{ customers: people.length, entries: count }}
+          last={lastBackup}
+          onSaved={() => refresh((n) => n + 1)}
           onBack={back}
           onRestored={() => {
             refresh((n) => n + 1);
@@ -320,9 +342,10 @@ export default function Ledger({
       return (
         <Settings
           customers={people.length}
-          transactions={ledger.entryCount()}
+          transactions={count}
           push={push}
           summary={summary}
+          backup={lastBackup}
           intro={() => showTutorial(true)}
           tour={() => setTour(true)}
         />
@@ -392,8 +415,11 @@ export default function Ledger({
             .toLowerCase()
             .includes(query.trim().toLowerCase()),
       );
+      const typed = query.trim();
+      // Someone paid up isn’t missing, so Bayad never offers a new customer.
+      const suggest = !filtered.length && /\p{L}/u.test(typed) && (!pick || mode === 1);
       return (
-        <View style={[s.flex, s.body]}>
+        <View style={[s.flex, s.body, { paddingBottom: 0 }]}>
           {pick ? header(mode === 1 ? "Add utang" : "Record bayad") : null}
           <View style={s.line}>
             <Text style={pick ? s.heading : s.title}>
@@ -407,28 +433,44 @@ export default function Ledger({
               style={[s.input, s.flex]}
               accessibilityLabel="Search customers"
               placeholder="Search name or last 4 digits"
+              placeholderTextColor={colors.muted}
               value={query}
               onChangeText={search}
             />
           </View>
           <FlatList
             keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingBottom: 20 }}
             data={filtered}
             keyExtractor={(p) => String(p.id)}
             ListEmptyComponent={
-              <Text style={s.sub}>
-                {query
-                  ? "No matching customers."
-                  : pick && mode === -1
-                    ? "No outstanding balances."
-                    : "Add your first customer to start."}
-              </Text>
+              <View style={[s.panel, { gap: 12 }]}>
+                <Text style={s.hint}>
+                  {typed
+                    ? pick && mode === -1
+                      ? "No matching customers with a balance."
+                      : "No matching customers."
+                    : pick && mode === -1
+                      ? "No outstanding balances."
+                      : "Add your first customer to start."}
+                </Text>
+                {suggest && (
+                  <Tap
+                    style={[s.button, s.secondary]}
+                    onPress={() => openForm("New", typed.slice(0, 80))}
+                  >
+                    <Icon name="plus" />
+                    <Text style={s.secondaryText}>Add “{typed}”</Text>
+                  </Tap>
+                )}
+              </View>
             }
-            ListFooterComponent={pick && mode === 1 ? addCustomer : undefined}
-            renderItem={({ item: p }) => (
-              <Pressable
-                accessibilityRole="button"
-                style={s.row}
+            ListFooterComponent={
+              pick && mode === 1 && !suggest ? addCustomer : undefined
+            }
+            renderItem={({ item: p, index }) => (
+              <Tap
+                style={[s.row, slice(index, filtered.length)]}
                 onPress={() => {
                   select(p.id);
                   push(pick ? "Entry" : "Profile");
@@ -439,7 +481,7 @@ export default function Ledger({
                   {p.balance ? cash(p.balance) : "Paid"}
                 </Text>
                 <Icon name="right" size={17} />
-              </Pressable>
+              </Tap>
             )}
           />
         </View>
@@ -447,47 +489,64 @@ export default function Ledger({
     }
     if (screen === "Activity" || (screen === "Profile" && person))
       return (
-        <FlatList
+        <SectionList
           key={screen}
           contentContainerStyle={s.body}
-          data={entries}
+          stickySectionHeadersEnabled={false}
+          sections={days}
           keyExtractor={(e) => String(e.id)}
-          renderItem={({ item }) => activity(item)}
-          ListEmptyComponent={<Text style={s.sub}>No transactions yet.</Text>}
+          renderSectionHeader={({ section }) => (
+            <Text
+              accessibilityRole="header"
+              style={[s.bold, { marginTop: 16, marginBottom: 8 }]}
+            >
+              {dayLabel(section.day, now)}
+            </Text>
+          )}
+          renderItem={({ item, index, section }) =>
+            activity(item, index, section.data.length)
+          }
+          ListEmptyComponent={
+            <View style={[s.panel, { marginTop: 12 }]}>
+              <Text style={s.hint}>No transactions yet.</Text>
+            </View>
+          }
           ListHeaderComponent={
             screen === "Activity" || !person ? (
               <Text style={s.title}>Activity</Text>
             ) : (
               <>
                 {header("Customer")}
-                <View style={s.row}>
+                <View style={[s.row, { borderBottomWidth: 0, paddingTop: 0 }]}>
                   {identity(person)}
-                  <Pressable
-                    accessibilityRole="button"
+                  <Tap
                     style={s.link}
-                    onPress={() => {
-                      setName(person.name);
-                      setPhone(person.phone);
-                      push("Edit");
-                    }}
+                    onPress={() => openForm("Edit", person.name, person.phone)}
                   >
                     <Text style={s.green}>Edit</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
-                <Text style={s.label}>Remaining balance</Text>
-                <Text style={s.amount}>{cash(person.balance)}</Text>
+                <BalanceCard
+                  label="Remaining balance"
+                  amount={person.balance}
+                  masked={masked}
+                />
                 <CustomerActions pay={person.balance > 0} start={start} />
                 {person.balance > 0 && (
-                  <Pressable
-                    accessibilityRole="button"
-                    style={s.link}
+                  <Tap
+                    style={[s.button, s.secondary]}
                     onPress={() => shareReminder(person)}
                   >
-                    <Icon name="receipt" />
-                    <Text style={s.green}>Share reminder</Text>
-                  </Pressable>
+                    <Icon name="share" />
+                    <Text style={s.secondaryText}>Share reminder</Text>
+                  </Tap>
                 )}
-                <Text style={s.heading}>History</Text>
+                <Text
+                  accessibilityRole="header"
+                  style={[s.heading, { marginTop: 20, marginBottom: 0 }]}
+                >
+                  History
+                </Text>
               </>
             )
           }
@@ -504,9 +563,16 @@ export default function Ledger({
             {header(screen === "Edit" ? "Edit customer" : "New customer")}
             <CustomerFields
               name={name}
-              setName={setName}
+              setName={(v) => {
+                setName(v);
+                setNameError("");
+              }}
               phone={phone}
-              setPhone={setPhone}
+              setPhone={(v) => {
+                setPhone(v);
+                setNameError("");
+              }}
+              error={nameError}
               editing={screen === "Edit"}
               create={create}
             />
@@ -523,11 +589,15 @@ export default function Ledger({
               onAdd={() => start(1)}
               onPay={() => start(-1)}
               onAll={() => root("Activity")}
+              backup={reminder}
+              onBackup={() => push("Backup")}
             />
-            {entries.slice(0, 3).map(activity)}
+            {entries
+              .slice(0, 3)
+              .map((e, i, shown) => activity(e, i, shown.length, true))}
             {!entries.length && (
-              <>
-                <Text style={s.sub}>
+              <View style={s.panel}>
+                <Text style={s.hint}>
                   No transactions yet. Add a customer to record your first
                   utang.
                 </Text>
@@ -535,7 +605,7 @@ export default function Ledger({
                 <Text style={s.sub}>
                   Stored on this device only · No cloud backup
                 </Text>
-              </>
+              </View>
             )}
           </>
         )}
@@ -568,9 +638,9 @@ export default function Ledger({
         <View style={s.nav}>
           {tabs.map((label, i) => {
             const active = label === tab;
-            const color = active ? "#005a48" : "#61736e";
+            const color = active ? "#005a48" : colors.muted;
             return (
-              <Pressable
+              <Tap
                 key={label}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
@@ -586,7 +656,7 @@ export default function Ledger({
                 <Text style={{ fontSize: 12, color, fontWeight: "600" }}>
                   {label}
                 </Text>
-              </Pressable>
+              </Tap>
             );
           })}
         </View>

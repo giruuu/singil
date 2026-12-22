@@ -180,3 +180,19 @@ test("hidden amounts are remembered on this device and survive a restore", (t) =
   ledger.setAmountsHidden(false);
   assert.equal(ledger.amountsHidden(), false);
 });
+
+test("the last backup is remembered, replaced by a restore and kept when a restore fails", (t) => {
+  const { db, sql, data } = fixture(t);
+  const ledger = createLedger(sqliteStore(db));
+  const last = () => ({ ...ledger.lastBackup() });
+  assert.equal(ledger.lastBackup(), undefined);
+  ledger.recordBackup({ saved: 10, entries: 2 });
+  ledger.recordBackup({ saved: 20, entries: 3 });
+  assert.deepEqual(last(), { saved: 20, entries: 3 });
+  sql.exec("CREATE TRIGGER fail BEFORE INSERT ON reversals BEGIN SELECT RAISE(ABORT,'forced'); END;");
+  assert.throws(() => ledger.restore(data), /forced/);
+  assert.deepEqual(last(), { saved: 20, entries: 3 });
+  sql.exec("DROP TRIGGER fail");
+  ledger.restore(data);
+  assert.deepEqual(last(), { saved: data.savedAt, entries: 3 });
+});

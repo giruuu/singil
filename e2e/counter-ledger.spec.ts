@@ -83,7 +83,7 @@ test("records an utang with a note, then partial payments, and keeps it all afte
   await tab(page, "Customers").click();
   await listed(page, "Aling Nena").click();
   await expect(text(page, "09171234567")).toBeVisible();
-  await expect(text(page, "Remaining balance").locator("..")).toContainText("₱100.50");
+  await expect(text(page, "Remaining balance").locator("../..")).toContainText("₱100.50");
   await expect(text(page, note)).toBeVisible();
   await expect(text(page, "Cash")).toBeVisible();
   await expect(text(page, "+₱150.50")).toBeVisible();

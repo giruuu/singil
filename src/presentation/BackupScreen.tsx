@@ -1,16 +1,16 @@
-import { s as common } from "./styles";
+import { colors, s as common } from "./styles";
 import { useRef, useState } from "react";
 import {
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  type ScrollViewInstance,
 } from "react-native";
-import type { BackupData } from "../domain/backup";
+import type { BackupData, BackupRecord } from "../domain/backup";
 import type { BackupFiles, LedgerService } from "../application/ledger";
-import { Icon, ScreenHeader } from "./ui";
+import { Icon, ScreenHeader, Tap } from "./ui";
 import { useBackHandler } from "./Security";
 type Counts = { customers: number; entries: number };
 function CountsPanel({ customers, entries }: Counts) {
@@ -38,17 +38,25 @@ export default function Backup({
   ledger,
   files,
   counts,
+  last,
   onBack,
+  onSaved,
   onRestored,
 }: {
   ledger: LedgerService;
   files: BackupFiles;
   counts: Counts;
+  /** When the last confirmed backup was made, ready to show. */
+  last: string;
   onBack: () => void;
+  onSaved: () => void;
   onRestored: () => void;
 }) {
   const [preview, setPreview] = useState<BackupData>();
   const [busy, setBusy] = useState(false);
+  // Closing the share sheet doesn’t prove a file was saved, so ask first.
+  const [unconfirmed, setUnconfirmed] = useState<BackupRecord>();
+  const scroll = useRef<ScrollViewInstance>(null);
   const pending = useRef(false);
   const cancel = () => {
     setPreview(undefined);
@@ -64,7 +72,11 @@ export default function Backup({
     pending.current = true;
     setBusy(true);
     try {
-      await files.share(ledger.backup());
+      const data = ledger.backup();
+      await files.share(data);
+      setUnconfirmed({ saved: data.savedAt, entries: data.entries.length });
+      // The question replaces the top card, so it always starts on screen.
+      scroll.current?.scrollTo({ y: 0, animated: false });
     } catch {
       Alert.alert(
         "Couldn’t share backup",
@@ -74,6 +86,20 @@ export default function Backup({
       pending.current = false;
       setBusy(false);
     }
+  }
+
+  function confirmSaved(record: BackupRecord) {
+    try {
+      ledger.recordBackup(record);
+    } catch {
+      Alert.alert(
+        "Couldn’t save the backup date",
+        "Your backup file isn’t affected. Check available storage and try again.",
+      );
+      return;
+    }
+    setUnconfirmed(undefined);
+    onSaved();
   }
 
   async function pick() {
@@ -112,12 +138,13 @@ export default function Backup({
       return;
     }
     cancel();
+    setUnconfirmed(undefined);
     onRestored();
     Alert.alert("Backup restored");
   }
 
   return (
-    <ScrollView style={s.page} contentContainerStyle={s.content}>
+    <ScrollView ref={scroll} style={s.page} contentContainerStyle={s.content}>
       <ScreenHeader
         title={preview ? "Restore backup" : "Backup & restore"}
         onBack={back}
@@ -134,10 +161,36 @@ export default function Backup({
             entries={preview.entries.length}
           />
         </>
+      ) : unconfirmed ? (
+        <View
+          style={[s.panel, { borderColor: colors.green, borderWidth: 2 }]}
+          accessibilityLiveRegion="polite"
+        >
+          <Text style={s.heading} accessibilityRole="header">
+            Did you save the backup file?
+          </Text>
+          <Text style={s.small}>
+            Check that it’s in a private place you can open later.
+          </Text>
+          <Tap style={s.button} onPress={() => confirmSaved(unconfirmed)}>
+            <Text style={s.action}>Yes, I saved it</Text>
+          </Tap>
+          <Tap
+            style={[s.button, common.secondary]}
+            onPress={() => setUnconfirmed(undefined)}
+          >
+            <Text style={common.secondaryText}>No, not yet</Text>
+          </Tap>
+        </View>
       ) : (
         <View style={s.panel}>
           <View style={s.row}>
-            <Text style={s.heading}>Local backup</Text>
+            <View style={s.column}>
+              <Text style={s.heading}>Local backup</Text>
+              <Text style={[s.small, { color: colors.ink, fontWeight: "600" }]}>
+                {last}
+              </Text>
+            </View>
             <View style={s.badge}>
               <Icon name="history" />
             </View>
@@ -156,36 +209,32 @@ export default function Backup({
             This will replace all current customers and transactions with the
             saved copy. Changes since the backup will be lost.
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            style={[s.button, s.danger]}
+          <Tap
+                style={[s.button, s.danger]}
             onPress={() => confirm(preview)}
           >
             <Text style={s.action}>Replace records & restore</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            style={s.cancel}
+          </Tap>
+          <Tap
+                style={s.cancel}
             onPress={cancel}
           >
             <Text style={s.heading}>Cancel</Text>
-          </Pressable>
+          </Tap>
         </>
       ) : (
         <>
-          <Pressable
-            accessibilityRole="button"
-            style={[s.button, busy && common.disabled]}
+          <Tap
+                style={[s.button, busy && common.disabled]}
             disabled={busy}
             onPress={share}
           >
             <Text style={s.action}>
               {busy ? "Please wait…" : "Create backup"}
             </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
+          </Tap>
+          <Tap
+                disabled={busy}
             style={[s.row, s.panel, busy && common.disabled]}
             onPress={pick}
           >
@@ -195,14 +244,14 @@ export default function Backup({
               <Text style={s.small}>Preview saved records first</Text>
             </View>
             <Icon name="right" />
-          </Pressable>
+          </Tap>
         </>
       )}
     </ScrollView>
   );
 }
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#f7f8f5" },
+  page: { flex: 1, backgroundColor: colors.bg },
   content: { ...common.body, gap: 16, paddingBottom: 40 },
   row: {
     flexDirection: "row",
@@ -216,8 +265,8 @@ const s = StyleSheet.create({
     gap: 6,
     flexWrap: "wrap",
   },
-  title: { fontSize: 23, fontWeight: "800", color: "#142f28" },
-  heading: { fontSize: 18, fontWeight: "700", color: "#132f2b" },
+  title: { fontSize: 23, fontWeight: "800", color: colors.ink },
+  heading: { fontSize: 18, fontWeight: "700", color: colors.ink },
   small: { fontSize: 14, lineHeight: 21, color: "#52665e" },
   panel: { ...common.panel, gap: 12 },
   column: { flex: 1, gap: 5 },
@@ -225,5 +274,5 @@ const s = StyleSheet.create({
   button: common.button,
   action: common.white,
   danger: common.danger,
-  cancel: { alignItems: "center", padding: 12 },
+  cancel: { alignItems: "center", justifyContent: "center", minHeight: 48 },
 });
