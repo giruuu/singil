@@ -26,7 +26,7 @@ Merged in [pull request #2](https://github.com/giruuu/singil/pull/2). The warnin
 
 ## Dark mode, screen sizes and structure
 
-In review on the `dark-mode` branch.
+Merged in [pull request #4](https://github.com/giruuu/singil/pull/4). Part of version 1.1.0.
 
 | Area | What changes |
 | --- | --- |
@@ -38,7 +38,7 @@ In review on the `dark-mode` branch.
 
 ## Vibration, sound and motion
 
-In review on the `feedback` branch, which builds on `dark-mode`.
+Merged in [pull request #5](https://github.com/giruuu/singil/pull/5). Part of version 1.1.0.
 
 | Area | What changes |
 | --- | --- |
@@ -61,7 +61,5 @@ To click through the design in a browser, run `npm ci` and `npm run dev` in `e2e
 
 ## Next
 
-1. Review and merge dark mode, then vibration and sound.
-2. Make a new native build. Rotation, automatic dark mode, the home screen icon, vibration and sound need one.
-3. Try it on a real phone, especially vibration, sound, rotation, dark mode, the share sheet, screen reader and large text.
-4. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.
+1. Try version 1.1.0 on a real phone, especially vibration, sound, rotation, dark mode, the share sheet, screen reader and large text.
+2. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.
