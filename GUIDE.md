@@ -11,7 +11,7 @@ To try the regular ledger, use a fictional customer. These steps create persiste
 1. Open **Customers → New customer**. Enter a name and optionally a phone number. Save the customer.
 2. Tap **Add utang**. Enter ₱100, add an optional note such as “Rice”, then review and confirm. The customer owes ₱100.
 3. Choose **Bayad** and enter ₱40. Check the customer and the new ₱60 balance before confirming. **Bayad lahat** fills in the entire outstanding balance.
-4. Open **Activity** to see both records. Return to **Home** to check the total across all customers. The eye button hides amounts on the dashboard.
+4. Open **Activity** to see both records. Return to **Home** to check the total across all customers. The eye button hides amounts until you show them again, even after restarting.
 5. Reopen Singil to verify that the ledger is still there.
 
 ## Everyday tasks
@@ -36,7 +36,7 @@ Voiding creates an equal and opposite entry. The original and reversal stay in h
 - Singil keeps its ledger on the device without automatic cloud sync. Export a backup before uninstalling or switching phones.
 - To export, choose **Create backup** and save the file through the share sheet. On iOS, use **Save to Files**. Check the file exists before relying on it.
 - To restore, select the JSON file, compare the saved and current counts, then confirm replacement. **Restore replaces the whole ledger.** Export current records first if you may need them. Invalid imports are rejected. A failed database write rolls back the replacement.
-- App lock settings stay on the device. A PIN restricts access through the app. It does not encrypt the ledger or backups. There is no PIN recovery service. Keep a backup you can access independently.
+- App lock settings stay on the device. A PIN restricts access through the app. It does not encrypt the ledger or backups. There is no PIN recovery service. If you forget the PIN, you must reinstall Singil, which erases the ledger on the phone. Keep a backup you can access independently.
 - Biometric unlock is optional on supported devices. Face ID needs a native build with its permission configured. Use a PIN when testing through Expo Go.
 
 ## Run locally

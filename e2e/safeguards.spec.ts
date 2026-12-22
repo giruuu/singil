@@ -1,0 +1,139 @@
+import type { Page } from "@playwright/test";
+import { test, expect } from "./fixtures/app";
+
+const text = (page: Page, value: string) => page.getByText(value, { exact: true });
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
+const amount = (page: Page) => page.getByRole("textbox", { name: "Amount in pesos" });
+
+type App = {
+  setAppState(state: "active" | "background"): Promise<void>;
+  pressBack(): Promise<boolean>;
+};
+
+async function enterPin(page: Page) {
+  for (const digit of "2580") await button(page, digit).click();
+}
+async function setPin(page: Page) {
+  await tab(page, "Settings").click();
+  await page.getByRole("button", { name: /Security/ }).click();
+  await button(page, "Set up app PIN").click();
+  await enterPin(page);
+  await expect(heading(page, "Confirm your PIN")).toBeVisible();
+  await enterPin(page);
+  await button(page, "Done").click();
+}
+async function addCustomer(page: Page) {
+  await tab(page, "Customers").click();
+  await button(page, "New customer").click();
+  await page.getByPlaceholder("Full name").fill("Aling Nena");
+  await button(page, "Save customer").click();
+}
+async function pressBackWhileLocked(page: Page, app: App) {
+  await app.setAppState("background");
+  await app.setAppState("active");
+  await expect(heading(page, "Singil is locked")).toBeVisible();
+  expect(await app.pressBack()).toBe(true);
+  await expect(heading(page, "Singil is locked")).toBeVisible();
+  await enterPin(page);
+  await expect(heading(page, "Singil is locked")).toHaveCount(0);
+}
+
+test.beforeEach(async ({ page, app }) => {
+  await page.goto("/");
+  await app.skipIntro();
+});
+
+test("PIN setup warns about a forgotten PIN and leads to backup", async ({ page, app }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await tab(page, "Settings").click();
+  await page.getByRole("button", { name: /Security/ }).click();
+  await button(page, "Set up app PIN").click();
+  await expect(page.getByText(/can’t recover a forgotten PIN/)).toBeInViewport({ ratio: 1 });
+  await expect(button(page, "Back up first")).toBeInViewport({ ratio: 1 });
+  await expect(button(page, "0")).toBeInViewport({ ratio: 1 });
+  await button(page, "Back up first").click();
+  await expect(heading(page, "Backup & restore")).toBeVisible();
+  expect(await app.pressBack()).toBe(true);
+  await expect(heading(page, "Security")).toBeVisible();
+});
+
+test("the lock screen explains a forgotten PIN without unlocking", async ({ page, app }) => {
+  await page.setViewportSize({ width: 360, height: 568 });
+  await setPin(page);
+  await button(page, "Lock now").click();
+  await button(page, "Forgot PIN?").click();
+  await expect(app.getAlertDialog()).toContainText("Singil can’t reset your PIN");
+  await expect(app.getAlertDialog()).toContainText("erases the records on this phone");
+  await app.clickAlertButton("OK");
+  await expect(heading(page, "Singil is locked")).toBeVisible();
+});
+
+test("Back while locked keeps an unfinished entry", async ({ page, app }) => {
+  await setPin(page);
+  await addCustomer(page);
+  await button(page, "Add utang").click();
+  await amount(page).fill("77");
+  await pressBackWhileLocked(page, app);
+  await expect(amount(page)).toHaveValue("77");
+  // Back works normally again after unlocking.
+  expect(await app.pressBack()).toBe(true);
+  await expect(text(page, "Remaining balance")).toBeVisible();
+});
+
+test("Back while locked keeps the backup screen open", async ({ page, app }) => {
+  await setPin(page);
+  await tab(page, "Settings").click();
+  await page.getByRole("button", { name: /Backup & restore/ }).click();
+  await pressBackWhileLocked(page, app);
+  await expect(heading(page, "Backup & restore")).toBeVisible();
+});
+
+test("Back while locked keeps the replayed introduction open", async ({ page, app }) => {
+  await setPin(page);
+  await tab(page, "Settings").click();
+  await page.getByRole("button", { name: /Replay introduction/ }).click();
+  await pressBackWhileLocked(page, app);
+  await expect(button(page, "Skip introduction")).toBeVisible();
+});
+
+test("Back while locked keeps the practice tour open", async ({ page, app }) => {
+  await setPin(page);
+  await tab(page, "Settings").click();
+  await page.getByRole("button", { name: /Take a guided tour/ }).click();
+  await pressBackWhileLocked(page, app);
+  await expect(button(page, "Skip tour")).toBeVisible();
+});
+
+test("tabs are hidden while recording an entry and return afterwards", async ({ page }) => {
+  await addCustomer(page);
+  await button(page, "Add utang").click();
+  await amount(page).fill("77");
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await button(page, "Review utang").click();
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await button(page, "Confirm utang · ₱77.00").click();
+  await button(page, "Done").click();
+  await expect(page.getByRole("tab")).toHaveCount(4);
+});
+
+test("hidden amounts stay hidden after restarting until shown again", async ({ page }) => {
+  await button(page, "Hide amounts").click();
+  await page.reload();
+  await expect(button(page, "Show amounts")).toBeVisible();
+  await expect(page.locator("#root")).not.toContainText("₱");
+  await button(page, "Show amounts").click();
+  await page.reload();
+  await expect(button(page, "Hide amounts")).toBeVisible();
+});
+
+test("amounts still hide when the preference cannot be saved", async ({ page, app }) => {
+  await app.execSql(
+    "CREATE TRIGGER fail_pref BEFORE INSERT ON local_preferences BEGIN SELECT RAISE(ABORT, 'disk full'); END;",
+  );
+  await button(page, "Hide amounts").click();
+  await expect(app.getAlertDialog()).toContainText("Couldn’t save this setting");
+  await app.clickAlertButton("OK");
+  await expect(button(page, "Show amounts")).toBeVisible();
+});

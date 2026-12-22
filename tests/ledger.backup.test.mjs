@@ -167,3 +167,16 @@ test("ledger service persists customer edits and rolls back duplicate reversals"
   assert.throws(() => ledger.reverse(payment, "Duplicate"));
   assert.equal(customer().balance, 500);
 });
+
+test("hidden amounts are remembered on this device and survive a restore", (t) => {
+  const { db, data } = fixture(t);
+  const ledger = createLedger(sqliteStore(db));
+  assert.equal(ledger.amountsHidden(), false);
+  ledger.setAmountsHidden(true);
+  ledger.setAmountsHidden(true);
+  ledger.restore(data);
+  assert.equal(createLedger(sqliteStore(db)).amountsHidden(), true);
+  assert.equal("preferences" in ledger.backup(), false);
+  ledger.setAmountsHidden(false);
+  assert.equal(ledger.amountsHidden(), false);
+});

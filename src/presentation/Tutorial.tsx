@@ -1,7 +1,6 @@
 import { s as common } from "./styles";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  BackHandler,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Icon } from "./ui";
+import { useBackHandler } from "./Security";
 
 type Props = { onExit: () => void; onTour: () => void };
 
@@ -19,14 +19,10 @@ export default function Tutorial({ onExit, onTour }: Props) {
   const [page, setPage] = useState(0);
   const last = page === pages - 1;
 
-  useEffect(() => {
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (page) setPage(page - 1);
-      else onExit();
-      return true;
-    });
-    return () => sub.remove();
-  }, [page, onExit]);
+  useBackHandler(() => {
+    if (page) setPage(page - 1);
+    else onExit();
+  });
 
   return (
     <View style={s.page}>

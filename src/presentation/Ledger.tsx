@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AppState,
-  BackHandler,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -20,7 +19,7 @@ import EntryFlow from "./EntryFlow";
 import { Icon, ScreenHeader } from "./ui";
 import Backup from "./BackupScreen";
 import Transaction from "./Transaction";
-import { SecurityScreen, useSecurity } from "./Security";
+import { SecurityScreen, useBackHandler, useSecurity } from "./Security";
 import { peso } from "../domain/money";
 import type { LedgerService, BackupFiles } from "../application/ledger";
 import PracticeTour from "./PracticeTour";
@@ -80,7 +79,18 @@ export default function Ledger({
   };
   const back = () =>
     stack.length > 1 ? setStack(stack.slice(0, -1)) : root("Home");
-  const [masked, mask] = useState(false);
+  const [masked, setMasked] = useState(() => ledger.amountsHidden());
+  function mask(hidden: boolean) {
+    setMasked(hidden);
+    try {
+      ledger.setAmountsHidden(hidden);
+    } catch {
+      Alert.alert(
+        "Couldn’t save this setting",
+        "It may change back the next time Singil opens.",
+      );
+    }
+  }
   const sharing = useRef(false);
   const [query, search] = useState("");
   const [id, select] = useState(0);
@@ -96,14 +106,10 @@ export default function Ledger({
       sub.remove();
     };
   }, []);
-  useEffect(() => {
-    if (tour || tutorial || ["Entry", "Backup", "Home"].includes(screen)) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      back();
-      return true;
-    });
-    return () => sub.remove();
-  }, [stack, tutorial, tour]);
+  useBackHandler(
+    back,
+    !tour && !tutorial && !["Entry", "Backup", "Home"].includes(screen),
+  );
   const people = useMemo(() => ledger.customers(), [ledger, revision]);
   const dayStart = new Date(now).setHours(0, 0, 0, 0);
   const entries = useMemo(() => {
@@ -291,7 +297,7 @@ export default function Ledger({
     );
   }
   function content() {
-    if (screen === "Security") return <SecurityScreen onBack={back} />;
+    if (screen === "Security") return <SecurityScreen onBack={back} onBackup={() => push("Backup")} />;
     if (screen === "Backup")
       return (
         <Backup
@@ -557,31 +563,34 @@ export default function Ledger({
       >
         {content()}
       </KeyboardAvoidingView>
-      <View style={s.nav}>
-        {tabs.map((label, i) => {
-          const active = label === tab;
-          const color = active ? "#005a48" : "#61736e";
-          return (
-            <Pressable
-              key={label}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              onPress={() => root(label)}
-              style={[s.flex, { alignItems: "center", gap: 4 }]}
-            >
-              <View style={[s.pill, active && { backgroundColor: "#dff5ad" }]}>
-                <Icon
-                  name={(["home", "users", "history", "settings"] as const)[i]}
-                  color={color}
-                />
-              </View>
-              <Text style={{ fontSize: 12, color, fontWeight: "600" }}>
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {/* A stray tab tap would discard an unfinished entry. */}
+      {screen !== "Entry" && (
+        <View style={s.nav}>
+          {tabs.map((label, i) => {
+            const active = label === tab;
+            const color = active ? "#005a48" : "#61736e";
+            return (
+              <Pressable
+                key={label}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                onPress={() => root(label)}
+                style={[s.flex, { alignItems: "center", gap: 4 }]}
+              >
+                <View style={[s.pill, active && { backgroundColor: "#dff5ad" }]}>
+                  <Icon
+                    name={(["home", "users", "history", "settings"] as const)[i]}
+                    color={color}
+                  />
+                </View>
+                <Text style={{ fontSize: 12, color, fontWeight: "600" }}>
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
     </SafeAreaView>
   );
 }

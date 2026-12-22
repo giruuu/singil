@@ -37,3 +37,9 @@ export const needsTutorial =
   "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM customers) AND NOT EXISTS (SELECT 1 FROM local_preferences WHERE key='tutorial_done')";
 export const finishTutorial =
   "INSERT OR IGNORE INTO local_preferences(key) VALUES('tutorial_done')";
+export const amountsHidden =
+  "SELECT 1 FROM local_preferences WHERE key='amounts_hidden'";
+export const hideAmounts =
+  "INSERT OR IGNORE INTO local_preferences(key) VALUES('amounts_hidden')";
+export const showAmounts =
+  "DELETE FROM local_preferences WHERE key='amounts_hidden'";
