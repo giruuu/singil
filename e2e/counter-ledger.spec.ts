@@ -26,7 +26,7 @@ test.beforeEach(async ({ page, app }) => {
   await app.skipIntro();
 });
 
-test("records an utang with a note, then partial payments, and keeps it all after reload", async ({ page }) => {
+test("records an utang with a note, then partial payments, and keeps it all after reload", async ({ page, app }) => {
   const note = "2 kilo bigas, 1 sardinas";
   await createCustomer(page, "Aling Nena", "09171234567");
 
@@ -57,6 +57,7 @@ test("records an utang with a note, then partial payments, and keeps it all afte
     await expect(amount(page)).toHaveValue(value);
   }
   await button(page, "Back").click();
+  await app.clickAlertButton("Discard");
 
   await button(page, "Bayad").click();
   await button(page, "₱50").click();
