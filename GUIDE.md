@@ -4,7 +4,7 @@
 
 ## Try it in two minutes
 
-On an empty ledger, follow the introduction and choose **Take a guided tour**. You can also open **Settings → Help** to replay the introduction or start the tour directly. Practice data disappears when you leave the tour.
+On an empty ledger, follow the introduction and choose **Take a guided tour**. You can also open **Settings → Help** to replay the introduction or start the tour directly. The tour dims the screen, lights one button at a time and explains it. Tap **Next** or the lit button to move on. It shows example data and never opens your records.
 
 To try the regular ledger, use a fictional customer. These steps create persistent records.
 
@@ -75,11 +75,15 @@ If iOS asks to open Expo Go, tap **Open**. If Metro’s default port is busy, ru
 | [Application](src/application/) | Customer and transaction operations, preferences, vibration and sound rules, typed errors, storage and file interfaces |
 | [Infrastructure](src/infrastructure/) | SQLite schema and queries, saved preferences, the vibration motor and speaker, secure storage, backup import and export |
 | [Presentation](src/presentation/) | Navigation, screens, light and dark palettes, layout sizes, practice tour and shared controls |
-| [Tests](tests/) | Node tests for ledger behavior and persistence |
+| [Tests](tests/) | Node tests for ledger behavior, persistence and shared styles |
 
 Each layer imports only from itself and the layers above it in the table, except that Presentation never imports Infrastructure. A test enforces this.
 
 Colors come from [palette.ts](src/presentation/palette.ts) through `useTheme()`, and screen size decisions from `useLayout()` in [layout.ts](src/presentation/layout.ts). Avoid fixed colors in screens so both themes stay readable. The theme choice stays on the device and is not part of a backup.
+
+Build screens from the shared parts in [ui.tsx](src/presentation/ui.tsx), such as `ScreenHeader`, `Button`, `ListRow`, `Field` and `Notice`. Text sizes, corners and shadows come from [styles.ts](src/presentation/styles.ts) and the palette. A test rejects one-off sizes and colors in screens.
+
+To add a tour step, mark the control with a `spot` from [spot.tsx](src/presentation/spot.tsx), then describe it in [PracticeTour.tsx](src/presentation/PracticeTour.tsx).
 
 Vibration and sound follow a saved entry or a wrong PIN, through `useFeedback()`. Animation goes through [motion.tsx](src/presentation/motion.tsx), which stays still when the phone asks for reduced motion.
 

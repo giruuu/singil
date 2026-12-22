@@ -161,16 +161,3 @@ test("the fingerprint label stays on one line and clear of its neighbours", asyn
   expect(size.cut).toBe(false);
   expect(size.right).toBeLessThan((await button(page, "0").boundingBox())!.x);
 });
-
-test("the tour search hint sits beside its icon", async ({ page }) => {
-  await tab(page, "Settings").click();
-  await page.getByRole("button", { name: /Take a guided tour/ }).click();
-  const hint = text(page, "Search customers");
-  const icon = (await hint.locator("..").locator("svg").first().boundingBox())!;
-  const left = await hint.evaluate((el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    return range.getBoundingClientRect().left;
-  });
-  expect(left - (icon.x + icon.width)).toBeLessThan(20);
-});

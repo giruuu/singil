@@ -19,7 +19,7 @@ const background = (page: Page) =>
     while (node && getComputedStyle(node).backgroundColor === "rgba(0, 0, 0, 0)") node = node.parentElement;
     return node ? getComputedStyle(node).backgroundColor : "";
   });
-const LIGHT = "rgb(247, 248, 245)";
+const LIGHT = "rgb(239, 244, 240)";
 const DARK = "rgb(16, 22, 20)";
 
 /** Compares every visible text with whatever is painted behind it. */

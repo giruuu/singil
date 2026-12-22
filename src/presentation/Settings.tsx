@@ -1,9 +1,19 @@
 import { ScrollView, Text, View } from "react-native";
 import { themeChoices } from "../domain/appearance";
-import { Icon, slice, Tap, Toggle } from "./ui";
+import {
+  HeroCard,
+  Icon,
+  IconCircle,
+  ListRow,
+  ScreenHeader,
+  SectionHeading,
+  Tap,
+  Toggle,
+} from "./ui";
 import type { IconName } from "./icons";
 import { useFeedback } from "./feedback";
-import { useCommon } from "./styles";
+import { plural } from "./format";
+import { radius, type, useCommon } from "./styles";
 import { useTheme } from "./theme";
 import { useLayout } from "./layout";
 
@@ -14,27 +24,11 @@ type Row = {
   onPress: () => void;
 };
 function Group({ title, rows }: { title: string; rows: Row[] }) {
-  const s = useCommon();
   return (
     <>
-      <Text accessibilityRole="header" style={s.heading}>
-        {title}
-      </Text>
+      <SectionHeading title={title} />
       {rows.map((row, i) => (
-        <Tap
-          key={row.title}
-          onPress={row.onPress}
-          style={[s.row, slice(s, i, rows.length)]}
-        >
-          <View style={s.avatar}>
-            <Icon name={row.icon} />
-          </View>
-          <View style={s.flex}>
-            <Text style={s.bold}>{row.title}</Text>
-            <Text style={s.sub}>{row.text}</Text>
-          </View>
-          <Icon name="right" size="sm" />
-        </Tap>
+        <ListRow key={row.title} {...row} index={i} count={rows.length} />
       ))}
     </>
   );
@@ -46,13 +40,11 @@ function Appearance() {
   const { colors: c, choice, choose } = useTheme();
   return (
     <>
-      <Text accessibilityRole="header" style={s.heading}>
-        Appearance
-      </Text>
+      <SectionHeading title="Appearance" />
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel="Theme"
-        style={[s.panel, { flexDirection: "row", gap: 6, padding: 6 }]}
+        style={[s.panel, { flexDirection: "row", gap: 6, padding: 4 }]}
       >
         {themeChoices.map((option) => {
           const checked = option === choice;
@@ -65,13 +57,19 @@ function Appearance() {
               style={[
                 s.flex,
                 s.link,
-                { borderRadius: 13 },
+                { borderRadius: radius.md },
                 checked && { backgroundColor: c.selected },
               ]}
             >
               {checked && <Icon name="check" size="sm" color={c.onSelected} />}
               <Text
-                style={[s.green, { color: checked ? c.onSelected : c.muted }]}
+                style={[
+                  s.action,
+                  {
+                    fontSize: type.small,
+                    color: checked ? c.onSelected : c.muted,
+                  },
+                ]}
               >
                 {themeNames[option]}
               </Text>
@@ -79,7 +77,9 @@ function Appearance() {
           );
         })}
       </View>
-      <Text style={s.sub}>System follows your phone’s setting.</Text>
+      <Text style={[s.hint, { marginTop: 8 }]}>
+        System follows your phone’s setting.
+      </Text>
     </>
   );
 }
@@ -93,26 +93,25 @@ function FeedbackSettings() {
   const { on, toggle } = useFeedback();
   return (
     <>
-      <Text accessibilityRole="header" style={s.heading}>
-        Sound & vibration
-      </Text>
+      <SectionHeading title="Sound & vibration" />
       {channels.map(({ key, title }, i) => (
-        <Tap
+        <ListRow
           key={key}
+          icon={key}
+          title={title}
+          index={i}
+          count={channels.length}
+          chevron={false}
+          trailing={<Toggle on={on[key]} />}
           accessibilityRole="switch"
           accessibilityLabel={title}
           aria-checked={on[key]}
           onPress={() => toggle(key)}
-          style={[s.row, slice(s, i, channels.length)]}
-        >
-          <View style={s.avatar}>
-            <Icon name={key} />
-          </View>
-          <Text style={[s.bold, s.flex]}>{title}</Text>
-          <Toggle on={on[key]} />
-        </Tap>
+        />
       ))}
-      <Text style={s.sub}>When an entry is saved or a PIN is wrong.</Text>
+      <Text style={[s.hint, { marginTop: 8 }]}>
+        When an entry is saved or a PIN is wrong.
+      </Text>
     </>
   );
 }
@@ -139,29 +138,17 @@ export default function Settings({
   const { columns } = useLayout();
   return (
     <ScrollView contentContainerStyle={[s.body, columns && s.wideBody]}>
-      <Text accessibilityRole="header" style={s.title}>
-        Settings
-      </Text>
-      <View
-        style={{
-          backgroundColor: c.heroFlat,
-          padding: 18,
-          borderRadius: 24,
-          marginTop: 16,
-          marginBottom: 8,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 14,
-        }}
-      >
-        <Icon name="receipt" color={c.lime} size="lg" />
+      <ScreenHeader title="Settings" />
+      <HeroCard style={[s.inline, { gap: 12, paddingTop: 20 }]}>
+        <IconCircle name="receipt" tone="lime" />
         <View style={s.flex}>
-          <Text style={[s.title, { color: c.onPrimary }]}>Singil</Text>
-          <Text style={{ color: c.heroText, fontSize: 13, marginTop: 2 }}>
-            Local ledger · {customers} customers · {transactions} entries
+          <Text style={[s.heading, { color: c.onPrimary }]}>Local ledger</Text>
+          <Text style={[s.hint, { color: c.heroText }]}>
+            {plural(customers, "customer")} ·{" "}
+            {plural(transactions, "entry", "entries")}
           </Text>
         </View>
-      </View>
+      </HeroCard>
       <View style={columns && s.columns}>
         <View style={columns && s.column}>
           <Appearance />
@@ -197,12 +184,12 @@ export default function Settings({
               {
                 icon: "tour",
                 title: "Take a guided tour",
-                text: "Practice adding a customer, utang and bayad",
+                text: "See what each button does",
                 onPress: tour,
               },
             ]}
           />
-          <Text style={[s.sub, { marginTop: 16, lineHeight: 19 }]}>
+          <Text style={[s.hint, { marginTop: 16 }]}>
             Stored on this device. Keep a private backup before switching phones
             or uninstalling Singil.
           </Text>

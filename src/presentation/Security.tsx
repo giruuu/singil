@@ -33,7 +33,6 @@ import {
   BackHandler,
   Keyboard,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -47,8 +46,19 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as LocalAuthentication from "expo-local-authentication";
 import { useFeedback } from "./feedback";
 import { motionReduced } from "./motion";
-import { Icon, ScreenHeader, Toggle } from "./ui";
-import { commonStyles } from "./styles";
+import {
+  Button,
+  HeroCard,
+  Icon,
+  IconCircle,
+  ListRow,
+  Notice,
+  ScreenHeader,
+  Tap,
+  TextButton,
+  Toggle,
+} from "./ui";
+import { commonStyles, radius, type } from "./styles";
 import { themed, useTheme } from "./theme";
 import { useLayout } from "./layout";
 
@@ -503,19 +513,12 @@ function LockOverlay({
             <Text style={[s.small, s.onDarkSoft, s.centerText]}>
               Couldn’t read the lock settings from this device’s secure storage.
             </Text>
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label="Try again"
+              tone="lime"
               onPress={onRetry}
-              style={({ pressed }) => [
-                s.primary,
-                { backgroundColor: c.lime, marginTop: 22 },
-                pressed && { opacity: 0.6 },
-              ]}
-            >
-              <Text style={[s.primaryText, { color: c.onLime }]}>
-                Try again
-              </Text>
-            </Pressable>
+              style={{ marginTop: 20 }}
+            />
           </View>
         )}
         {mode === "blank" && (
@@ -619,18 +622,16 @@ function LockPad({
             canBio ? { label: biometry.label, onPress: tryBio } : undefined
           }
         />
-        <Pressable
-          accessibilityRole="button"
+        <TextButton
+          label="Forgot PIN?"
+          color={c.lime}
           onPress={() =>
             Alert.alert(
               "Forgot your PIN?",
               "Singil can’t reset your PIN. If you can’t remember it, the only way back in is to uninstall and reinstall Singil, then restore a backup file.\n\nUninstalling erases the records on this phone. Without a backup file, they can’t be recovered.",
             )
           }
-          style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
-        >
-          <Text style={[s.green, { color: c.lime }]}>Forgot PIN?</Text>
-        </Pressable>
+        />
       </View>
     </ScrollView>
   );
@@ -739,30 +740,20 @@ function Keypad({
   const c = useTheme().colors;
   const s = useStyles();
   const key = (d: string) => (
-    <Pressable
+    <Tap
+      press
       key={d}
-      accessibilityRole="button"
       accessibilityLabel={d}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => onDigit(d)}
-      style={({ pressed }) => [
-        s.key,
-        dark ? s.keyDark : s.keyLight,
-        pressed && { opacity: 0.6 },
-        disabled && { opacity: 0.4 },
-      ]}
+      style={[s.key, dark ? s.keyDark : s.keyLight]}
     >
       <Text style={[s.keyText, dark && { color: c.onPrimary }]}>{d}</Text>
-    </Pressable>
+    </Tap>
   );
   const plain = (label: string, onPress: () => void, a11y = label) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      onPress={onPress}
-      style={({ pressed }) => [s.key, s.wideKey, pressed && { opacity: 0.6 }]}
-    >
+    <Tap accessibilityLabel={a11y} onPress={onPress} style={[s.key, s.wideKey]}>
       <Text
         style={[s.plainKey, { color: dark ? c.lime : c.green }]}
         numberOfLines={1}
@@ -770,7 +761,7 @@ function Keypad({
       >
         {label}
       </Text>
-    </Pressable>
+    </Tap>
   );
   return (
     <View style={s.keys}>
@@ -805,7 +796,6 @@ export function SecurityScreen({
   onBack: () => void;
   onBackup: () => void;
 }) {
-  const c = useTheme().colors;
   const s = useStyles();
   const sec = useSecurity();
   const [step, setStep] = useState<Step>({ name: "home" });
@@ -834,32 +824,21 @@ export function SecurityScreen({
   if (step.name === "done")
     return (
       <ScrollView contentContainerStyle={s.body}>
-        <View style={[s.center, { marginTop: 40 }]}>
-          <View style={s.iconTile}>
-            <Icon name="check" />
-          </View>
+        <View style={[s.center, { marginVertical: 40 }]}>
+          <IconCircle name="check" tone="lime" large />
           <Text style={s.h1} accessibilityRole="header">
             {step.title}
           </Text>
           <Text style={[s.small, s.centerText]}>{step.text}</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={step.next === "offerBio" ? "Continue" : "Done"}
           onPress={() =>
             setStep(
               step.next === "home" ? { name: "home" } : { name: "offerBio" },
             )
           }
-          style={({ pressed }) => [
-            s.primary,
-            { marginTop: 26 },
-            pressed && { opacity: 0.6 },
-          ]}
-        >
-          <Text style={s.primaryText}>
-            {step.next === "offerBio" ? "Continue" : "Done"}
-          </Text>
-        </Pressable>
+        />
       </ScrollView>
     );
 
@@ -869,102 +848,91 @@ export function SecurityScreen({
     <ScrollView contentContainerStyle={s.body}>
       <ScreenHeader title="Security" onBack={onBack} />
 
-      <View style={[s.center, { marginTop: 10, marginBottom: 20 }]}>
-        <View style={s.iconTile}>
-          <Icon name="lock" />
-        </View>
-        <Text style={s.h2}>App lock</Text>
-        <Text style={[s.small, s.centerText]}>
-          Keep balances private when you hand over your phone.
-        </Text>
-        <View
-          style={[s.badge, !sec.pinEnabled && s.badgeOff, { marginTop: 10 }]}
-        >
-          <Text style={[s.badgeText, !sec.pinEnabled && s.badgeTextOff]}>
-            {unavailable ? "Not available" : sec.summary}
-          </Text>
-        </View>
-      </View>
-
-      <View style={s.card}>
-        <Icon name="lock" />
+      <HeroCard style={s.status}>
+        <IconCircle name="lock" tone="lime" />
         <View style={s.fill}>
-          <Text style={s.cardTitle}>App PIN</Text>
-          <Text style={s.small}>
-            {unavailable
-              ? "This device has no secure storage for a PIN"
-              : sec.pinEnabled
-                ? "4-digit PIN is set"
-                : "Ask for a PIN when Singil opens"}
+          <View style={s.statusTitle}>
+            <Text style={[s.heading, s.onDark]}>App lock</Text>
+            <View style={[s.badge, !sec.pinEnabled && s.badgeOff]}>
+              <Text style={[s.badgeText, !sec.pinEnabled && s.badgeTextOff]}>
+                {unavailable ? "Not available" : sec.summary}
+              </Text>
+            </View>
+          </View>
+          <Text style={[s.small, s.onDarkSoft]}>
+            Keep balances private when you hand over your phone.
           </Text>
         </View>
-        {!unavailable && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              sec.pinEnabled ? "Turn off app PIN" : "Set up app PIN"
-            }
-            onPress={() =>
-              setStep(sec.pinEnabled ? { name: "verify" } : { name: "setup" })
-            }
-            style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
-          >
-            <Text style={s.green}>
-              {sec.pinEnabled ? "Turn off" : "Set up"}
-            </Text>
-          </Pressable>
+      </HeroCard>
+
+      <ListRow
+        icon="lock"
+        title="App PIN"
+        text={
+          unavailable
+            ? "This device has no secure storage for a PIN"
+            : sec.pinEnabled
+              ? "4-digit PIN is set"
+              : "Ask for a PIN when Singil opens"
+        }
+        index={0}
+        count={2}
+        trailing={
+          !unavailable && (
+            <TextButton
+              tonal
+              label={sec.pinEnabled ? "Turn off" : "Set up"}
+              accessibilityLabel={
+                sec.pinEnabled ? "Turn off app PIN" : "Set up app PIN"
+              }
+              onPress={() =>
+                setStep(sec.pinEnabled ? { name: "verify" } : { name: "setup" })
+              }
+            />
+          )
+        }
+      />
+      <ListRow
+        icon="face"
+        title={sec.biometry.label}
+        text={
+          !sec.pinEnabled
+            ? "Set up a PIN first"
+            : !sec.biometry.available
+              ? "Not set up on this device"
+              : "Unlock faster, PIN stays as backup"
+        }
+        index={1}
+        count={2}
+        trailing={
+          <Switch
+            label={sec.biometry.label}
+            value={sec.biometricEnabled}
+            disabled={bioBlocked}
+            onPress={async () => {
+              if (sec.biometricEnabled) return sec.setBiometric(false);
+              const ok = await sec.setBiometric(true);
+              if (ok)
+                setStep({
+                  name: "done",
+                  title: `${sec.biometry.label} is on`,
+                  text: "You can still unlock with your PIN.",
+                  next: "home",
+                });
+            }}
+          />
+        }
+      />
+
+      <View style={{ gap: 16, marginTop: 16 }}>
+        {sec.pinEnabled && (
+          <Button label="Lock now" icon="lock" onPress={sec.lock} />
         )}
-      </View>
-
-      <View style={s.card}>
-        <Icon name="face" />
-        <View style={s.fill}>
-          <Text style={s.cardTitle}>{sec.biometry.label}</Text>
-          <Text style={s.small}>
-            {!sec.pinEnabled
-              ? "Set up a PIN first"
-              : !sec.biometry.available
-                ? "Not set up on this device"
-                : "Unlock faster, PIN stays as backup"}
-          </Text>
-        </View>
-        <Switch
-          label={sec.biometry.label}
-          value={sec.biometricEnabled}
-          disabled={bioBlocked}
-          onPress={async () => {
-            if (sec.biometricEnabled) return sec.setBiometric(false);
-            const ok = await sec.setBiometric(true);
-            if (ok)
-              setStep({
-                name: "done",
-                title: `${sec.biometry.label} is on`,
-                text: "You can still unlock with your PIN.",
-                next: "home",
-              });
-          }}
+        <Notice
+          icon="lock"
+          text="Your PIN is kept only in this device’s secure storage and is never sent anywhere. Singil can’t recover a forgotten PIN."
         />
       </View>
-
-      {sec.pinEnabled && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={sec.lock}
-          style={({ pressed }) => [
-            s.primary,
-            { marginTop: 6 },
-            pressed && { opacity: 0.6 },
-          ]}
-        >
-          <Icon name="lock" color={c.onPrimary} />
-          <Text style={s.primaryText}>Lock now</Text>
-        </Pressable>
-      )}
-
-      <Text style={s.note}>
-        Your PIN is kept only in this device’s secure storage and is never sent
-        anywhere. Singil can’t recover a forgotten PIN.
-      </Text>
     </ScrollView>
   );
 }
@@ -981,20 +949,16 @@ function Switch({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       onPress={onPress}
       hitSlop={8}
-      style={({ pressed }) => [
-        pressed && { opacity: 0.6 },
-        disabled && { opacity: 0.4 },
-      ]}
     >
       <Toggle on={value} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -1074,36 +1038,24 @@ function PinStep({
 
   return (
     <ScrollView contentContainerStyle={s.body}>
-      <ScreenHeader onBack={onCancel} />
+      <ScreenHeader title={title} onBack={onCancel} />
       <View style={[s.pinPage, short && s.pinPageShort]}>
         <View style={[s.center, s.pinIntro, short && { width: 300 }]}>
-          {step.name !== "setup" && (
-            <View style={s.iconTile}>
-              <Icon name="lock" />
-            </View>
-          )}
-          <Text
-            style={[s.h1, step.name === "setup" && { marginTop: 0 }]}
-            accessibilityRole="header"
-          >
-            {title}
-          </Text>
           <Text style={s.small}>{hint}</Text>
           {/* Above the keypad: the fourth digit moves straight to the next step. */}
           {step.name === "setup" && (
-            <View style={s.warning}>
-              <Text style={s.warningText}>
-                Singil can’t recover a forgotten PIN. Reinstalling erases your
-                records.
-              </Text>
-              <Pressable
-                accessibilityRole="button"
+            <Notice
+              warm
+              icon="lock"
+              text="Singil can’t recover a forgotten PIN. Reinstalling erases your records."
+              style={s.warning}
+            >
+              <TextButton
+                label="Back up first"
                 onPress={onBackup}
-                style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
-              >
-                <Text style={s.green}>Back up first</Text>
-              </Pressable>
-            </View>
+                style={{ alignSelf: "flex-start", marginVertical: -8 }}
+              />
+            </Notice>
           )}
           <Dots count={entry.length} shake={shake.value} />
           <Text style={[s.msg, s.error]} accessibilityLiveRegion="polite">
@@ -1151,9 +1103,7 @@ function OfferBio({ onDone }: { onDone: (s: Step) => void }) {
   return (
     <ScrollView contentContainerStyle={s.body}>
       <View style={[s.center, { marginTop: 40 }]}>
-        <View style={s.iconTile}>
-          <Icon name="face" />
-        </View>
+        <IconCircle name="face" large />
         <Text style={s.h1} accessibilityRole="header">
           Use {label}?
         </Text>
@@ -1164,9 +1114,8 @@ function OfferBio({ onDone }: { onDone: (s: Step) => void }) {
           {err}
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
+      <Button
+        label={`Turn on ${label}`}
         disabled={busy}
         onPress={async () => {
           setBusy(true);
@@ -1186,25 +1135,12 @@ function OfferBio({ onDone }: { onDone: (s: Step) => void }) {
             setBusy(false);
           }
         }}
-        style={({ pressed }) => [
-          s.primary,
-          busy && { opacity: 0.6 },
-          pressed && { opacity: 0.6 },
-        ]}
-      >
-        <Text style={s.primaryText}>Turn on {label}</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
+      />
+      <TextButton
+        label="Not now"
         onPress={() => onDone({ name: "home" })}
-        style={({ pressed }) => [
-          s.link,
-          { alignSelf: "center", marginTop: 8 },
-          pressed && { opacity: 0.6 },
-        ]}
-      >
-        <Text style={s.green}>Not now</Text>
-      </Pressable>
+        style={{ alignSelf: "center", marginTop: 8 }}
+      />
     </ScrollView>
   );
 }
@@ -1227,102 +1163,59 @@ const useStyles = themed((c) => {
     },
     pinIntro: { width: "100%" },
     centerText: { textAlign: "center" },
-    link: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      minHeight: 44,
-      minWidth: 44,
-      paddingVertical: 8,
-    },
-    green: { color: c.green, fontWeight: "700", fontSize: 15 },
     h1: {
-      fontSize: 26,
-      fontWeight: "800",
-      color: c.ink,
+      ...common.title,
       marginTop: 12,
       marginBottom: 4,
       textAlign: "center",
     },
-    h2: { fontSize: 20, fontWeight: "800", color: c.ink, marginTop: 10 },
-    small: { fontSize: 13, color: c.muted, marginTop: 2 },
+    heading: common.heading,
+    small: common.hint,
     onDark: { color: c.onPrimary },
     onDarkSoft: { color: c.heroText },
     error: { color: c.error },
-    iconTile: {
-      width: 48,
-      height: 48,
-      borderRadius: 16,
-      backgroundColor: c.tint,
-      alignItems: "center",
-      justifyContent: "center",
-    },
     brand: {
       width: 56,
       height: 56,
-      borderRadius: 18,
+      borderRadius: radius.md,
       backgroundColor: c.lime,
+      boxShadow: c.shadow.button,
       alignItems: "center",
       justifyContent: "center",
     },
     badge: {
       paddingHorizontal: 9,
       paddingVertical: 3,
-      borderRadius: 10,
+      borderRadius: radius.pill,
       backgroundColor: c.tint,
     },
     badgeOff: { backgroundColor: c.warm },
-    badgeText: { fontSize: 12, fontWeight: "700", color: c.green },
+    badgeText: { fontSize: type.caption, fontWeight: "700", color: c.green },
     badgeTextOff: { color: c.onWarm },
-    card: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-      paddingVertical: 14,
-      paddingHorizontal: 16,
-      borderWidth: 1,
-      borderColor: c.line,
-      borderRadius: 18,
-      backgroundColor: c.surface,
-      marginBottom: 10,
-    },
-    cardTitle: { fontWeight: "700", fontSize: 15, color: c.ink },
-    primary: common.button,
-    primaryText: common.white,
-    note: {
-      fontSize: 13,
-      lineHeight: 19,
-      color: c.muted,
-      textAlign: "center",
-      backgroundColor: c.tint,
-      borderRadius: 12,
-      paddingVertical: 8,
-      paddingHorizontal: 10,
-      marginTop: 14,
-      overflow: "hidden",
-    },
-    warning: {
-      alignSelf: "stretch",
+    warning: { alignSelf: "stretch", marginTop: 8, padding: 12, gap: 0 },
+    status: {
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      marginTop: 8,
-      marginBottom: -10,
-      paddingHorizontal: 12,
-      borderRadius: 12,
-      backgroundColor: c.warm,
+      paddingTop: 20,
+      marginBottom: 16,
     },
-    warningText: { flex: 1, fontSize: 13, color: c.onWarm, paddingVertical: 6 },
+    statusTitle: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 2,
+    },
     dots: {
       flexDirection: "row",
       justifyContent: "center",
       gap: 14,
-      marginTop: 22,
+      marginTop: 16,
       marginBottom: 8,
     },
-    dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
-    msg: { minHeight: 20, fontSize: 13, textAlign: "center" },
+    dot: { width: 14, height: 14, borderRadius: radius.pill, borderWidth: 2 },
+    msg: { minHeight: 20, fontSize: type.small, textAlign: "center" },
     keys: {
       flexDirection: "row",
       flexWrap: "wrap",
@@ -1336,7 +1229,7 @@ const useStyles = themed((c) => {
     key: {
       width: 64,
       height: 64,
-      borderRadius: 32,
+      borderRadius: radius.pill,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -1344,15 +1237,16 @@ const useStyles = themed((c) => {
       backgroundColor: c.surface,
       borderWidth: 1,
       borderColor: c.line,
+      boxShadow: c.shadow.card,
     },
     keyDark: {
-      backgroundColor: "rgba(255,255,255,0.10)",
+      backgroundColor: c.glass,
       borderWidth: 1,
-      borderColor: "rgba(255,255,255,0.15)",
+      borderColor: c.glassLine,
     },
-    keyText: { fontSize: 24, fontWeight: "600", color: c.ink },
+    keyText: { fontSize: type.title, fontWeight: "600", color: c.ink },
     // Borrows half of each gap, so "Fingerprint" fits on one line.
     wideKey: { width: 84, marginHorizontal: -10 },
-    plainKey: { fontSize: 14, fontWeight: "600", textAlign: "center" },
+    plainKey: { fontSize: type.small, fontWeight: "600", textAlign: "center" },
   });
 });

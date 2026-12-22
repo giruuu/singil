@@ -1,12 +1,24 @@
-import { CustomerActions, NewCustomerButton } from "./CustomerControls";
-import { commonStyles, useCommon } from "./styles";
+import { CustomerActions } from "./CustomerControls";
+import { commonStyles, radius, type, useCommon } from "./styles";
 import { themed, useTheme } from "./theme";
+import { Spot, useSpotScroll } from "./spot";
 import { useLayout } from "./layout";
 import { EntryRow } from "./EntryRow";
+import { plural } from "./format";
 import type { Entry } from "../domain/activity";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { peso } from "../domain/money";
-import { BalanceCard, Icon, Tap } from "./ui";
+import {
+  BalanceCard,
+  Button,
+  EmptyState,
+  Icon,
+  Notice,
+  ScreenHeader,
+  SectionHeading,
+  Tap,
+  TextButton,
+} from "./ui";
 
 type Props = {
   total: number;
@@ -57,66 +69,62 @@ export default function Dashboard({
 
   return (
     <ScrollView
+      ref={useSpotScroll()}
       contentContainerStyle={[common.body, columns && common.wideBody]}
     >
-      <View style={[s.line, s.header]}>
-        <View style={s.brand}>
-          <Icon name="receipt" color={c.lime} />
-        </View>
-        <Text style={s.title}>Singil</Text>
-        <Text adjustsFontSizeToFit numberOfLines={1} style={[s.small, s.date]}>
-          {date}
-        </Text>
-      </View>
+      <ScreenHeader
+        title="Singil"
+        leading={
+          <View style={s.brand}>
+            <Icon name="receipt" color={c.lime} />
+          </View>
+        }
+        action={<Text style={common.hint}>{date}</Text>}
+      />
 
       <View style={columns && common.columns}>
         <View style={columns && common.column}>
-          <BalanceCard
-            label="Total to collect"
-            amount={total}
-            masked={masked}
-            action={
-              <Tap
-                accessibilityLabel={masked ? "Show amounts" : "Hide amounts"}
-                onPress={onToggle}
-                style={s.toggle}
-              >
-                <Icon name={masked ? "hidden" : "eye"} color={c.heroText} />
-              </Tap>
-            }
-          >
-            <View style={[s.inline, { marginTop: 16 }]}>
-              <Icon name="users" size="sm" color={c.heroText} />
-              <Text style={[s.small, s.count]}>
-                {count} {count === 1 ? "customer" : "customers"} with a balance
-              </Text>
-            </View>
-          </BalanceCard>
+          <Spot id="total">
+            <BalanceCard
+              label="Total to collect"
+              amount={total}
+              masked={masked}
+              action={
+                <Tap
+                  accessibilityLabel={masked ? "Show amounts" : "Hide amounts"}
+                  onPress={onToggle}
+                  style={[common.round, s.toggle]}
+                >
+                  <Icon name={masked ? "hidden" : "eye"} color={c.heroText} />
+                </Tap>
+              }
+            >
+              <View style={[common.inline, { marginTop: 12 }]}>
+                <Icon name="users" size="sm" color={c.heroText} />
+                <Text style={[common.hint, s.count]}>
+                  {plural(count, "customer")} with a balance
+                </Text>
+              </View>
+            </BalanceCard>
+          </Spot>
 
           <CustomerActions
             pay
             start={(mode) => (mode === 1 ? onAdd() : onPay())}
           />
 
-          <View style={[s.line, s.panel, compact && { padding: 12 }]}>
+          <View style={[common.panel, s.today, compact && { padding: 12 }]}>
             {(["Bayad", "Utang"] as const).map((label) => {
               const paid = label === "Bayad";
               return (
-                <View
-                  key={label}
-                  style={[
-                    s.column,
-                    !paid && s.divider,
-                    !paid && compact && { paddingLeft: 10 },
-                  ]}
-                >
-                  <View style={[s.inline, { gap: 5 }]}>
+                <View key={label} style={[common.column, !paid && s.divider]}>
+                  <View style={common.inline}>
                     <Icon
                       name={paid ? "down" : "up"}
                       size="sm"
                       color={paid ? c.green : c.onWarm}
                     />
-                    <Text style={[s.small, compact && { fontSize: 12 }]}>
+                    <Text style={[common.hint, { flexShrink: 1 }]}>
                       {label} today
                     </Text>
                   </View>
@@ -124,9 +132,9 @@ export default function Dashboard({
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     style={[
+                      common.amount,
                       s.amount,
                       paid && { color: c.green },
-                      compact && { fontSize: 16 },
                     ]}
                   >
                     {cash(paid ? bayad : utang)}
@@ -139,36 +147,24 @@ export default function Dashboard({
 
         <View style={columns && common.column}>
           {backup && (
-            <View style={[s.reminder, columns && { marginTop: 0 }]}>
-              <View style={[s.inline, { alignItems: "flex-start", gap: 10 }]}>
-                <Icon name="backup" color={c.onWarm} />
-                <View style={{ flex: 1 }}>
-                  <Text accessibilityRole="header" style={common.bold}>
-                    {backup.title}
-                  </Text>
-                  <Text style={s.reminderText}>{backup.text}</Text>
-                </View>
-              </View>
-              <Tap
-                onPress={onBackup}
-                style={[common.button, common.secondary, { minHeight: 44 }]}
-              >
-                <Text style={common.secondaryText}>Back up now</Text>
-              </Tap>
-            </View>
+            <Notice
+              warm
+              icon="backup"
+              title={backup.title}
+              text={backup.text}
+              style={!columns && { marginTop: 16 }}
+            >
+              <Button label="Back up now" tone="outlined" onPress={onBackup} />
+            </Notice>
           )}
 
-          <View
-            style={[s.line, s.recent, columns && !backup && { marginTop: 0 }]}
-          >
-            <Text accessibilityRole="header" style={s.heading}>
-              Recent activity
-            </Text>
-            <Tap onPress={onAll} style={[s.inline, s.link]}>
-              <Text style={[s.button, { color: c.green }]}>View all</Text>
-              <Icon name="right" />
-            </Tap>
-          </View>
+          <SectionHeading
+            title="Recent activity"
+            style={columns && !backup && { marginTop: 0 }}
+            action={
+              <TextButton label="View all" after="right" onPress={onAll} />
+            }
+          />
           {recent.map((entry, i) => (
             <EntryRow
               key={entry.id}
@@ -181,15 +177,20 @@ export default function Dashboard({
             />
           ))}
           {!recent.length && (
-            <View style={common.panel}>
-              <Text style={common.hint}>
-                No transactions yet. Add a customer to record your first utang.
-              </Text>
-              <NewCustomerButton onPress={onNew} />
-              <Text style={common.sub}>
+            <EmptyState
+              icon="receipt"
+              text="No transactions yet. Add a customer to record your first utang."
+            >
+              <Button
+                label="New customer"
+                icon="addPerson"
+                tone="outlined"
+                onPress={onNew}
+              />
+              <Text style={[common.hint, common.center]}>
                 Stored on this device only · No cloud backup
               </Text>
-            </View>
+            </EmptyState>
           )}
         </View>
       </View>
@@ -197,76 +198,23 @@ export default function Dashboard({
   );
 }
 
-const useStyles = themed((c) => {
-  const common = commonStyles(c);
-  return StyleSheet.create({
-    line: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 10,
-    },
-    inline: { flexDirection: "row", alignItems: "center", gap: 7 },
-    header: { minHeight: 44, marginBottom: 15 },
+const useStyles = themed((c) =>
+  StyleSheet.create({
     brand: {
-      width: 42,
-      height: 42,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 14,
+      ...commonStyles(c).avatar,
+      borderRadius: radius.sm,
       backgroundColor: c.heroFlat,
+      boxShadow: c.shadow.button,
       transform: [{ rotate: "-6deg" }],
     },
-    title: {
-      color: c.ink,
-      fontSize: 28,
-      fontWeight: "700",
-      letterSpacing: -1.4,
-    },
-    small: { color: c.muted, fontSize: 13, flexShrink: 1 },
-    date: { marginLeft: "auto", marginTop: 4 },
     toggle: {
-      width: 44,
-      height: 44,
-      alignItems: "center",
-      justifyContent: "center",
+      backgroundColor: c.glass,
+      borderColor: c.glassLine,
+      boxShadow: "none",
     },
-    count: { color: c.heroText },
-    button: { fontSize: 14, fontWeight: "600", flexShrink: 1 },
-    panel: common.panel,
-    reminder: {
-      marginTop: 15,
-      padding: 14,
-      gap: 12,
-      borderRadius: 18,
-      borderWidth: 1,
-      borderColor: c.noticeLine,
-      backgroundColor: c.notice,
-    },
-    reminderText: {
-      fontSize: 14,
-      lineHeight: 20,
-      color: c.noticeText,
-      marginTop: 2,
-    },
-    column: { flex: 1, minWidth: 0 },
-    divider: { borderLeftWidth: 1, borderLeftColor: c.line, paddingLeft: 16 },
-    amount: {
-      marginTop: 4,
-      fontSize: 19,
-      fontWeight: "700",
-      color: c.ink,
-      letterSpacing: -0.45,
-      fontVariant: ["tabular-nums"],
-    },
-    recent: { marginTop: 14 },
-    heading: {
-      color: c.ink,
-      fontWeight: "700",
-      fontSize: 18,
-      letterSpacing: -0.6,
-      flexShrink: 1,
-    },
-    link: { minHeight: 44 },
-  });
-});
+    count: { color: c.heroText, flexShrink: 1 },
+    today: { flexDirection: "row", gap: 12 },
+    divider: { borderLeftWidth: 1, borderLeftColor: c.line, paddingLeft: 12 },
+    amount: { marginTop: 4, fontSize: type.heading },
+  }),
+);

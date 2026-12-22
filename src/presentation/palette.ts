@@ -1,7 +1,7 @@
 import type { Scheme } from "../domain/appearance";
 
 const light = {
-  bg: "#f7f8f5",
+  bg: "#eff4f0",
   surface: "#ffffff",
   ink: "#132f2b",
   // Hints and secondary text: at least 4.5:1 on surface and bg.
@@ -12,19 +12,17 @@ const light = {
   onPrimary: "#ffffff",
   lime: "#d6f783",
   onLime: "#0b3b34",
-  line: "#cfdad3",
+  line: "#dbe5de",
   // Edges of controls: at least 3:1 on surface and bg.
-  control: "#7b8f86",
+  control: "#72867d",
   error: "#a4301f",
   danger: "#ad342f",
   dangerText: "#ad342f",
-  tint: "#e4efe8",
+  tint: "#dcebe2",
   warm: "#ffebd5",
   onWarm: "#97430d",
   selected: "#dff5ad",
   onSelected: "#005a48",
-  focus: "#6f9c24",
-  highlight: "#e9fac9",
   notice: "#fff4e6",
   noticeLine: "#e5b98f",
   noticeText: "#6b3a17",
@@ -34,6 +32,19 @@ const light = {
   heroText: "#d1eee4",
   // Decorative lines on the balance card.
   wave: "#bded85",
+  // Dims the screen behind the guided tour.
+  scrim: "rgba(2,22,17,0.76)",
+  // Frosted controls on brand surfaces.
+  glass: "rgba(255,255,255,0.12)",
+  glassLine: "rgba(255,255,255,0.2)",
+  // Depth. Card shadows only fall downward, so rows that share a card
+  // never shade each other.
+  shadow: {
+    card: "0px 1px 1px #0c342a0d, 0px 10px 18px -10px #0c342a40",
+    button: "0px 5px 10px -4px #0c342a59",
+    hero: "0px 12px 22px -8px #003a3573",
+    nav: "0px -6px 16px #0c342a14",
+  },
 };
 export type Palette = typeof light;
 
@@ -41,7 +52,7 @@ export type Palette = typeof light;
 // that hue so it reads as an accent, not a second brand color.
 const dark: Palette = {
   bg: "#101614",
-  surface: "#1b2320",
+  surface: "#1d2623",
   ink: "#e9f2ed",
   muted: "#a8b5af",
   green: "#90cdb5",
@@ -49,7 +60,7 @@ const dark: Palette = {
   onPrimary: "#ffffff",
   lime: "#b1d391",
   onLime: "#113227",
-  line: "#333f3a",
+  line: "#313d38",
   control: "#78877f",
   error: "#ffb0a3",
   danger: "#b83c35",
@@ -59,8 +70,6 @@ const dark: Palette = {
   onWarm: "#ffbd90",
   selected: "#2b412e",
   onSelected: "#c3dfa8",
-  focus: "#9bbf76",
-  highlight: "#28392a",
   notice: "#33251a",
   noticeLine: "#7b5638",
   noticeText: "#f2d4b8",
@@ -68,5 +77,14 @@ const dark: Palette = {
   heroFlat: "#224a3c",
   heroText: "#d5e8e0",
   wave: "#b1d391",
+  scrim: "rgba(0,6,4,0.78)",
+  glass: "rgba(255,255,255,0.1)",
+  glassLine: "rgba(255,255,255,0.16)",
+  shadow: {
+    card: "0px 1px 1px #00000040, 0px 10px 18px -10px #000000b3",
+    button: "0px 5px 10px -4px #00000099",
+    hero: "0px 12px 22px -8px #000000b3",
+    nav: "0px -6px 16px #00000059",
+  },
 };
 export const palettes: Record<Scheme, Palette> = { light, dark };

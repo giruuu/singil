@@ -1,10 +1,10 @@
-import { FlatList, Text, TextInput, View } from "react-native";
+import { FlatList, TextInput, View } from "react-native";
 import { searchCustomers } from "../domain/customers";
 import { peso } from "../domain/money";
 import type { Customer } from "../domain/activity";
 import { NewCustomerButton } from "./CustomerControls";
-import { CustomerIdentity } from "./EntryRow";
-import { Icon, ScreenHeader, slice, Tap } from "./ui";
+import { CustomerRow } from "./EntryRow";
+import { Button, EmptyState, Icon, ScreenHeader, SectionHeading } from "./ui";
 import { useCommon } from "./styles";
 import { useTheme } from "./theme";
 
@@ -45,22 +45,21 @@ export default function CustomersScreen({
   const add = <NewCustomerButton onPress={() => onNew()} />;
   return (
     <View style={[s.flex, s.body, { paddingBottom: 0 }]}>
-      {picking && (
-        <ScreenHeader
-          title={bayad ? "Record bayad" : "Add utang"}
-          onBack={onBack}
-        />
+      {picking ? (
+        <>
+          <ScreenHeader
+            title={bayad ? "Record bayad" : "Add utang"}
+            onBack={onBack}
+          />
+          <SectionHeading title="Choose customer" style={{ marginTop: 0 }} />
+        </>
+      ) : (
+        <ScreenHeader title="Customers" action={add} />
       )}
-      <View style={s.line}>
-        <Text style={picking ? s.heading : s.title}>
-          {picking ? "Choose customer" : "Customers"}
-        </Text>
-        {!picking && add}
-      </View>
-      <View style={[s.field, s.line]}>
+      <View style={[s.field, s.inline]}>
         <Icon name="search" />
         <TextInput
-          style={[s.input, s.flex]}
+          style={[s.input, s.flex, { minWidth: 0 }]}
           accessibilityLabel="Search customers"
           placeholder="Search name or last 4 digits"
           placeholderTextColor={c.muted}
@@ -69,36 +68,40 @@ export default function CustomersScreen({
         />
       </View>
       <FlatList
+        // Edge to edge, so the cards’ shadows aren’t cut off.
+        style={{ marginHorizontal: -20 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16 }}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 20 }}
         data={shown}
         keyExtractor={(p) => String(p.id)}
         ListEmptyComponent={
-          <View style={[s.panel, { gap: 12 }]}>
-            <Text style={s.hint}>{empty}</Text>
+          <EmptyState icon={typed ? "search" : "users"} text={empty}>
             {suggest && (
-              <Tap
-                style={[s.button, s.secondary]}
+              <Button
+                label={`Add “${typed}”`}
+                icon="addPerson"
+                tone="outlined"
                 onPress={() => onNew(typed.slice(0, 80))}
-              >
-                <Icon name="addPerson" />
-                <Text style={s.secondaryText}>Add “{typed}”</Text>
-              </Tap>
+              />
             )}
-          </View>
+          </EmptyState>
         }
-        ListFooterComponent={picking === "utang" && !suggest ? add : undefined}
+        ListFooterComponent={
+          picking === "utang" && !suggest ? (
+            <View style={{ alignItems: "center", marginTop: 16 }}>{add}</View>
+          ) : undefined
+        }
         renderItem={({ item, index }) => (
-          <Tap
-            style={[s.row, slice(s, index, shown.length)]}
+          <CustomerRow
+            customer={item}
+            index={index}
+            count={shown.length}
             onPress={() => onSelect(item)}
-          >
-            <CustomerIdentity customer={item} />
-            <Text style={s.bold}>
-              {item.balance ? (masked ? "••••" : peso(item.balance)) : "Paid"}
-            </Text>
-            <Icon name="right" size="sm" />
-          </Tap>
+            quiet={!item.balance}
+            trailing={
+              item.balance ? (masked ? "••••" : peso(item.balance)) : "Paid"
+            }
+          />
         )}
       />
     </View>

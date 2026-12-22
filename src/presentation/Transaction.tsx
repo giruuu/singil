@@ -1,19 +1,23 @@
-import { commonStyles, useCommon } from "./styles";
-import { themed, useTheme } from "./theme";
 import { LedgerRuleError } from "../application/errors";
 import { useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  Alert,
-} from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Icon, ScreenHeader, Tap } from "./ui";
+import { Alert, ScrollView, Text, View } from "react-native";
 import { MAX_BALANCE, peso } from "../domain/money";
 import type { Entry, Customer } from "../domain/activity";
+import { dateTime } from "./dates";
+import { CustomerRow } from "./EntryRow";
+import { signed } from "./format";
+import { useCommon } from "./styles";
+import { useTheme } from "./theme";
+import {
+  BalanceCard,
+  Button,
+  Detail,
+  EntryBadge,
+  Field,
+  Notice,
+  ScreenHeader,
+  TextButton,
+} from "./ui";
 
 export default function Transaction({
   entry: e,
@@ -40,8 +44,7 @@ export default function Transaction({
   onVoid: () => void;
   masked: boolean;
 }) {
-  const s = useStyles();
-  const common = useCommon();
+  const s = useCommon();
   const c = useTheme().colors;
   const [note, setNote] = useState("");
   const busy = useRef(false);
@@ -66,12 +69,7 @@ export default function Transaction({
     }
     onSaved();
   }
-  const row = (label: string, value: string) => (
-    <View style={s.row}>
-      <Text style={s.sub}>{label}</Text>
-      <Text style={s.bold}>{value}</Text>
-    </View>
-  );
+  const change = (v: number) => (masked ? "••••" : signed(v));
   const title = e.original
     ? "Reversal"
     : e.amount < 0
@@ -81,148 +79,101 @@ export default function Transaction({
     <ScrollView
       key={String(voiding)}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={s.body}
+      contentContainerStyle={[s.body, { gap: 16 }]}
     >
-      <ScreenHeader
-        title={voiding ? "Void transaction" : "Transaction"}
-        onBack={onBack}
-      />
-      {!voiding && (
-        <LinearGradient colors={c.hero} style={s.hero}>
-          <View style={s.circle}>
-            <Icon name={e.amount < 0 ? "down" : "up"} color={c.onLime} />
-          </View>
-          <Text style={s.white}>{title}</Text>
-          <Text style={s.money}>{cash(Math.abs(e.amount))}</Text>
-          <Text style={s.white}>
-            {new Date(e.created).toLocaleString()} · #{e.id}
-          </Text>
-        </LinearGradient>
-      )}
-      <Tap disabled={voiding} onPress={onProfile} style={[s.row, common.panel]}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.title}>{customer.name}</Text>
-          {!!customer.phone && <Text style={s.sub}>{customer.phone}</Text>}
-        </View>
-        {!voiding && <Icon name="right" />}
-      </Tap>
-      <View style={s.panel}>
-        {!voiding &&
-          row(
-            "Status",
-            e.reversal
-              ? "Voided · #" + e.reversal
-              : e.original
-                ? "Reverses #" + e.original
-                : "Recorded",
-          )}
-        {row(
-          voiding ? "Reversal" : "Balance change",
-          cash(voiding ? -e.amount : e.amount),
-        )}
-        {row("Current balance", cash(customer.balance))}
-        {voiding && row("New balance", cash(after))}
+      <View style={{ marginBottom: -16 }}>
+        <ScreenHeader
+          title={voiding ? "Void transaction" : "Transaction"}
+          onBack={onBack}
+        />
       </View>
-      {!!e.note && (
-        <Text style={s.sub}>
-          {e.original ? "Reason" : "Note"} · {e.note}
-        </Text>
+      {!voiding && (
+        <BalanceCard
+          label={title}
+          amount={Math.abs(e.amount)}
+          masked={masked}
+          action={<EntryBadge credit={e.amount > 0} onHero />}
+        >
+          <Text style={[s.hint, { color: c.heroText, marginTop: 8 }]}>
+            {dateTime(e.created)} · #{e.id}
+          </Text>
+        </BalanceCard>
       )}
-      {!!reason && <Text style={s.sub}>Void reason · {reason}</Text>}
+      <CustomerRow
+        customer={customer}
+        onPress={voiding ? undefined : onProfile}
+      />
+      <View style={[s.panel, { paddingVertical: 4 }]}>
+        {voiding ? (
+          <Detail first label="Reversal" value={change(-e.amount)} />
+        ) : (
+          <>
+            <Detail
+              first
+              label="Status"
+              value={
+                e.reversal
+                  ? "Voided · #" + e.reversal
+                  : e.original
+                    ? "Reverses #" + e.original
+                    : "Recorded"
+              }
+            />
+            <Detail label="Balance change" value={change(e.amount)} />
+          </>
+        )}
+        <Detail
+          label="Current balance"
+          value={cash(customer.balance)}
+          strong={!voiding}
+        />
+        {voiding && <Detail strong label="New balance" value={cash(after)} />}
+        {!!e.note && (
+          <Detail label={e.original ? "Reason" : "Note"} value={e.note} />
+        )}
+        {!!reason && <Detail label="Void reason" value={reason} />}
+      </View>
       {voiding ? (
         <>
-          <Text style={s.sub}>
-            The original stays in history. A reversing entry offsets it. This
-            cannot be undone.
-          </Text>
-          <Text style={s.bold}>Reason for voiding</Text>
-          <TextInput
-            style={s.input}
-            accessibilityLabel="Reason for voiding"
-            value={note}
-            onChangeText={setNote}
-            maxLength={120}
-            placeholder="e.g. Duplicate entry"
-            placeholderTextColor={c.muted}
-            multiline
+          <Notice
+            warm
+            icon="receipt"
+            text="The original stays in history. A reversing entry offsets it. This cannot be undone."
           />
-          <Tap
+          <View style={{ marginBottom: -16 }}>
+            <Field
+              label="Reason for voiding"
+              value={note}
+              onChangeText={setNote}
+              maxLength={120}
+              placeholder="e.g. Duplicate entry"
+              multiline
+              style={{ minHeight: 72, paddingVertical: 12 }}
+            />
+          </View>
+          <Button
+            label={"Confirm void · " + cash(Math.abs(e.amount))}
+            tone="danger"
             disabled={!note.trim() || !canVoid}
             onPress={submit}
-            style={[
-              common.button,
-              common.danger,
-              (!note.trim() || !canVoid) && common.disabled,
-            ]}
-          >
-            <Text style={common.white}>
-              Confirm void · {cash(Math.abs(e.amount))}
-            </Text>
-          </Tap>
-          <Tap style={s.action} onPress={onBack}>
-            <Text style={s.bold}>Cancel</Text>
-          </Tap>
+          />
+          <TextButton label="Cancel" onPress={onBack} />
         </>
       ) : canVoid ? (
-        <Tap style={s.action} onPress={onVoid}>
-          <Text style={[s.bold, { color: c.dangerText }]}>
-            Void transaction
-          </Text>
-        </Tap>
+        <Button
+          label="Void transaction"
+          tone="dangerOutlined"
+          onPress={onVoid}
+        />
       ) : e.reversal || e.original ? (
-        <Tap style={s.action} onPress={onAll}>
-          <Text style={s.bold}>View activity</Text>
-        </Tap>
+        <Button label="View activity" tone="outlined" onPress={onAll} />
       ) : (
-        <Text style={s.sub}>
-          This reversal would take the balance outside the allowed range. Check
-          later transactions first.
-        </Text>
+        <Notice
+          warm
+          icon="receipt"
+          text="This reversal would take the balance outside the allowed range. Check later transactions first."
+        />
       )}
     </ScrollView>
   );
 }
-const useStyles = themed((c) => {
-  const common = commonStyles(c);
-  return StyleSheet.create({
-    body: { ...common.body, gap: 14 },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 10,
-      flexWrap: "wrap",
-      gap: 6,
-    },
-    hero: { borderRadius: 24, alignItems: "center", padding: 23, gap: 9 },
-    white: {
-      color: c.onPrimary,
-      fontSize: 15,
-      fontWeight: "600",
-      textAlign: "center",
-    },
-    money: { fontSize: 33, color: c.onPrimary, fontWeight: "700" },
-    title: { fontSize: 19, fontWeight: "700", color: c.ink },
-    bold: { fontWeight: "700", fontSize: 15, color: c.green },
-    sub: { fontSize: 15, lineHeight: 22, color: c.muted },
-    panel: common.panel,
-    action: {
-      minHeight: 46,
-      flexDirection: "row",
-      justifyContent: "center",
-      alignItems: "center",
-      gap: 6,
-    },
-    circle: { backgroundColor: c.lime, borderRadius: 24, padding: 10 },
-    input: {
-      borderWidth: 1,
-      borderColor: c.control,
-      backgroundColor: c.surface,
-      borderRadius: 14,
-      padding: 15,
-      minHeight: 72,
-      fontSize: 16,
-      color: c.ink,
-    },
-  });
-});

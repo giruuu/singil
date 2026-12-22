@@ -55,7 +55,7 @@ test("voiding keeps both sides in history and removes them from today's totals",
 
   const [{ original, reversal }] = await app.querySql("SELECT * FROM reversals");
   await expect(text(page, `Voided · #${reversal}`)).toBeVisible();
-  await expect(text(page, "Void reason · Wrong amount")).toBeVisible();
+  await expect(text(page, "Void reason").locator("..")).toHaveText("Void reasonWrong amount");
   await expect(button(page, "Void transaction")).toHaveCount(0);
 
   await button(page, "View activity").click();
@@ -63,7 +63,7 @@ test("voiding keeps both sides in history and removes them from today's totals",
   await expect(rows(page).filter({ hasText: "Voided · Utang" })).toContainText("+₱100.00");
   await rows(page).filter({ hasText: "Reversal · " }).click();
   await expect(text(page, `Reverses #${original}`)).toBeVisible();
-  await expect(text(page, "Reason · Wrong amount")).toBeVisible();
+  await expect(text(page, "Reason").locator("..")).toHaveText("ReasonWrong amount");
   await expect(button(page, "Void transaction")).toHaveCount(0);
 
   await tab(page, "Home").click();
@@ -150,7 +150,8 @@ test("double-tapping Confirm posts only one entry", async ({ page, app }) => {
   await amount(page).fill("25");
   await button(page, "Review utang").click();
   await button(page, "Confirm utang · ₱25.00").dblclick();
-  // The second tap may land on a button of the success screen, so check the ledger itself.
+  // The second tap falls where the button was, not on one of the next screen.
+  await button(page, "Done").click();
   await tab(page, "Customers").click();
   await expect(page.getByRole("button").filter({ hasText: "Aling Nena" })).toContainText("₱25.00");
   expect(await app.querySql("SELECT * FROM entries")).toHaveLength(1);
@@ -260,7 +261,7 @@ test("today's totals reset at local midnight while balances and recent activity 
   await expect(today(page, "Bayad today")).toHaveText("Bayad today₱0.00");
   await expect(totalCard(page)).toContainText("₱130.00");
   await expect(rows(page)).toHaveCount(3);
-  await expect(rows(page)).toContainText(["Dec 20, 2026", "Dec 20, 2026", "Dec 20, 2026"]);
+  await expect(rows(page)).toContainText([/Dec 20, \d/, /Dec 20, \d/, /Dec 20, \d/]);
 
   await page.reload();
   await expect(today(page, "Utang today")).toHaveText("Utang today₱0.00");

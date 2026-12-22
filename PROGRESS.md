@@ -47,13 +47,26 @@ Merged in [pull request #5](https://github.com/giruuu/singil/pull/5). Part of ve
 | Settings | **Sound & vibration** has a switch for each. |
 | Motion | Screens fade in and the check mark pops in after saving. Both stay still with reduced motion. |
 
+## Depth, consistency and the guided tour
+
+On the `ui-consistency` branch. Not yet released.
+
+| Area | What changes |
+| --- | --- |
+| Depth | Cards, buttons, tabs and the green cards have soft shadows over a slightly deeper background, in both themes. |
+| Headers | Every screen has its title in the same place, with Back on its left and any action on its right. |
+| Customers and entries | A customer or an entry looks the same on every screen. Only their own page shows the full phone number. |
+| Buttons, fields, notices and empty lists | One style of each across the app. |
+| Amounts and dates | Same signs and date style everywhere. The year shows only when it isn’t this year, or on the transaction itself. |
+| Guided tour | Dims the screen, lights one real button at a time and explains it, in 8 steps instead of 14, with no typing. |
+
 ### Checks
 
 | Check | Result |
 | --- | --- |
 | Type checks | Pass |
-| Unit tests | 34 of 34 pass |
-| Browser tests | 70 of 70 pass |
+| Unit tests | 37 of 37 pass |
+| Browser tests | 75 of 75 pass |
 | Android and iOS bundles | Both export |
 | Real phone | Not yet tried |
 
@@ -61,5 +74,6 @@ To click through the design in a browser, run `npm ci` and `npm run dev` in `e2e
 
 ## Next
 
-1. Try version 1.1.0 on a real phone, especially vibration, sound, rotation, dark mode, the share sheet, screen reader and large text.
-2. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.
+1. Try the new shadows and guided tour on a real phone.
+2. Try version 1.1.0 on a real phone, especially vibration, sound, rotation, dark mode, the share sheet, screen reader and large text.
+3. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.

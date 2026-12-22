@@ -31,6 +31,7 @@ export default function Navigation({
         return (
           <Tap
             key={label}
+            spot={label === "Settings" ? "settings" : undefined}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onTab(label)}
@@ -43,9 +44,7 @@ export default function Navigation({
                 fill={active ? 0.35 : 0}
               />
             </View>
-            <Text style={{ fontSize: 12, color, fontWeight: "600" }}>
-              {label}
-            </Text>
+            <Text style={[s.tabLabel, { color }]}>{label}</Text>
           </Tap>
         );
       })}

@@ -102,7 +102,7 @@ test.describe("Backup & restore", () => {
     // Open Settings -> Backup & restore and verify exact current counts (2 customers, 5 entries).
     await page.getByRole("tab", { name: "Settings", exact: true }).click();
     await expect(
-      page.getByText("Local ledger · 2 customers · 5 entries", { exact: true }),
+      page.getByText("2 customers · 5 entries", { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: /Backup & restore/ }).click();
     await expect(countsColumn(page, "Customers", 0)).toContainText("2");
@@ -214,7 +214,7 @@ test.describe("Backup & restore", () => {
 
     await page.getByRole("button", { name: /Wrong entry/ }).click();
     await expect(page.getByText(/Voided · #/)).toBeVisible();
-    await expect(page.getByText("Void reason · Duplicate utang", { exact: true })).toBeVisible();
+    await expect(page.getByText("Void reason", { exact: true }).locator("..")).toHaveText("Void reasonDuplicate utang");
 
     // Reload and verify restored ledger persists.
     await page.reload();

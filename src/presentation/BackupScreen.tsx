@@ -1,37 +1,42 @@
-import { commonStyles, useCommon } from "./styles";
-import { themed, useTheme } from "./theme";
+import { type, useCommon } from "./styles";
+import { dateTime } from "./dates";
 import { useRef, useState } from "react";
 import {
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   View,
   type ScrollViewInstance,
 } from "react-native";
 import type { BackupData, BackupRecord } from "../domain/backup";
 import type { BackupFiles, LedgerService } from "../application/ledger";
-import { Icon, ScreenHeader, Tap } from "./ui";
+import {
+  Button,
+  Icon,
+  ListRow,
+  Notice,
+  ScreenHeader,
+  SectionHeading,
+  TextButton,
+} from "./ui";
+import type { IconName } from "./icons";
 import { useBackHandler } from "./Security";
 type Counts = { customers: number; entries: number };
 function CountsPanel({ customers, entries }: Counts) {
-  const s = useStyles();
+  const s = useCommon();
+  const count = (icon: IconName, label: string, value: number) => (
+    <View style={s.column}>
+      <View style={[s.inline, { flexWrap: "wrap" }]}>
+        <Icon name={icon} size="sm" />
+        <Text style={s.hint}>{label}</Text>
+      </View>
+      <Text style={[s.amount, { fontSize: type.title }]}>{value}</Text>
+    </View>
+  );
   return (
-    <View style={[s.panel, s.row]}>
-      <View style={s.column}>
-        <View style={s.label}>
-          <Icon name="users" size="sm" />
-          <Text style={s.small}>Customers</Text>
-        </View>
-        <Text style={s.title}>{customers}</Text>
-      </View>
-      <View style={s.column}>
-        <View style={s.label}>
-          <Icon name="entries" size="sm" />
-          <Text style={s.small}>Transactions</Text>
-        </View>
-        <Text style={s.title}>{entries}</Text>
-      </View>
+    <View style={[s.panel, { flexDirection: "row", gap: 12 }]}>
+      {count("users", "Customers", customers)}
+      {count("entries", "Transactions", entries)}
     </View>
   );
 }
@@ -54,9 +59,7 @@ export default function Backup({
   onSaved: () => void;
   onRestored: () => void;
 }) {
-  const s = useStyles();
-  const common = useCommon();
-  const c = useTheme().colors;
+  const s = useCommon();
   const [preview, setPreview] = useState<BackupData>();
   const [busy, setBusy] = useState(false);
   // Closing the share sheet doesn’t prove a file was saved, so ask first.
@@ -149,7 +152,7 @@ export default function Backup({
   }
 
   return (
-    <ScrollView ref={scroll} style={s.page} contentContainerStyle={s.content}>
+    <ScrollView ref={scroll} contentContainerStyle={s.body}>
       <ScreenHeader
         title={preview ? "Restore backup" : "Backup & restore"}
         onBack={back}
@@ -157,124 +160,75 @@ export default function Backup({
       />
       {preview ? (
         <>
-          <Text style={s.heading}>Saved backup</Text>
-          <Text style={s.small}>
-            {new Date(preview.savedAt).toLocaleString()}
-          </Text>
+          <SectionHeading title="Saved backup" style={{ marginTop: 0 }} />
           <CountsPanel
             customers={preview.customers.length}
             entries={preview.entries.length}
           />
+          <Text style={[s.hint, { marginTop: 8 }]}>
+            Made {dateTime(preview.savedAt)}
+          </Text>
         </>
       ) : unconfirmed ? (
-        <View
-          style={[s.panel, { borderColor: c.green, borderWidth: 2 }]}
-          accessibilityLiveRegion="polite"
+        <Notice
+          icon="backup"
+          title="Did you save the backup file?"
+          text="Check that it’s in a private place you can open later."
         >
-          <Text style={s.heading} accessibilityRole="header">
-            Did you save the backup file?
-          </Text>
-          <Text style={s.small}>
-            Check that it’s in a private place you can open later.
-          </Text>
-          <Tap style={s.button} onPress={() => confirmSaved(unconfirmed)}>
-            <Text style={s.action}>Yes, I saved it</Text>
-          </Tap>
-          <Tap
-            style={[s.button, common.secondary]}
+          <Button
+            label="Yes, I saved it"
+            onPress={() => confirmSaved(unconfirmed)}
+          />
+          <Button
+            label="No, not yet"
+            tone="outlined"
             onPress={() => setUnconfirmed(undefined)}
-          >
-            <Text style={common.secondaryText}>No, not yet</Text>
-          </Tap>
-        </View>
+          />
+        </Notice>
       ) : (
-        <View style={s.panel}>
-          <View style={s.row}>
-            <View style={s.column}>
-              <Text style={s.heading}>Local backup</Text>
-              <Text style={[s.small, { color: c.ink, fontWeight: "600" }]}>
-                {last}
-              </Text>
-            </View>
-            <View style={s.badge}>
-              <Icon name="backup" color={c.onLime} />
-            </View>
-          </View>
-          <Text style={s.small}>
-            Save the JSON file somewhere private. It’s unencrypted and includes
-            customer names, phone numbers and transaction history.
-          </Text>
-        </View>
+        <>
+          <ListRow icon="backup" title="Local backup" text={last} />
+          <Notice
+            icon="lock"
+            text="Save the JSON file somewhere private. It’s unencrypted and includes customer names, phone numbers and transaction history."
+            style={{ marginTop: 12 }}
+          />
+        </>
       )}
-      <Text style={s.heading}>Current records</Text>
+      <SectionHeading title="Current records" />
       <CountsPanel {...counts} />
-      {preview ? (
-        <>
-          <Text style={s.small}>
-            This will replace all current customers and transactions with the
-            saved copy. Changes since the backup will be lost.
-          </Text>
-          <Tap style={[s.button, s.danger]} onPress={() => confirm(preview)}>
-            <Text style={s.action}>Replace records & restore</Text>
-          </Tap>
-          <Tap style={s.cancel} onPress={cancel}>
-            <Text style={s.heading}>Cancel</Text>
-          </Tap>
-        </>
-      ) : (
-        <>
-          <Tap
-            style={[s.button, busy && common.disabled]}
-            disabled={busy}
-            onPress={share}
-          >
-            <Text style={s.action}>
-              {busy ? "Please wait…" : "Create backup"}
-            </Text>
-          </Tap>
-          <Tap
-            disabled={busy}
-            style={[s.row, s.panel, busy && common.disabled]}
-            onPress={pick}
-          >
-            <Icon name="restore" />
-            <View style={s.column}>
-              <Text style={s.heading}>Restore backup</Text>
-              <Text style={s.small}>Preview saved records first</Text>
-            </View>
-            <Icon name="right" />
-          </Tap>
-        </>
-      )}
+      <View style={{ gap: 12, marginTop: 16 }}>
+        {preview ? (
+          <>
+            <Notice
+              warm
+              icon="restore"
+              text="This will replace all current customers and transactions with the saved copy. Changes since the backup will be lost."
+            />
+            <Button
+              label="Replace records & restore"
+              tone="danger"
+              onPress={() => confirm(preview)}
+            />
+            <TextButton label="Cancel" onPress={cancel} />
+          </>
+        ) : (
+          <>
+            <Button
+              label={busy ? "Please wait…" : "Create backup"}
+              disabled={busy}
+              onPress={share}
+            />
+            <ListRow
+              icon="restore"
+              title="Restore backup"
+              text="Preview saved records first"
+              disabled={busy}
+              onPress={pick}
+            />
+          </>
+        )}
+      </View>
     </ScrollView>
   );
 }
-const useStyles = themed((c) => {
-  const common = commonStyles(c);
-  return StyleSheet.create({
-    page: { flex: 1, backgroundColor: c.bg },
-    content: { ...common.body, gap: 16, paddingBottom: 40 },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 12,
-    },
-    label: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-      flexWrap: "wrap",
-    },
-    title: { fontSize: 23, fontWeight: "800", color: c.ink },
-    heading: { fontSize: 18, fontWeight: "700", color: c.ink },
-    small: { fontSize: 14, lineHeight: 21, color: c.muted },
-    panel: { ...common.panel, gap: 12 },
-    column: { flex: 1, gap: 5 },
-    badge: { backgroundColor: c.lime, padding: 10, borderRadius: 22 },
-    button: common.button,
-    action: common.white,
-    danger: common.danger,
-    cancel: { alignItems: "center", justifyContent: "center", minHeight: 48 },
-  });
-});

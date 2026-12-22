@@ -109,7 +109,7 @@ test("voiding while masked requires showing amounts first", async ({ page, app }
   await button(page, "Void transaction").click();
   await app.clickAlertButton("Show amounts");
   await expect(page.getByRole("textbox", { name: "Reason for voiding" })).toBeVisible();
-  await expect(text(page, "Reversal").locator("..")).toHaveText("Reversal₱40.00");
+  await expect(text(page, "Reversal").locator("..")).toHaveText("Reversal+₱40.00");
   await expect(text(page, "Current balance").locator("..")).toHaveText("Current balance₱110.00");
   await expect(text(page, "New balance").locator("..")).toHaveText("New balance₱150.00");
 });
