@@ -1,5 +1,5 @@
 import { useCommon, type CommonStyles } from "./styles";
-import { useTheme } from "./theme";
+import { perPalette, useTheme } from "./theme";
 import type { ReactNode } from "react";
 import {
   Pressable,
@@ -94,15 +94,17 @@ export const slice = (s: CommonStyles, index: number, count: number) => [
   index === count - 1 && s.sliceLast,
 ];
 
-const waves = Array.from({ length: 18 }, (_, j) => (
-  <Path
-    key={j}
-    d={`M ${j * 5} 130 Q 72 ${120 + j * 2} 107 ${56 + j * 3} T 190 ${4 + j * 4}`}
-    fill="none"
-    stroke="#bded85"
-    opacity={0.38}
-  />
-));
+const waves = perPalette((c) =>
+  Array.from({ length: 18 }, (_, j) => (
+    <Path
+      key={j}
+      d={`M ${j * 5} 130 Q 72 ${120 + j * 2} 107 ${56 + j * 3} T 190 ${4 + j * 4}`}
+      fill="none"
+      stroke={c.wave}
+      opacity={0.38}
+    />
+  )),
+);
 
 export function BalanceCard({
   label,
@@ -130,7 +132,7 @@ export function BalanceCard({
       style={card.box}
     >
       <Svg pointerEvents="none" width={165} height={120} style={card.waves}>
-        {waves}
+        {waves(c)}
       </Svg>
       <View style={card.top}>
         <Text style={card.label}>{label}</Text>
@@ -206,7 +208,11 @@ export function ScreenHeader({
         <Icon name="back" />
         <Text style={common.green}>Back</Text>
       </Tap>
-      {title && <Text accessibilityRole="header" style={common.screenTitle}>{title}</Text>}
+      {title && (
+        <Text accessibilityRole="header" style={common.screenTitle}>
+          {title}
+        </Text>
+      )}
     </View>
   );
 }

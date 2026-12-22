@@ -102,7 +102,12 @@ const useStyles = themed((c) =>
       color: c.lime,
       fontVariant: ["tabular-nums"],
     },
-    track: { flex: 1, height: 4, backgroundColor: "#397068", borderRadius: 2 },
+    track: {
+      flex: 1,
+      height: 4,
+      backgroundColor: "rgba(255,255,255,0.23)",
+      borderRadius: 2,
+    },
     fill: { height: "100%", backgroundColor: c.lime, borderRadius: 2 },
     button: {
       marginRight: __DEV__ ? 42 : 0,
@@ -111,7 +116,7 @@ const useStyles = themed((c) =>
       paddingHorizontal: 12,
       paddingVertical: 4,
       borderRadius: 18,
-      backgroundColor: "#205b51",
+      backgroundColor: "rgba(255,255,255,0.13)",
     },
     finish: { backgroundColor: c.lime },
     pressed: { opacity: 0.7 },
