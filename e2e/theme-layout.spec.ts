@@ -20,7 +20,7 @@ const background = (page: Page) =>
     return node ? getComputedStyle(node).backgroundColor : "";
   });
 const LIGHT = "rgb(247, 248, 245)";
-const DARK = "rgb(14, 24, 21)";
+const DARK = "rgb(16, 22, 20)";
 
 /** Compares every visible text with whatever is painted behind it. */
 async function audit(page: Page, name: string) {
