@@ -1,5 +1,5 @@
 import type { Customer, Entry } from "../domain/activity";
-import type { BackupData } from "../domain/backup";
+import type { BackupData, BackupRecord } from "../domain/backup";
 
 export interface LedgerStore {
   needsIntroduction(): boolean;
@@ -14,6 +14,8 @@ export interface LedgerStore {
   update(id: number, name: string, phone: string): void;
   post(customer: number, amount: number, note: string, created: number): void;
   reverse(entry: Entry, reason: string, created: number): void;
+  lastBackup(): BackupRecord | undefined;
+  recordBackup(record: BackupRecord): void;
   backup(): BackupData;
   restore(data: BackupData): void;
 }
@@ -38,6 +40,8 @@ export function createLedger(store: LedgerStore, clock = Date.now) {
     entries: store.entries,
     homeEntries: store.homeEntries,
     entryCount: store.entryCount,
+    lastBackup: store.lastBackup,
+    recordBackup: store.recordBackup,
     backup: store.backup,
     restore: store.restore,
     create: (name: string, phone: string) =>

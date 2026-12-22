@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="docs/screenshots/overview.png">
-    <img src="docs/screenshots/overview.png" width="960" alt="Singil dashboard and recent activity. A ₱100 credit sale and a ₱50 payment leave ₱50 to collect.">
+    <img src="docs/screenshots/overview.png" width="960" alt="Singil dashboard and recent activity card. A ₱100 credit sale and a ₱50 payment leave ₱50 to collect.">
   </a>
 </p>
 

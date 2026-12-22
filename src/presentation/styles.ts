@@ -1,4 +1,17 @@
 import { StyleSheet } from "react-native";
+export const colors = {
+  bg: "#f7f8f5",
+  ink: "#132f2b",
+  // Hints and secondary text: at least 4.5:1 on white and on the page.
+  muted: "#566a63",
+  green: "#006753",
+  primary: "#005c4c",
+  lime: "#d6f783",
+  line: "#cfdad3",
+  // Edges of controls: at least 3:1 on white and on the page.
+  control: "#7b8f86",
+  error: "#a4301f",
+};
 export const tabs = ["Home", "Customers", "Activity", "Settings"] as const;
 export const s = StyleSheet.create({
   flex: { flex: 1 },
@@ -19,8 +32,28 @@ export const s = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#e3e9e4",
+    borderColor: colors.line,
   },
+  // Rows drawn as slices of one card, so long lists can stay virtualized.
+  slice: {
+    backgroundColor: "white",
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 14,
+  },
+  sliceFirst: { borderTopWidth: 1, borderTopLeftRadius: 18, borderTopRightRadius: 18 },
+  sliceLast: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
+  hint: { color: colors.muted, fontSize: 14, lineHeight: 20 },
+  error: { color: colors.error, fontSize: 14, lineHeight: 20, marginTop: -6, marginBottom: 4 },
+  invalid: { borderColor: colors.error, borderWidth: 2 },
+  secondary: {
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: colors.control,
+  },
+  secondaryText: { flexShrink: 1, textAlign: "center", color: colors.green, fontWeight: "700", fontSize: 15 },
   danger: { backgroundColor: "#ad342f" },
   disabled: { opacity: 0.45 },
   line: {
@@ -35,7 +68,7 @@ export const s = StyleSheet.create({
     padding: 10,
     backgroundColor: "white",
     borderTopWidth: 1,
-    borderColor: "#e4e9e6",
+    borderColor: colors.line,
   },
   pill: {
     width: 58,
@@ -50,7 +83,7 @@ export const s = StyleSheet.create({
     gap: 10,
     paddingVertical: 13,
     borderBottomWidth: 1,
-    borderColor: "#e3e9e4",
+    borderColor: colors.line,
   },
   avatar: {
     width: 39,
@@ -73,20 +106,20 @@ export const s = StyleSheet.create({
     marginVertical: 12,
   },
   bold: { fontSize: 15, fontWeight: "600", color: "#132f2b" },
-  sub: { fontSize: 13, color: "#61736e", marginTop: 4 },
+  sub: { fontSize: 13, color: colors.muted, marginTop: 4 },
   green: { fontSize: 14, fontWeight: "700", color: "#006753" },
   label: { marginTop: 20, fontWeight: "600", color: "#132f2b" },
   amount: { fontSize: 34, fontWeight: "700", color: "#132f2b" },
   field: {
     backgroundColor: "white",
     borderWidth: 1,
-    borderColor: "#d6e1db",
+    borderColor: colors.control,
     borderRadius: 14,
     paddingHorizontal: 14,
     marginVertical: 12,
   },
   input: { minHeight: 50, fontSize: 16, color: "#132f2b" },
-  link: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 44 },
+  link: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, minHeight: 44, minWidth: 44 },
   button: {
     backgroundColor: "#005c4c",
     borderRadius: 16,

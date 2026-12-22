@@ -1,4 +1,4 @@
-import { s as common } from "./styles";
+import { colors, s as common } from "./styles";
 /**
  * Singil v0.2 app lock (design/Singil-v0.2.html, "Security").
  *
@@ -499,7 +499,7 @@ function LockOverlay({
             <Pressable
               accessibilityRole="button"
               onPress={onRetry}
-              style={[s.primary, { backgroundColor: "#dbff84", marginTop: 22 }]}
+              style={({ pressed }) => [s.primary, { backgroundColor: "#dbff84", marginTop: 22 }, pressed && { opacity: 0.6 }]}
             >
               <Text style={[s.primaryText, { color: "#003a35" }]}>
                 Try again
@@ -736,11 +736,11 @@ function Keypad({
       accessibilityRole="button"
       accessibilityLabel={a11y}
       onPress={onPress}
-      style={({ pressed }) => [s.key, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [s.key, s.wideKey, pressed && { opacity: 0.6 }]}
     >
       <Text
         style={[s.plainKey, { color: dark ? "#dbff84" : "#006753" }]}
-        numberOfLines={2}
+        numberOfLines={1}
         adjustsFontSizeToFit
       >
         {label}
@@ -831,7 +831,7 @@ export function SecurityScreen({
               step.next === "home" ? { name: "home" } : { name: "offerBio" },
             )
           }
-          style={[s.primary, { marginTop: 26 }]}
+          style={({ pressed }) => [s.primary, { marginTop: 26 }, pressed && { opacity: 0.6 }]}
         >
           <Text style={s.primaryText}>
             {step.next === "offerBio" ? "Continue" : "Done"}
@@ -884,7 +884,7 @@ export function SecurityScreen({
             onPress={() =>
               setStep(sec.pinEnabled ? { name: "verify" } : { name: "setup" })
             }
-            style={s.link}
+            style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
           >
             <Text style={s.green}>
               {sec.pinEnabled ? "Turn off" : "Set up"}
@@ -927,7 +927,7 @@ export function SecurityScreen({
         <Pressable
           accessibilityRole="button"
           onPress={sec.lock}
-          style={[s.primary, { marginTop: 6 }]}
+          style={({ pressed }) => [s.primary, { marginTop: 6 }, pressed && { opacity: 0.6 }]}
         >
           <SvgXml xml={lockSvg} width={22} height={22} color="white" />
           <Text style={s.primaryText}>Lock now</Text>
@@ -961,9 +961,10 @@ function Switch({
       disabled={disabled}
       onPress={onPress}
       hitSlop={8}
-      style={[
+      style={({ pressed }) => [
         s.toggle,
         value && { backgroundColor: "#005c4c" },
+        pressed && { opacity: 0.6 },
         disabled && { opacity: 0.4 },
       ]}
     >
@@ -1155,14 +1156,14 @@ function OfferBio({ onDone }: { onDone: (s: Step) => void }) {
             setBusy(false);
           }
         }}
-        style={[s.primary, busy && { opacity: 0.6 }]}
+        style={({ pressed }) => [s.primary, busy && { opacity: 0.6 }, pressed && { opacity: 0.6 }]}
       >
         <Text style={s.primaryText}>Turn on {label}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
         onPress={() => onDone({ name: "home" })}
-        style={[s.link, { alignSelf: "center", marginTop: 8 }]}
+        style={({ pressed }) => [s.link, { alignSelf: "center", marginTop: 8 }, pressed && { opacity: 0.6 }]}
       >
         <Text style={s.green}>Not now</Text>
       </Pressable>
@@ -1180,8 +1181,10 @@ const s = StyleSheet.create({
   link: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     minHeight: 44,
+    minWidth: 44,
     paddingVertical: 8,
   },
   green: { color: "#006753", fontWeight: "700", fontSize: 15 },
@@ -1194,7 +1197,7 @@ const s = StyleSheet.create({
     textAlign: "center",
   },
   h2: { fontSize: 20, fontWeight: "800", color: "#10201c", marginTop: 10 },
-  small: { fontSize: 13, color: "#61736e", marginTop: 2 },
+  small: { fontSize: 13, color: colors.muted, marginTop: 2 },
   onDark: { color: "white" },
   onDarkSoft: { color: "#d1eee4" },
   error: { color: "#b3261e" },
@@ -1230,7 +1233,7 @@ const s = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: "#e1e6e1",
+    borderColor: colors.line,
     borderRadius: 18,
     backgroundColor: "white",
     marginBottom: 10,
@@ -1240,7 +1243,7 @@ const s = StyleSheet.create({
     width: 52,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#d6e1db",
+    backgroundColor: colors.control,
     padding: 3,
   },
   knob: {
@@ -1257,8 +1260,9 @@ const s = StyleSheet.create({
   primary: common.button,
   primaryText: common.white,
   note: {
-    fontSize: 12,
-    color: "#61736e",
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.muted,
     textAlign: "center",
     backgroundColor: "#eef3ee",
     borderRadius: 12,
@@ -1308,7 +1312,7 @@ const s = StyleSheet.create({
   keyLight: {
     backgroundColor: "white",
     borderWidth: 1,
-    borderColor: "#e1e6e1",
+    borderColor: colors.line,
   },
   keyDark: {
     backgroundColor: "rgba(255,255,255,0.10)",
@@ -1316,5 +1320,7 @@ const s = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.15)",
   },
   keyText: { fontSize: 24, fontWeight: "600", color: "#10201c" },
+  // Borrows half of each gap, so "Fingerprint" fits on one line.
+  wideKey: { width: 84, marginHorizontal: -10 },
   plainKey: { fontSize: 14, fontWeight: "600", textAlign: "center" },
 });
