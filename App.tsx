@@ -1,18 +1,43 @@
-import { secureStorage } from "./src/infrastructure/secureStorage";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SQLiteProvider, useSQLiteContext } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
-import { schema } from "./src/infrastructure/schema";
-import { sqliteStore } from "./src/infrastructure/sqlite";
-import { backupFiles } from "./src/infrastructure/files";
+import * as SystemUI from "expo-system-ui";
 import { createLedger } from "./src/application/ledger";
-import { SecurityProvider } from "./src/presentation/Security";
+import { createPreferences } from "./src/application/preferences";
+import { backupFiles } from "./src/infrastructure/files";
+import { sqlitePreferences } from "./src/infrastructure/preferences";
+import { schema } from "./src/infrastructure/schema";
+import { secureStorage } from "./src/infrastructure/secureStorage";
+import { sqliteStore } from "./src/infrastructure/sqlite";
 import Ledger from "./src/presentation/Ledger";
+import { SecurityProvider } from "./src/presentation/Security";
+import { ThemeProvider, useTheme } from "./src/presentation/theme";
+
+/** Matches the status bar and window background to the theme. */
+function SystemBars() {
+  const { scheme, colors } = useTheme();
+  useEffect(() => {
+    // Only cosmetic: shows briefly behind the app while it turns or resizes.
+    SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
+  }, [colors.bg]);
+  return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
+}
 function ConnectedLedger() {
   const db = useSQLiteContext();
   const ledger = useMemo(() => createLedger(sqliteStore(db)), [db]);
-  return <Ledger ledger={ledger} files={backupFiles} />;
+  const preferences = useMemo(
+    () => createPreferences(sqlitePreferences(db)),
+    [db],
+  );
+  return (
+    <ThemeProvider preferences={preferences}>
+      <SystemBars />
+      <SecurityProvider storage={secureStorage}>
+        <Ledger ledger={ledger} preferences={preferences} files={backupFiles} />
+      </SecurityProvider>
+    </ThemeProvider>
+  );
 }
 export default function App() {
   return (
@@ -21,10 +46,7 @@ export default function App() {
         databaseName="singil.db"
         onInit={(db) => db.execAsync(schema)}
       >
-        <StatusBar style="dark" />
-        <SecurityProvider storage={secureStorage}>
-          <ConnectedLedger />
-        </SecurityProvider>
+        <ConnectedLedger />
       </SQLiteProvider>
     </SafeAreaProvider>
   );

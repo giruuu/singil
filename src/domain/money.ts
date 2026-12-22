@@ -1,3 +1,5 @@
+/** The highest balance one customer can have, in centavos. */
+export const MAX_BALANCE = 99999999999;
 export function cents(raw: string) {
   let s = raw.trim();
   // Commas count only as thousands separators, so "1,2" stays invalid.

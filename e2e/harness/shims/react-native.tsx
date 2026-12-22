@@ -61,6 +61,9 @@ export function setAppState(state: State) {
   for (const cb of [...states]) cb(state);
 }
 
+// The browser has no native dialogs or keyboard to recolor.
+export const Appearance = { setColorScheme() {} };
+
 const back = new Set<() => boolean>();
 export const BackHandler = {
   addEventListener(_: "hardwareBackPress", cb: () => boolean) {
