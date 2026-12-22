@@ -77,7 +77,10 @@ export function EntryRow({
   return (
     <Tap onPress={() => onOpen(e)} style={[s.row, slice(s, index, count)]}>
       <View style={[s.avatar, credit && { backgroundColor: c.warm }]}>
-        <Icon name={credit ? "up" : "down"} color={credit ? c.onWarm : c.green} />
+        <Icon
+          name={credit ? "up" : "down"}
+          color={credit ? c.onWarm : c.green}
+        />
       </View>
       <View style={s.flex}>
         <Text style={s.bold}>{onProfile ? kind : e.name}</Text>

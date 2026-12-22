@@ -37,7 +37,11 @@ export default function Navigation({
             style={[!rail && s.flex, { alignItems: "center", gap: 4 }]}
           >
             <View style={[s.pill, active && { backgroundColor: c.selected }]}>
-              <Icon name={icons[label]} color={color} />
+              <Icon
+                name={icons[label]}
+                color={color}
+                fill={active ? 0.35 : 0}
+              />
             </View>
             <Text style={{ fontSize: 12, color, fontWeight: "600" }}>
               {label}

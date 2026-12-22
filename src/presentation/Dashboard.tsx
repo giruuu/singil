@@ -61,7 +61,7 @@ export default function Dashboard({
     >
       <View style={[s.line, s.header]}>
         <View style={s.brand}>
-          <Icon name="receipt" color={c.lime} size={22} />
+          <Icon name="receipt" color={c.lime} />
         </View>
         <Text style={s.title}>Singil</Text>
         <Text adjustsFontSizeToFit numberOfLines={1} style={[s.small, s.date]}>
@@ -81,16 +81,12 @@ export default function Dashboard({
                 onPress={onToggle}
                 style={s.toggle}
               >
-                <Icon
-                  name={masked ? "hidden" : "eye"}
-                  color={c.heroText}
-                  size={22}
-                />
+                <Icon name={masked ? "hidden" : "eye"} color={c.heroText} />
               </Tap>
             }
           >
             <View style={[s.inline, { marginTop: 16 }]}>
-              <Icon name="users" size={16} color={c.heroText} />
+              <Icon name="users" size="sm" color={c.heroText} />
               <Text style={[s.small, s.count]}>
                 {count} {count === 1 ? "customer" : "customers"} with a balance
               </Text>
@@ -117,7 +113,7 @@ export default function Dashboard({
                   <View style={[s.inline, { gap: 5 }]}>
                     <Icon
                       name={paid ? "down" : "up"}
-                      size={16}
+                      size="sm"
                       color={paid ? c.green : c.onWarm}
                     />
                     <Text style={[s.small, compact && { fontSize: 12 }]}>
@@ -145,7 +141,7 @@ export default function Dashboard({
           {backup && (
             <View style={[s.reminder, columns && { marginTop: 0 }]}>
               <View style={[s.inline, { alignItems: "flex-start", gap: 10 }]}>
-                <Icon name="history" color={c.onWarm} />
+                <Icon name="backup" color={c.onWarm} />
                 <View style={{ flex: 1 }}>
                   <Text accessibilityRole="header" style={common.bold}>
                     {backup.title}

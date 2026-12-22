@@ -1,12 +1,13 @@
 import { ScrollView, Text, View } from "react-native";
 import { themeChoices } from "../domain/appearance";
 import { Icon, slice, Tap } from "./ui";
+import type { IconName } from "./icons";
 import { useCommon } from "./styles";
 import { useTheme } from "./theme";
 import { useLayout } from "./layout";
 
 type Row = {
-  icon: "history" | "lock" | "receipt" | "users";
+  icon: IconName;
   title: string;
   text: string;
   onPress: () => void;
@@ -31,7 +32,7 @@ function Group({ title, rows }: { title: string; rows: Row[] }) {
             <Text style={s.bold}>{row.title}</Text>
             <Text style={s.sub}>{row.text}</Text>
           </View>
-          <Icon name="right" size={17} />
+          <Icon name="right" size="sm" />
         </Tap>
       ))}
     </>
@@ -67,7 +68,7 @@ function Appearance() {
                 checked && { backgroundColor: c.selected },
               ]}
             >
-              {checked && <Icon name="check" size={16} color={c.onSelected} />}
+              {checked && <Icon name="check" size="sm" color={c.onSelected} />}
               <Text
                 style={[s.green, { color: checked ? c.onSelected : c.muted }]}
               >
@@ -119,7 +120,7 @@ export default function Settings({
           gap: 14,
         }}
       >
-        <Icon name="receipt" color={c.lime} size={30} />
+        <Icon name="receipt" color={c.lime} size="lg" />
         <View style={s.flex}>
           <Text style={[s.title, { color: c.onPrimary }]}>Singil</Text>
           <Text style={{ color: c.heroText, fontSize: 13, marginTop: 2 }}>
@@ -136,7 +137,7 @@ export default function Settings({
             title="Data & privacy"
             rows={[
               {
-                icon: "history",
+                icon: "backup",
                 title: "Backup & restore",
                 text: backup,
                 onPress: () => push("Backup"),
@@ -153,13 +154,13 @@ export default function Settings({
             title="Help"
             rows={[
               {
-                icon: "receipt",
+                icon: "book",
                 title: "Replay introduction",
                 text: "Learn how balances work",
                 onPress: intro,
               },
               {
-                icon: "users",
+                icon: "tour",
                 title: "Take a guided tour",
                 text: "Practice adding a customer, utang and bayad",
                 onPress: tour,

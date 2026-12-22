@@ -114,7 +114,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
               Nothing you do there touches your records.
             </Text>
             <View style={s.points}>
-              <Point icon="users" text="Add a customer" />
+              <Point icon="addPerson" text="Add a customer" />
               <Point icon="plus" text="Record an utang and a bayad" />
               <Point icon="lock" text="Everything stays on this device" />
             </View>
@@ -189,7 +189,7 @@ function Entry({
     >
       <View style={s.entry}>
         <View style={s.badge}>
-          <Icon name={icon} color={c.onLime} size={18} />
+          <Icon name={icon} color={c.onLime} size="sm" />
         </View>
         <View style={s.shrink}>
           <Text style={s.label}>{label}</Text>
@@ -205,14 +205,14 @@ function Point({
   icon,
   text,
 }: {
-  icon: "users" | "plus" | "lock";
+  icon: "addPerson" | "plus" | "lock";
   text: string;
 }) {
   const s = useStyles();
   return (
     <View style={s.point}>
       <View style={s.pointIcon}>
-        <Icon name={icon} size={20} />
+        <Icon name={icon} />
       </View>
       <Text style={s.pointText}>{text}</Text>
     </View>
