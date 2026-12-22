@@ -41,6 +41,12 @@ export const finishTutorial =
 export const lastBackup = "SELECT saved,entries FROM last_backup WHERE id=1";
 export const recordBackup =
   "INSERT OR REPLACE INTO last_backup(id,saved,entries) VALUES(1,?,?)";
+// No row means the theme follows the device.
+export const savedTheme =
+  "SELECT key FROM local_preferences WHERE key IN('theme_light','theme_dark')";
+export const clearTheme =
+  "DELETE FROM local_preferences WHERE key IN('theme_light','theme_dark')";
+export const saveTheme = "INSERT INTO local_preferences(key) VALUES(?)";
 export const amountsHidden =
   "SELECT 1 FROM local_preferences WHERE key='amounts_hidden'";
 export const hideAmounts =

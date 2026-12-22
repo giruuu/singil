@@ -1,4 +1,6 @@
-import { colors, s as common } from "./styles";
+import { commonStyles, useCommon } from "./styles";
+import { themed, useTheme } from "./theme";
+import { initials } from "./EntryRow";
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -15,7 +17,7 @@ import {
 } from "react-native";
 import { Icon, ScreenHeader } from "./ui";
 import { useBackHandler } from "./Security";
-import { cents, peso } from "../domain/money";
+import { cents, MAX_BALANCE, peso } from "../domain/money";
 
 type Customer = { id: number; name: string; phone: string; balance: number };
 type Props = {
@@ -30,24 +32,8 @@ type Props = {
 type Stage = "edit" | "review" | "success";
 type Saved = { amount: number; previous: number; after: number; name: string };
 
-const MAX_BALANCE = 99999999999;
 const CHIPS = [5000, 10000, 50000];
 const NOTE_MAX = 200;
-const C = {
-  ...colors,
-  chip: "#e4efe8",
-  soft: "#e6f1e9",
-  avatar: "#e3eee7",
-};
-
-function initials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-}
 function maskedPhone(phone: string) {
   const digits = phone.replace(/\D/g, "");
   return digits.length >= 4 ? "09•• ••• " + digits.slice(-4) : "";
@@ -62,6 +48,8 @@ export default function EntryFlow({
   onCustomer,
   practice,
 }: Props) {
+  const s = useStyles();
+  const c = useTheme().colors;
   const [stage, setStage] = useState<Stage>("edit");
   const [raw, setRaw] = useState("");
   const [note, setNote] = useState("");
@@ -172,7 +160,7 @@ export default function EntryFlow({
       >
         <View style={s.center}>
           <View style={s.successIcon}>
-            <Icon name="check" color={C.ink} size={28} />
+            <Icon name="check" color={c.onLime} size={28} />
           </View>
           <Text style={s.h1} accessibilityRole="header">
             {utang ? "Utang added" : "Bayad recorded"}
@@ -222,7 +210,11 @@ export default function EntryFlow({
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader title="Review" disabled={saving} onBack={() => setStage("edit")} />
+        <ScreenHeader
+          title="Review"
+          disabled={saving}
+          onBack={() => setStage("edit")}
+        />
         {customerRow()}
         <Text style={s.label}>{utang ? "Utang to add" : "Bayad received"}</Text>
         <Text style={s.big}>{peso(amount)}</Text>
@@ -232,8 +224,8 @@ export default function EntryFlow({
             <Text style={s.detailValue}>{peso(balance)}</Text>
           </View>
           <View style={[s.detail, s.detailSplit]}>
-            <Text style={[s.detailText, { color: C.green }]}>New balance</Text>
-            <Text style={[s.detailValue, { color: C.green }]}>
+            <Text style={[s.detailText, { color: c.green }]}>New balance</Text>
+            <Text style={[s.detailValue, { color: c.green }]}>
               {peso(after)}
             </Text>
           </View>
@@ -282,7 +274,7 @@ export default function EntryFlow({
             value={raw}
             onChangeText={change}
             placeholder="0.00"
-            placeholderTextColor={C.muted}
+            placeholderTextColor={c.muted}
             keyboardType="decimal-pad"
             inputMode="decimal"
             maxLength={14}
@@ -296,12 +288,12 @@ export default function EntryFlow({
         </View>
         {chips.length ? (
           <View style={s.chips}>
-            {chips.map((c) => {
-              const selected = amount === c.value;
+            {chips.map((chip) => {
+              const selected = amount === chip.value;
               return (
                 <Pressable
-                  key={c.label}
-                  onPress={() => fill(c.value)}
+                  key={chip.label}
+                  onPress={() => fill(chip.value)}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   style={({ pressed }) => [
@@ -311,8 +303,10 @@ export default function EntryFlow({
                     pressed && s.pressed,
                   ]}
                 >
-                  <Text style={[s.chipText, selected && { color: "white" }]}>
-                    {c.label}
+                  <Text
+                    style={[s.chipText, selected && { color: c.onPrimary }]}
+                  >
+                    {chip.label}
                   </Text>
                 </Pressable>
               );
@@ -343,7 +337,7 @@ export default function EntryFlow({
           value={note}
           onChangeText={setNote}
           placeholder={utang ? "e.g. 2 kilo bigas, 1 sardinas" : "e.g. GCash"}
-          placeholderTextColor={C.muted}
+          placeholderTextColor={c.muted}
           maxLength={NOTE_MAX}
           accessibilityLabel="Note, optional"
           accessibilityLabelledBy="noteLabel"
@@ -355,11 +349,7 @@ export default function EntryFlow({
           label={"Review " + word}
           onPress={review}
           disabled={!canReview}
-          style={[
-            s.primary,
-            { marginVertical: 0 },
-            practice && canReview && s.focus,
-          ]}
+          style={[s.primary, s.footerButton, practice && canReview && s.focus]}
           textStyle={s.primaryText}
         />
       </View>
@@ -380,6 +370,8 @@ function Btn({
   style?: StyleProp<ViewStyle>;
   textStyle?: object;
 }) {
+  const s = useStyles();
+  const common = useCommon();
   return (
     <Pressable
       onPress={onPress}
@@ -398,165 +390,184 @@ function Btn({
   );
 }
 
-const s = StyleSheet.create({
-  focus: { outlineWidth: 3, outlineColor: "#88bd36", outlineOffset: 2 },
-  root: { flex: 1, backgroundColor: C.bg },
-  footer: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: C.line,
-  },
-  content: { ...common.body, flexGrow: 1 },
-  pressed: { opacity: 0.65 },
-  h1: {
-    fontSize: 28,
-    fontWeight: "700",
-    letterSpacing: -1.4,
-    color: C.ink,
-    textAlign: "center",
-  },
-  small: { fontSize: 13, color: C.muted, marginTop: 4 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: C.line,
-  },
-  avatar: {
-    width: 39,
-    height: 39,
-    borderRadius: 20,
-    backgroundColor: C.avatar,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: { color: C.green, fontWeight: "700", fontSize: 14 },
-  rowName: { fontSize: 15, fontWeight: "600", color: C.ink },
-  rowAmount: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: C.ink,
-    letterSpacing: -0.35,
-    fontVariant: ["tabular-nums"],
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: C.ink,
-    marginTop: 20,
-    marginBottom: 8,
-  },
-  optional: { fontWeight: "400", color: C.muted },
-  entry: { position: "relative", justifyContent: "center" },
-  peso: {
-    position: "absolute",
-    left: 16,
-    fontSize: 26,
-    color: C.green,
-    zIndex: 1,
-  },
-  amount: {
-    backgroundColor: "white",
-    borderWidth: 1,
-    borderColor: C.control,
-    borderRadius: 14,
-    paddingVertical: 12,
-    paddingRight: 14,
-    paddingLeft: 46,
-    fontSize: 32,
-    fontWeight: "600",
-    letterSpacing: -1,
-    color: C.ink,
-    fontVariant: ["tabular-nums"],
-  },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginVertical: 12 },
-  chip: {
-    flexGrow: 1,
-    minHeight: 44,
-    paddingHorizontal: 9,
-    borderRadius: 14,
-    backgroundColor: C.chip,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipSelected: { backgroundColor: C.primary },
-  chipText: { fontSize: 14, fontWeight: "700", color: C.ink },
-  balance: {
-    marginTop: 6,
-    backgroundColor: C.soft,
-    paddingHorizontal: 15,
-    paddingVertical: 4,
-    borderRadius: 16,
-  },
-  error: { color: C.error, paddingVertical: 13, fontSize: 14, lineHeight: 20 },
-  detail: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-    paddingVertical: 14,
-  },
-  detailSplit: {
-    borderTopWidth: 1,
-    borderStyle: "dashed",
-    borderTopColor: C.line,
-  },
-  detailText: { fontSize: 15, color: C.ink },
-  detailValue: {
-    marginLeft: "auto",
-    fontSize: 17,
-    fontWeight: "700",
-    color: C.ink,
-    fontVariant: ["tabular-nums"],
-  },
-  noteValue: {
-    flexShrink: 1,
-    textAlign: "right",
-    fontSize: 15,
-    fontWeight: "500",
-  },
-  note: {
-    backgroundColor: "white",
-    borderWidth: 1,
-    borderColor: C.control,
-    borderRadius: 14,
-    padding: 14,
-    fontSize: 16,
-    color: C.ink,
-  },
-  big: {
-    fontSize: 38,
-    fontWeight: "600",
-    letterSpacing: -1.6,
-    color: C.ink,
-    marginTop: 2,
-    marginBottom: 11,
-    fontVariant: ["tabular-nums"],
-  },
-  panel: {
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: C.line,
-    borderRadius: 18,
-    backgroundColor: "white",
-  },
-  btn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  primary: { ...common.button, marginVertical: 18 },
-  primaryText: common.white,
-  linkText: { color: C.green, fontSize: 15, fontWeight: "700" },
-  center: { alignItems: "center", marginTop: 44, marginBottom: 26 },
-  successIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: C.lime,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
-  },
-  successName: { fontSize: 15, fontWeight: "600", color: C.ink },
+const useStyles = themed((c) => {
+  const common = commonStyles(c);
+  return StyleSheet.create({
+    focus: { outlineWidth: 3, outlineColor: c.focus, outlineOffset: 2 },
+    root: { flex: 1, backgroundColor: c.bg },
+    footer: {
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: c.line,
+    },
+    footerButton: {
+      marginVertical: 0,
+      width: "100%",
+      maxWidth: 540,
+      alignSelf: "center",
+    },
+    content: { ...common.body, flexGrow: 1 },
+    pressed: { opacity: 0.65 },
+    h1: {
+      fontSize: 28,
+      fontWeight: "700",
+      letterSpacing: -1.4,
+      color: c.ink,
+      textAlign: "center",
+    },
+    small: { fontSize: 13, color: c.muted, marginTop: 4 },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingVertical: 13,
+      borderBottomWidth: 1,
+      borderBottomColor: c.line,
+    },
+    avatar: {
+      width: 39,
+      height: 39,
+      borderRadius: 20,
+      backgroundColor: c.tint,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    avatarText: { color: c.green, fontWeight: "700", fontSize: 14 },
+    rowName: { fontSize: 15, fontWeight: "600", color: c.ink },
+    rowAmount: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: c.ink,
+      letterSpacing: -0.35,
+      fontVariant: ["tabular-nums"],
+    },
+    label: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: c.ink,
+      marginTop: 20,
+      marginBottom: 8,
+    },
+    optional: { fontWeight: "400", color: c.muted },
+    entry: { position: "relative", justifyContent: "center" },
+    peso: {
+      position: "absolute",
+      left: 16,
+      fontSize: 26,
+      color: c.green,
+      zIndex: 1,
+    },
+    amount: {
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.control,
+      borderRadius: 14,
+      paddingVertical: 12,
+      paddingRight: 14,
+      paddingLeft: 46,
+      fontSize: 32,
+      fontWeight: "600",
+      letterSpacing: -1,
+      color: c.ink,
+      fontVariant: ["tabular-nums"],
+    },
+    chips: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 6,
+      marginVertical: 12,
+    },
+    chip: {
+      flexGrow: 1,
+      minHeight: 44,
+      paddingHorizontal: 9,
+      borderRadius: 14,
+      backgroundColor: c.tint,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    chipSelected: { backgroundColor: c.primary },
+    chipText: { fontSize: 14, fontWeight: "700", color: c.ink },
+    balance: {
+      marginTop: 6,
+      backgroundColor: c.tint,
+      paddingHorizontal: 15,
+      paddingVertical: 4,
+      borderRadius: 16,
+    },
+    error: {
+      color: c.error,
+      paddingVertical: 13,
+      fontSize: 14,
+      lineHeight: 20,
+    },
+    detail: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 10,
+      paddingVertical: 14,
+    },
+    detailSplit: {
+      borderTopWidth: 1,
+      borderStyle: "dashed",
+      borderTopColor: c.line,
+    },
+    detailText: { fontSize: 15, color: c.ink },
+    detailValue: {
+      marginLeft: "auto",
+      fontSize: 17,
+      fontWeight: "700",
+      color: c.ink,
+      fontVariant: ["tabular-nums"],
+    },
+    noteValue: {
+      flexShrink: 1,
+      textAlign: "right",
+      fontSize: 15,
+      fontWeight: "500",
+    },
+    note: {
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.control,
+      borderRadius: 14,
+      padding: 14,
+      fontSize: 16,
+      color: c.ink,
+    },
+    big: {
+      fontSize: 38,
+      fontWeight: "600",
+      letterSpacing: -1.6,
+      color: c.ink,
+      marginTop: 2,
+      marginBottom: 11,
+      fontVariant: ["tabular-nums"],
+    },
+    panel: {
+      paddingHorizontal: 16,
+      borderWidth: 1,
+      borderColor: c.line,
+      borderRadius: 18,
+      backgroundColor: c.surface,
+    },
+    btn: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+    primary: { ...common.button, marginVertical: 18 },
+    primaryText: common.white,
+    linkText: { color: c.green, fontSize: 15, fontWeight: "700" },
+    center: { alignItems: "center", marginTop: 44, marginBottom: 26 },
+    successIcon: {
+      width: 60,
+      height: 60,
+      borderRadius: 30,
+      backgroundColor: c.lime,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 16,
+    },
+    successName: { fontSize: 15, fontWeight: "600", color: c.ink },
+  });
 });

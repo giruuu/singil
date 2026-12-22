@@ -1,4 +1,5 @@
-import { s as common } from "./styles";
+import { useCommon, type CommonStyles } from "./styles";
+import { useTheme } from "./theme";
 import type { ReactNode } from "react";
 import {
   Pressable,
@@ -54,14 +55,22 @@ const icons = {
 };
 export function Icon({
   name,
-  color = "#006753",
+  color,
   size = 22,
 }: {
   name: keyof typeof icons;
   color?: string;
   size?: number;
 }) {
-  return <SvgXml xml={icons[name]} width={size} height={size} color={color} />;
+  const c = useTheme().colors;
+  return (
+    <SvgXml
+      xml={icons[name]}
+      width={size}
+      height={size}
+      color={color ?? c.green}
+    />
+  );
 }
 
 /** A button that visibly reacts while it is pressed. */
@@ -79,10 +88,10 @@ export function Tap({
 }
 
 /** Styles for row `index` of `count` so that together they form one card. */
-export const slice = (index: number, count: number) => [
-  common.slice,
-  index === 0 && common.sliceFirst,
-  index === count - 1 && common.sliceLast,
+export const slice = (s: CommonStyles, index: number, count: number) => [
+  s.slice,
+  index === 0 && s.sliceFirst,
+  index === count - 1 && s.sliceLast,
 ];
 
 const waves = Array.from({ length: 18 }, (_, j) => (
@@ -108,12 +117,13 @@ export function BalanceCard({
   action?: ReactNode;
   children?: ReactNode;
 }) {
+  const c = useTheme().colors;
   const { width } = useWindowDimensions();
   const fontSize = Math.min(40, Math.max(32, width / 10));
   const balance = masked ? "••••" : peso(amount);
   return (
     <LinearGradient
-      colors={["#003a35", "#006452"]}
+      colors={c.hero}
       locations={[0.1, 1]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
@@ -182,6 +192,7 @@ export function ScreenHeader({
   onBack: () => void;
   disabled?: boolean;
 }) {
+  const common = useCommon();
   return (
     <View style={common.header}>
       <Tap
@@ -192,7 +203,7 @@ export function ScreenHeader({
         hitSlop={6}
         style={[common.link, disabled && common.disabled]}
       >
-        <Icon name="back" color="#006753" size={22} />
+        <Icon name="back" />
         <Text style={common.green}>Back</Text>
       </Tap>
       {title && <Text accessibilityRole="header" style={common.screenTitle}>{title}</Text>}

@@ -1,11 +1,8 @@
+import { LedgerRuleError } from "./errors.ts";
 import type { Customer, Entry } from "../domain/activity";
 import type { BackupData, BackupRecord } from "../domain/backup";
 
 export interface LedgerStore {
-  needsIntroduction(): boolean;
-  finishIntroduction(): void;
-  amountsHidden(): boolean;
-  setAmountsHidden(hidden: boolean): void;
   customers(): Customer[];
   entries(customer?: number): Entry[];
   homeEntries(start: number): Entry[];
@@ -28,14 +25,10 @@ export interface BackupFiles {
 export function createLedger(store: LedgerStore, clock = Date.now) {
   function customerFields(name: string, phone: string) {
     if (!name.trim() || name.trim().length > 80 || phone.trim().length > 30)
-      throw new Error("Invalid customer");
+      throw new LedgerRuleError("Invalid customer");
     return [name.trim(), phone.trim()] as const;
   }
   return {
-    needsIntroduction: store.needsIntroduction,
-    finishIntroduction: store.finishIntroduction,
-    amountsHidden: store.amountsHidden,
-    setAmountsHidden: store.setAmountsHidden,
     customers: store.customers,
     entries: store.entries,
     homeEntries: store.homeEntries,
@@ -50,7 +43,7 @@ export function createLedger(store: LedgerStore, clock = Date.now) {
       store.update(id, ...customerFields(name, phone)),
     post(customer: number, amount: number, note: string) {
       if (!Number.isSafeInteger(amount) || !amount || note.length > 200)
-        throw new Error("Invalid transaction");
+        throw new LedgerRuleError("Invalid transaction");
       store.post(customer, amount, note.trim(), clock());
     },
     reverse(entry: Entry, reason: string) {
@@ -60,7 +53,7 @@ export function createLedger(store: LedgerStore, clock = Date.now) {
         entry.reversal ||
         entry.original
       )
-        throw new Error("Invalid reversal");
+        throw new LedgerRuleError("Invalid reversal");
       store.reverse(entry, reason.trim(), clock());
     },
   };

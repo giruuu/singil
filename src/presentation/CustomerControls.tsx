@@ -1,7 +1,14 @@
 import { useEffect } from "react";
-import { AccessibilityInfo, Platform, Text, TextInput, View } from "react-native";
+import {
+  AccessibilityInfo,
+  Platform,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Icon, Tap } from "./ui";
-import { colors, s } from "./styles";
+import { useCommon } from "./styles";
+import { useTheme } from "./theme";
 export function CustomerFields({
   name,
   setName,
@@ -21,6 +28,9 @@ export function CustomerFields({
   error?: string;
   practice?: boolean;
 }) {
+  const s = useCommon();
+  const c = useTheme().colors;
+  const focus = useFocus();
   useEffect(() => {
     // Android and web read the live region below instead.
     if (error && Platform.OS === "ios")
@@ -39,7 +49,7 @@ export function CustomerFields({
         ]}
         accessibilityLabel="Customer name"
         placeholder="Full name"
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={c.muted}
         maxLength={80}
         value={name}
         onChangeText={setName}
@@ -55,7 +65,7 @@ export function CustomerFields({
             keyboardType="phone-pad"
             accessibilityLabel="Phone number, optional"
             placeholder="09…"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={c.muted}
             maxLength={30}
             value={phone}
             onChangeText={setPhone}
@@ -87,6 +97,9 @@ export function CustomerActions({
   start: (mode: 1 | -1) => void;
   practice?: boolean;
 }) {
+  const s = useCommon();
+  const c = useTheme().colors;
+  const focus = useFocus();
   return (
     <View style={[s.line, { marginVertical: 15 }]}>
       <Tap
@@ -94,32 +107,33 @@ export function CustomerActions({
         disabled={practice && pay}
         style={[s.button, s.flex, practice && (pay ? { opacity: 0.4 } : focus)]}
       >
-        <Icon name="plus" color="white" />
+        <Icon name="plus" color={c.onPrimary} />
         <Text style={s.white}>Add utang</Text>
       </Tap>
       {pay && (
         <Tap
-            onPress={() => start(-1)}
+          onPress={() => start(-1)}
           style={[
             s.button,
             s.flex,
-            { backgroundColor: "#d6f783" },
+            { backgroundColor: c.lime },
             practice && focus,
           ]}
         >
-          <Icon name="down" />
-          <Text style={[s.white, { color: "#132f2b" }]}>Bayad</Text>
+          <Icon name="down" color={c.onLime} />
+          <Text style={[s.white, { color: c.onLime }]}>Bayad</Text>
         </Tap>
       )}
     </View>
   );
 }
 
-export const focus = {
+/** Outlines the next control to tap in the practice tour. */
+export const useFocus = () => ({
   outlineWidth: 3,
-  outlineColor: "#88bd36",
+  outlineColor: useTheme().colors.focus,
   outlineOffset: 2,
-};
+});
 export function NewCustomerButton({
   onPress,
   practice = false,
@@ -127,13 +141,16 @@ export function NewCustomerButton({
   onPress: () => void;
   practice?: boolean;
 }) {
+  const s = useCommon();
+  const c = useTheme().colors;
+  const focus = useFocus();
   return (
     <Tap
       style={[
         s.link,
         practice && {
           ...focus,
-          backgroundColor: "#e9fac9",
+          backgroundColor: c.highlight,
           paddingHorizontal: 14,
           borderRadius: 12,
         },

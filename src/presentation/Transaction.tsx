@@ -1,4 +1,6 @@
-import { colors, s as common } from "./styles";
+import { commonStyles, useCommon } from "./styles";
+import { themed, useTheme } from "./theme";
+import { LedgerRuleError } from "../application/errors";
 import { useRef, useState } from "react";
 import {
   View,
@@ -10,7 +12,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Icon, ScreenHeader, Tap } from "./ui";
-import { peso } from "../domain/money";
+import { MAX_BALANCE, peso } from "../domain/money";
 import type { Entry, Customer } from "../domain/activity";
 
 export default function Transaction({
@@ -38,12 +40,15 @@ export default function Transaction({
   onVoid: () => void;
   masked: boolean;
 }) {
+  const s = useStyles();
+  const common = useCommon();
+  const c = useTheme().colors;
   const [note, setNote] = useState("");
   const busy = useRef(false);
   const after = customer.balance - e.amount;
   const cash = (v: number) => (masked ? "••••" : peso(v));
   const canVoid =
-    !e.original && !e.reversal && after >= 0 && after <= 99999999999;
+    !e.original && !e.reversal && after >= 0 && after <= MAX_BALANCE;
   function submit() {
     if (!canVoid || !note.trim() || busy.current) return;
     busy.current = true;
@@ -53,7 +58,7 @@ export default function Transaction({
       busy.current = false;
       Alert.alert(
         "Void failed",
-        /Invalid balance|Invalid reversal/.test(String(error))
+        error instanceof LedgerRuleError
           ? "Check the transaction and current balance."
           : "Couldn’t save to this device. Check available storage and try again.",
       );
@@ -83,9 +88,9 @@ export default function Transaction({
         onBack={onBack}
       />
       {!voiding && (
-        <LinearGradient colors={["#003a35", "#006452"]} style={s.hero}>
+        <LinearGradient colors={c.hero} style={s.hero}>
           <View style={s.circle}>
-            <Icon name={e.amount < 0 ? "down" : "up"} />
+            <Icon name={e.amount < 0 ? "down" : "up"} color={c.onLime} />
           </View>
           <Text style={s.white}>{title}</Text>
           <Text style={s.money}>{cash(Math.abs(e.amount))}</Text>
@@ -138,7 +143,7 @@ export default function Transaction({
             onChangeText={setNote}
             maxLength={120}
             placeholder="e.g. Duplicate entry"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={c.muted}
             multiline
           />
           <Tap
@@ -160,7 +165,9 @@ export default function Transaction({
         </>
       ) : canVoid ? (
         <Tap style={s.action} onPress={onVoid}>
-          <Text style={[s.bold, { color: common.danger.backgroundColor }]}>Void transaction</Text>
+          <Text style={[s.bold, { color: c.dangerText }]}>
+            Void transaction
+          </Text>
         </Tap>
       ) : e.reversal || e.original ? (
         <Tap style={s.action} onPress={onAll}>
@@ -175,44 +182,47 @@ export default function Transaction({
     </ScrollView>
   );
 }
-const s = StyleSheet.create({
-  body: { ...common.body, gap: 14 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  hero: { borderRadius: 24, alignItems: "center", padding: 23, gap: 9 },
-  white: {
-    color: "white",
-    fontSize: 15,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  money: { fontSize: 33, color: "white", fontWeight: "700" },
-  title: { fontSize: 19, fontWeight: "700", color: colors.ink },
-  bold: { fontWeight: "700", fontSize: 15, color: "#005c4c" },
-  sub: { fontSize: 15, lineHeight: 22, color: "#53685f" },
-  panel: common.panel,
-  action: {
-    minHeight: 46,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 6,
-  },
-  circle: { backgroundColor: "#d6f783", borderRadius: 24, padding: 10 },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.control,
-    backgroundColor: "white",
-    borderRadius: 14,
-    padding: 15,
-    minHeight: 72,
-    fontSize: 16,
-    color: colors.ink,
-  },
+const useStyles = themed((c) => {
+  const common = commonStyles(c);
+  return StyleSheet.create({
+    body: { ...common.body, gap: 14 },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingVertical: 10,
+      flexWrap: "wrap",
+      gap: 6,
+    },
+    hero: { borderRadius: 24, alignItems: "center", padding: 23, gap: 9 },
+    white: {
+      color: c.onPrimary,
+      fontSize: 15,
+      fontWeight: "600",
+      textAlign: "center",
+    },
+    money: { fontSize: 33, color: c.onPrimary, fontWeight: "700" },
+    title: { fontSize: 19, fontWeight: "700", color: c.ink },
+    bold: { fontWeight: "700", fontSize: 15, color: c.green },
+    sub: { fontSize: 15, lineHeight: 22, color: c.muted },
+    panel: common.panel,
+    action: {
+      minHeight: 46,
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 6,
+    },
+    circle: { backgroundColor: c.lime, borderRadius: 24, padding: 10 },
+    input: {
+      borderWidth: 1,
+      borderColor: c.control,
+      backgroundColor: c.surface,
+      borderRadius: 14,
+      padding: 15,
+      minHeight: 72,
+      fontSize: 16,
+      color: c.ink,
+    },
+  });
 });
