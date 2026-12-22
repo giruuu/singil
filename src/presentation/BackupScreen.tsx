@@ -1,8 +1,7 @@
 import { s as common } from "./styles";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Alert,
-  BackHandler,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +11,7 @@ import {
 import type { BackupData } from "../domain/backup";
 import type { BackupFiles, LedgerService } from "../application/ledger";
 import { Icon, ScreenHeader } from "./ui";
+import { useBackHandler } from "./Security";
 type Counts = { customers: number; entries: number };
 function CountsPanel({ customers, entries }: Counts) {
   return (
@@ -56,12 +56,8 @@ export default function Backup({
 
   function back() {
     if (!pending.current) preview ? cancel() : onBack();
-    return true;
   }
-  useEffect(() => {
-    const sub = BackHandler.addEventListener("hardwareBackPress", back);
-    return () => sub.remove();
-  }, [back]);
+  useBackHandler(back);
 
   async function share() {
     if (pending.current) return;

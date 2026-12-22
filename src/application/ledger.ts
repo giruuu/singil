@@ -4,6 +4,8 @@ import type { BackupData } from "../domain/backup";
 export interface LedgerStore {
   needsIntroduction(): boolean;
   finishIntroduction(): void;
+  amountsHidden(): boolean;
+  setAmountsHidden(hidden: boolean): void;
   customers(): Customer[];
   entries(customer?: number): Entry[];
   homeEntries(start: number): Entry[];
@@ -30,6 +32,8 @@ export function createLedger(store: LedgerStore, clock = Date.now) {
   return {
     needsIntroduction: store.needsIntroduction,
     finishIntroduction: store.finishIntroduction,
+    amountsHidden: store.amountsHidden,
+    setAmountsHidden: store.setAmountsHidden,
     customers: store.customers,
     entries: store.entries,
     homeEntries: store.homeEntries,

@@ -20,6 +20,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -28,6 +29,7 @@ import {
 } from "react";
 import {
   AccessibilityInfo,
+  Alert,
   Animated,
   AppState,
   BackHandler,
@@ -79,6 +81,8 @@ type Biometry = {
 
 export type SecurityValue = {
   status: SecurityStatus;
+  /** True while the lock screen or privacy cover hides the app. */
+  covered: boolean;
   /** Short label for settings rows: "Off", "PIN on", "PIN + Face ID". */
   summary: string;
   pinEnabled: boolean;
@@ -102,6 +106,26 @@ export function useSecurity(): SecurityValue {
   const v = useContext(SecurityContext);
   if (!v) throw new Error("useSecurity must be used inside <SecurityProvider>");
   return v;
+}
+
+/**
+ * Android hardware Back for screens under the lock. Ignored while covered, so a
+ * screen that subscribes after the lock appears cannot act on a hidden Back.
+ */
+export function useBackHandler(handler: () => void, enabled = true) {
+  const { covered } = useSecurity();
+  const latest = useRef(handler);
+  useLayoutEffect(() => {
+    latest.current = covered ? () => {} : handler;
+  });
+  useEffect(() => {
+    if (!enabled) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      latest.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, [enabled]);
 }
 
 function biometryLabel(types: LocalAuthentication.AuthenticationType[]) {
@@ -235,7 +259,7 @@ export function SecurityProvider({
   const covered =
     status === "loading" || status === "error" || status === "locked" || shield;
 
-  // Block Android Back while covered. Registered last, so it runs first.
+  // Keep Android Back from leaving the app while covered.
   useEffect(() => {
     if (!covered) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => true);
@@ -369,6 +393,7 @@ export function SecurityProvider({
   const value = useMemo<SecurityValue>(
     () => ({
       status,
+      covered,
       summary,
       pinEnabled,
       biometricEnabled,
@@ -383,6 +408,7 @@ export function SecurityProvider({
     }),
     [
       status,
+      covered,
       summary,
       pinEnabled,
       biometricEnabled,
@@ -546,7 +572,10 @@ function LockPad({
   };
 
   return (
-    <View style={[s.center, { flex: 1 }]}>
+    <ScrollView
+      style={s.fill}
+      contentContainerStyle={[s.center, { flexGrow: 1 }]}
+    >
       <BrandTile />
       <Text style={[s.h1, s.onDark]} accessibilityRole="header">
         Singil is locked
@@ -569,7 +598,19 @@ function LockPad({
         onDelete={() => setEntry(entry.slice(0, -1))}
         extra={canBio ? { label: biometry.label, onPress: tryBio } : undefined}
       />
-    </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          Alert.alert(
+            "Forgot your PIN?",
+            "Singil can’t reset your PIN. If you can’t remember it, the only way back in is to uninstall and reinstall Singil, then restore a backup file.\n\nUninstalling erases the records on this phone. Without a backup file, they can’t be recovered.",
+          )
+        }
+        style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
+      >
+        <Text style={[s.green, { color: "#dbff84" }]}>Forgot PIN?</Text>
+      </Pressable>
+    </ScrollView>
   );
 }
 
@@ -740,21 +781,19 @@ type Step =
   | { name: "offerBio" }
   | { name: "done"; title: string; text: string; next: "home" | "offerBio" };
 
-export function SecurityScreen({ onBack }: { onBack: () => void }) {
+export function SecurityScreen({
+  onBack,
+  onBackup,
+}: {
+  onBack: () => void;
+  onBackup: () => void;
+}) {
   const sec = useSecurity();
   const [step, setStep] = useState<Step>({ name: "home" });
 
   // Hardware Back inside a sub-step returns to the Security overview.
-  useEffect(() => {
-    if (step.name === "home") return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      setStep({ name: "home" });
-      return true;
-    });
-    return () => sub.remove();
-  }, [step.name]);
-
   const home = () => setStep({ name: "home" });
+  useBackHandler(home, step.name !== "home");
 
   if (
     step.name === "setup" ||
@@ -762,7 +801,13 @@ export function SecurityScreen({ onBack }: { onBack: () => void }) {
     step.name === "verify"
   )
     return (
-      <PinStep key={step.name} step={step} onCancel={home} onNext={setStep} />
+      <PinStep
+        key={step.name}
+        step={step}
+        onCancel={home}
+        onNext={setStep}
+        onBackup={onBackup}
+      />
     );
 
   if (step.name === "offerBio") return <OfferBio onDone={setStep} />;
@@ -931,10 +976,12 @@ function PinStep({
   step,
   onCancel,
   onNext,
+  onBackup,
 }: {
   step: Extract<Step, { name: "setup" | "confirm" | "verify" }>;
   onCancel: () => void;
   onNext: (s: Step) => void;
+  onBackup: () => void;
 }) {
   const sec = useSecurity();
   const [entry, setEntry] = useState("");
@@ -1001,13 +1048,34 @@ function PinStep({
     <ScrollView contentContainerStyle={s.body}>
       <ScreenHeader onBack={onCancel} />
       <View style={s.center}>
-        <View style={s.iconTile}>
-          <Glyph xml={lockSvg} />
-        </View>
-        <Text style={s.h1} accessibilityRole="header">
+        {step.name !== "setup" && (
+          <View style={s.iconTile}>
+            <Glyph xml={lockSvg} />
+          </View>
+        )}
+        <Text
+          style={[s.h1, step.name === "setup" && { marginTop: 0 }]}
+          accessibilityRole="header"
+        >
           {title}
         </Text>
         <Text style={s.small}>{hint}</Text>
+        {/* Above the keypad: the fourth digit moves straight to the next step. */}
+        {step.name === "setup" && (
+          <View style={s.warning}>
+            <Text style={s.warningText}>
+              Singil can’t recover a forgotten PIN. Reinstalling erases your
+              records.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onBackup}
+              style={({ pressed }) => [s.link, pressed && { opacity: 0.6 }]}
+            >
+              <Text style={s.green}>Back up first</Text>
+            </Pressable>
+          </View>
+        )}
         <Dots count={entry.length} shake={shake.value} />
         <Text style={[s.msg, s.error]} accessibilityLiveRegion="polite">
           {wait > 0 ? `Too many tries. Try again in ${fmtWait(wait)}.` : err}
@@ -1199,6 +1267,18 @@ const s = StyleSheet.create({
     marginTop: 14,
     overflow: "hidden",
   },
+  warning: {
+    alignSelf: "stretch",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 8,
+    marginBottom: -10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: "#ffebd5",
+  },
+  warningText: { flex: 1, fontSize: 13, color: "#97430d", paddingVertical: 6 },
   dots: {
     flexDirection: "row",
     justifyContent: "center",

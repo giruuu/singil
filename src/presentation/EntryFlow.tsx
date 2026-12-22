@@ -1,7 +1,6 @@
 import { s as common } from "./styles";
 import { useEffect, useRef, useState } from "react";
 import {
-  BackHandler,
   Keyboard,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Icon, ScreenHeader } from "./ui";
+import { useBackHandler } from "./Security";
 import { cents, peso } from "../domain/money";
 
 type Customer = { id: number; name: string; phone: string; balance: number };
@@ -115,16 +115,12 @@ export default function EntryFlow({
   }, [stage, canReview]);
 
   // Android hardware Back mirrors the on-screen Back buttons.
-  useEffect(() => {
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (savingRef.current && stage !== "success") return true;
-      if (stage === "review") setStage("edit");
-      else if (stage === "success") onDone();
-      else onBack();
-      return true;
-    });
-    return () => sub.remove();
-  }, [stage, onBack, onDone]);
+  useBackHandler(() => {
+    if (savingRef.current && stage !== "success") return;
+    if (stage === "review") setStage("edit");
+    else if (stage === "success") onDone();
+    else onBack();
+  });
 
   function fill(n: number) {
     setRaw((n / 100).toFixed(2));

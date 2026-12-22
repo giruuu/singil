@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
-  BackHandler,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -20,6 +19,7 @@ import {
 import { s, tabs } from "./styles";
 import TourBanner from "./TourBanner";
 import EntryFlow from "./EntryFlow";
+import { useBackHandler } from "./Security";
 // Practice deliberately has no database handle or live ledger callbacks.
 export default function PracticeTour({ onExit }: { onExit: () => void }) {
   const [name, setName] = useState("");
@@ -39,14 +39,7 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
     else if (screen === "entry" || screen === "history") go("profile");
     else onExit();
   };
-  useEffect(() => {
-    if (screen === "entry") return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      back();
-      return true;
-    });
-    return () => sub.remove();
-  }, [screen, onExit]);
+  useBackHandler(back, screen !== "entry");
   const credit = mode === 1;
   const tips = [
     ["Add a practice customer", "Tap New customer. Nothing here is saved."],

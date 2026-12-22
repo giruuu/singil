@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Singil E2E</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body, #root { height: 100%; margin: 0; }
+      #root { display: flex; flex-direction: column; }
+      [role=alertdialog] { position: fixed; inset: 0; z-index: 10000; display: grid;
+        place-items: center; background: #0006; font: 16px system-ui; }
+      [role=alertdialog] section { background: white; padding: 20px; border-radius: 16px; max-width: 80vw; }
+      [role=alertdialog] button { padding: 10px; margin: 4px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <input hidden type="file" data-testid="backup-file-input" accept="application/json,text/plain,.json" />
+    <script type="module" src="/harness/main.tsx"></script>
+  </body>
+</html>

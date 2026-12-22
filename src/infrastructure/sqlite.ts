@@ -1,7 +1,16 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { LedgerStore } from "../application/ledger";
 import type { Customer, Entry } from "../domain/activity";
-import { activityQuery, customerQuery, homeQuery, finishTutorial, needsTutorial } from "./schema.ts";
+import {
+  activityQuery,
+  amountsHidden,
+  customerQuery,
+  finishTutorial,
+  hideAmounts,
+  homeQuery,
+  needsTutorial,
+  showAmounts,
+} from "./schema.ts";
 import { readBackup, restoreBackup } from "./backup.ts";
 
 export function sqliteStore(db: SQLiteDatabase): LedgerStore {
@@ -23,6 +32,10 @@ export function sqliteStore(db: SQLiteDatabase): LedgerStore {
     needsIntroduction: () => !!db.getFirstSync(needsTutorial),
     finishIntroduction: () => {
       db.runSync(finishTutorial);
+    },
+    amountsHidden: () => !!db.getFirstSync(amountsHidden),
+    setAmountsHidden: (hidden) => {
+      db.runSync(hidden ? hideAmounts : showAmounts);
     },
     customers: () =>
       db.getAllSync<Customer>(
