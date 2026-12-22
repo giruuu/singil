@@ -93,7 +93,11 @@ jobs:
           "$tools" sign --ks "$key" --ks-key-alias singil --ks-pass env:STORE_PASSWORD \
             --out "$apk" android/app/build/outputs/apk/release/app-release.apk
           "$tools" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
-          grep -Fx 'Signer #1 certificate SHA-256 digest: 1273122e333957b4c7cc442dc1bc2986e049be0d25405d4fddca5efea00aeb5f' "$RUNNER_TEMP/cert.txt"
+          # The label before the digest differs between Android build tools versions.
+          # Every signer must be the release key.
+          signers=$(sed -nE 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/cert.txt" | sort -u)
+          echo "Signed by: $signers"
+          [[ "$signers" == 1273122e333957b4c7cc442dc1bc2986e049be0d25405d4fddca5efea00aeb5f ]]
           sha256sum "$apk" > "$apk.sha256"
       - uses: actions/upload-artifact@v7
         with:
