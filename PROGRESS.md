@@ -36,13 +36,24 @@ In review on the `dark-mode` branch.
 | Icons | A new matching set, with one meaning per symbol. The home screen icon replaces the Expo placeholder. |
 | Structure | Preferences are separate from the ledger. Storage errors are translated before they reach a screen. Large screens are split into smaller files. |
 
+## Vibration, sound and motion
+
+In review on the `feedback` branch, which builds on `dark-mode`.
+
+| Area | What changes |
+| --- | --- |
+| Vibration | A short buzz when an entry is saved, and a different one for a wrong PIN. On by default. |
+| Sound | Two short tones for the same moments. Off by default, and quiet when an iPhone is in silent mode. |
+| Settings | **Sound & vibration** has a switch for each. |
+| Motion | Screens fade in and the check mark pops in after saving. Both stay still with reduced motion. |
+
 ### Checks
 
 | Check | Result |
 | --- | --- |
 | Type checks | Pass |
-| Unit tests | 30 of 30 pass |
-| Browser tests | 65 of 65 pass |
+| Unit tests | 34 of 34 pass |
+| Browser tests | 70 of 70 pass |
 | Android and iOS bundles | Both export |
 | Real phone | Not yet tried |
 
@@ -50,7 +61,7 @@ To click through the design in a browser, run `npm ci` and `npm run dev` in `e2e
 
 ## Next
 
-1. Review and merge dark mode.
-2. Make a new native build. Rotation, automatic dark mode and the home screen icon change native settings.
-3. Try it on a real phone, especially rotation, dark mode, the share sheet, screen reader and large text.
+1. Review and merge dark mode, then vibration and sound.
+2. Make a new native build. Rotation, automatic dark mode, the home screen icon, vibration and sound need one.
+3. Try it on a real phone, especially vibration, sound, rotation, dark mode, the share sheet, screen reader and large text.
 4. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.

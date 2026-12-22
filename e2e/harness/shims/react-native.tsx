@@ -72,8 +72,14 @@ export const BackHandler = {
   },
 };
 export const pressBack = () => [...back].reverse().some(cb => cb() === true);
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
 export const AccessibilityInfo = {
-  isReduceMotionEnabled: async () => true,
+  isReduceMotionEnabled: async () => motion.matches,
+  addEventListener(_: "reduceMotionChanged", cb: (reduced: boolean) => void) {
+    const update = () => cb(motion.matches);
+    motion.addEventListener("change", update);
+    return { remove: () => motion.removeEventListener("change", update) };
+  },
   announceForAccessibility(message: string) {
     window.__singilTest.announcements.push(message);
   },

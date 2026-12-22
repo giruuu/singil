@@ -1,7 +1,8 @@
 import { ScrollView, Text, View } from "react-native";
 import { themeChoices } from "../domain/appearance";
-import { Icon, slice, Tap } from "./ui";
+import { Icon, slice, Tap, Toggle } from "./ui";
 import type { IconName } from "./icons";
+import { useFeedback } from "./feedback";
 import { useCommon } from "./styles";
 import { useTheme } from "./theme";
 import { useLayout } from "./layout";
@@ -83,6 +84,39 @@ function Appearance() {
   );
 }
 
+const channels = [
+  { key: "vibration", title: "Vibration" },
+  { key: "sound", title: "Sound" },
+] as const;
+function FeedbackSettings() {
+  const s = useCommon();
+  const { on, toggle } = useFeedback();
+  return (
+    <>
+      <Text accessibilityRole="header" style={s.heading}>
+        Sound & vibration
+      </Text>
+      {channels.map(({ key, title }, i) => (
+        <Tap
+          key={key}
+          accessibilityRole="switch"
+          accessibilityLabel={title}
+          aria-checked={on[key]}
+          onPress={() => toggle(key)}
+          style={[s.row, slice(s, i, channels.length)]}
+        >
+          <View style={s.avatar}>
+            <Icon name={key} />
+          </View>
+          <Text style={[s.bold, s.flex]}>{title}</Text>
+          <Toggle on={on[key]} />
+        </Tap>
+      ))}
+      <Text style={s.sub}>When an entry is saved or a PIN is wrong.</Text>
+    </>
+  );
+}
+
 export default function Settings({
   customers,
   transactions,
@@ -131,6 +165,7 @@ export default function Settings({
       <View style={columns && s.columns}>
         <View style={columns && s.column}>
           <Appearance />
+          <FeedbackSettings />
         </View>
         <View style={columns && s.column}>
           <Group

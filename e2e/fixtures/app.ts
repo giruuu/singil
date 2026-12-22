@@ -29,6 +29,7 @@ function helpers(page: Page) {
       ready.evaluate((_, c) => window.__singilTest.setBiometry(c), config),
     getBiometryPrompts: () => ready.evaluate(() => [...window.__singilTest.biometry.prompts]),
     getSharedMessages: () => ready.evaluate(() => window.__singilTest.sharedMessages),
+    getCues: () => ready.evaluate(() => [...window.__singilTest.cues]),
     setShareShouldFail: (flag: boolean) =>
       ready.evaluate((_, f) => { window.__singilTest.shareShouldFail = f; }, flag),
     setBackupShareShouldFail: (flag: boolean) =>

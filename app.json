@@ -30,6 +30,14 @@
         {
           "faceIDPermission": "Use Face ID to unlock your Singil ledger."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ]
   }

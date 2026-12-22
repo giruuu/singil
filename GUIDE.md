@@ -23,6 +23,7 @@ To try the regular ledger, use a fictional customer. These steps create persiste
 | Send a balance reminder | Customer profile → **Share reminder**. Check the recipient and message in the system share sheet. |
 | Fix an incorrect payment | **Activity** → transaction → **Void transaction**. Read the balance preview and supply a reason. |
 | Switch to dark mode | **Settings → Appearance** → **System**, **Light** or **Dark**. System follows the phone. |
+| Turn vibration or sound on or off | **Settings → Sound & vibration**. Vibration starts on and sound starts off. |
 | Protect access | **Settings → Security** → set and confirm a four-digit PIN |
 | Move to another device | **Settings → Backup & restore** → export the ledger, transfer it privately, then restore it on the other device |
 
@@ -71,14 +72,16 @@ If iOS asks to open Expo Go, tap **Open**. If Metro’s default port is busy, ru
 | Directory | Responsibility |
 | --- | --- |
 | [Domain](src/domain/) | Money, activity totals, customer search, theme choice, PIN rules and backup validation |
-| [Application](src/application/) | Customer and transaction operations, preferences, typed errors, storage and file interfaces |
-| [Infrastructure](src/infrastructure/) | SQLite schema and queries, saved preferences, secure storage, backup import and export |
+| [Application](src/application/) | Customer and transaction operations, preferences, vibration and sound rules, typed errors, storage and file interfaces |
+| [Infrastructure](src/infrastructure/) | SQLite schema and queries, saved preferences, the vibration motor and speaker, secure storage, backup import and export |
 | [Presentation](src/presentation/) | Navigation, screens, light and dark palettes, layout sizes, practice tour and shared controls |
 | [Tests](tests/) | Node tests for ledger behavior and persistence |
 
 Each layer imports only from itself and the layers above it in the table, except that Presentation never imports Infrastructure. A test enforces this.
 
 Colors come from [palette.ts](src/presentation/palette.ts) through `useTheme()`, and screen size decisions from `useLayout()` in [layout.ts](src/presentation/layout.ts). Avoid fixed colors in screens so both themes stay readable. The theme choice stays on the device and is not part of a backup.
+
+Vibration and sound follow a saved entry or a wrong PIN, through `useFeedback()`. Animation goes through [motion.tsx](src/presentation/motion.tsx), which stays still when the phone asks for reduced motion.
 
 Icons live in [icons.tsx](src/presentation/icons.tsx). They share one grid, line width and soft fill, come in three sizes, and each symbol has one meaning. The home screen icon in `assets` uses the same receipt as the app.
 

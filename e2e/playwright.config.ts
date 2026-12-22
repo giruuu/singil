@@ -24,6 +24,8 @@ export default defineConfig({
     baseURL,
     viewport: { width: 390, height: 844 },
     timezoneId: "Asia/Manila",
+    // Tests see finished screens. The motion test turns animation back on.
+    contextOptions: { reducedMotion: "reduce" },
     launchOptions: { executablePath: installedBrowser() },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
