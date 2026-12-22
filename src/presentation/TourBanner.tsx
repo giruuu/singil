@@ -8,6 +8,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { themed } from "./theme";
 
 type Props = {
   step: number;
@@ -26,6 +27,7 @@ export default function TourBanner({
   onSkip,
   onFinish,
 }: Props) {
+  const s = useStyles();
   const { width, fontScale } = useWindowDimensions();
   const stacked = width / fontScale < 280;
   const announcement = `Practice tour, step ${step} of ${total}. ${title}. ${hint}`;
@@ -74,46 +76,48 @@ export default function TourBanner({
   );
 }
 
-const s = StyleSheet.create({
-  banner: {
-    width: "100%",
-    backgroundColor: "#004038",
-    paddingHorizontal: 16,
-    paddingTop: 7,
-    paddingBottom: 10,
-    gap: 3,
-  },
-  row: { flexDirection: "row", alignItems: "center", gap: 14 },
-  stacked: { flexDirection: "column", alignItems: "flex-start", gap: 6 },
-  progress: {
-    flexGrow: 1,
-    alignSelf: "stretch",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  label: {
-    fontSize: 12,
-    letterSpacing: 0.7,
-    fontWeight: "800",
-    color: "#d6f783",
-    fontVariant: ["tabular-nums"],
-  },
-  track: { flex: 1, height: 4, backgroundColor: "#397068", borderRadius: 2 },
-  fill: { height: "100%", backgroundColor: "#d6f783", borderRadius: 2 },
-  button: {
-    marginRight: __DEV__ ? 42 : 0,
-    minHeight: 32,
-    justifyContent: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 18,
-    backgroundColor: "#205b51",
-  },
-  finish: { backgroundColor: "#d6f783" },
-  pressed: { opacity: 0.7 },
-  action: { color: "#fff", fontWeight: "700", fontSize: 13 },
-  dark: { color: "#004038" },
-  title: { fontSize: 17, lineHeight: 21, fontWeight: "700", color: "#fff" },
-  hint: { fontSize: 14, lineHeight: 19, color: "#e4f4ec" },
-});
+const useStyles = themed((c) =>
+  StyleSheet.create({
+    banner: {
+      width: "100%",
+      backgroundColor: c.heroFlat,
+      paddingHorizontal: 16,
+      paddingTop: 7,
+      paddingBottom: 10,
+      gap: 3,
+    },
+    row: { flexDirection: "row", alignItems: "center", gap: 14 },
+    stacked: { flexDirection: "column", alignItems: "flex-start", gap: 6 },
+    progress: {
+      flexGrow: 1,
+      alignSelf: "stretch",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    label: {
+      fontSize: 12,
+      letterSpacing: 0.7,
+      fontWeight: "800",
+      color: c.lime,
+      fontVariant: ["tabular-nums"],
+    },
+    track: { flex: 1, height: 4, backgroundColor: "#397068", borderRadius: 2 },
+    fill: { height: "100%", backgroundColor: c.lime, borderRadius: 2 },
+    button: {
+      marginRight: __DEV__ ? 42 : 0,
+      minHeight: 32,
+      justifyContent: "center",
+      paddingHorizontal: 12,
+      paddingVertical: 4,
+      borderRadius: 18,
+      backgroundColor: "#205b51",
+    },
+    finish: { backgroundColor: c.lime },
+    pressed: { opacity: 0.7 },
+    action: { color: "#fff", fontWeight: "700", fontSize: 13 },
+    dark: { color: c.onLime },
+    title: { fontSize: 17, lineHeight: 21, fontWeight: "700", color: "#fff" },
+    hint: { fontSize: 14, lineHeight: 19, color: "#e4f4ec" },
+  }),
+);
