@@ -8,7 +8,7 @@ Merged in [pull request #1](https://github.com/giruuu/singil/pull/1): browser te
 
 ## New design
 
-Merged in [pull request #2](https://github.com/giruuu/singil/pull/2). The warning before Back discards an entry is in review separately.
+Merged in [pull request #2](https://github.com/giruuu/singil/pull/2). The warning before Back discards an entry was merged in [pull request #3](https://github.com/giruuu/singil/pull/3).
 
 | Area | What changes |
 | --- | --- |
@@ -24,13 +24,25 @@ Merged in [pull request #2](https://github.com/giruuu/singil/pull/2). The warnin
 | Guided tour | Uses the new cards. |
 | Everywhere | Buttons react when pressed, small ones are easier to tap, and hints and borders are easier to see. |
 
+## Dark mode, screen sizes and structure
+
+In review on the `dark-mode` branch.
+
+| Area | What changes |
+| --- | --- |
+| Dark mode | **Settings → Appearance** offers System, Light and Dark. The choice is remembered. |
+| Landscape and tablets | Tabs move to the side. Home, customer pages and Settings use two columns when there is room. |
+| Rotation | Turning the phone keeps a half-typed entry or void reason. |
+| Icons | A new matching set, with one meaning per symbol. The home screen icon replaces the Expo placeholder. |
+| Structure | Preferences are separate from the ledger. Storage errors are translated before they reach a screen. Large screens are split into smaller files. |
+
 ### Checks
 
 | Check | Result |
 | --- | --- |
 | Type checks | Pass |
-| Unit tests | 24 of 24 pass |
-| Browser tests | 56 of 56 pass |
+| Unit tests | 30 of 30 pass |
+| Browser tests | 65 of 65 pass |
 | Android and iOS bundles | Both export |
 | Real phone | Not yet tried |
 
@@ -38,5 +50,7 @@ To click through the design in a browser, run `npm ci` and `npm run dev` in `e2e
 
 ## Next
 
-1. Review and merge the Back warning.
-2. Try it on a real phone, especially the share sheet, screen reader and large text.
+1. Review and merge dark mode.
+2. Make a new native build. Rotation, automatic dark mode and the home screen icon change native settings.
+3. Try it on a real phone, especially rotation, dark mode, the share sheet, screen reader and large text.
+4. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.

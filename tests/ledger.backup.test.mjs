@@ -7,6 +7,9 @@ import { validateBackup } from "../src/domain/backup.ts";
 
 import { createLedger } from "../src/application/ledger.ts";
 import { sqliteStore } from "../src/infrastructure/sqlite.ts";
+import { createPreferences } from "../src/application/preferences.ts";
+import { sqlitePreferences } from "../src/infrastructure/preferences.ts";
+import { DuplicateCustomerError, LedgerRuleError } from "../src/application/errors.ts";
 
 function fixture(t) {
   const sql = new DatabaseSync(":memory:");
@@ -171,14 +174,15 @@ test("ledger service persists customer edits and rolls back duplicate reversals"
 test("hidden amounts are remembered on this device and survive a restore", (t) => {
   const { db, data } = fixture(t);
   const ledger = createLedger(sqliteStore(db));
-  assert.equal(ledger.amountsHidden(), false);
-  ledger.setAmountsHidden(true);
-  ledger.setAmountsHidden(true);
+  const preferences = createPreferences(sqlitePreferences(db));
+  assert.equal(preferences.amountsHidden(), false);
+  preferences.setAmountsHidden(true);
+  preferences.setAmountsHidden(true);
   ledger.restore(data);
-  assert.equal(createLedger(sqliteStore(db)).amountsHidden(), true);
+  assert.equal(createPreferences(sqlitePreferences(db)).amountsHidden(), true);
   assert.equal("preferences" in ledger.backup(), false);
-  ledger.setAmountsHidden(false);
-  assert.equal(ledger.amountsHidden(), false);
+  preferences.setAmountsHidden(false);
+  assert.equal(preferences.amountsHidden(), false);
 });
 
 test("the last backup is remembered, replaced by a restore and kept when a restore fails", (t) => {
@@ -195,4 +199,32 @@ test("the last backup is remembered, replaced by a restore and kept when a resto
   sql.exec("DROP TRIGGER fail");
   ledger.restore(data);
   assert.deepEqual(last(), { saved: data.savedAt, entries: 3 });
+});
+
+test("the theme follows the device until chosen, and a restore keeps the choice", (t) => {
+  const { db, sql, data } = fixture(t);
+  const open = () => createPreferences(sqlitePreferences(db));
+  assert.equal(open().theme(), "system");
+  open().setTheme("dark");
+  open().setTheme("light");
+  open().setTheme("dark");
+  createLedger(sqliteStore(db)).restore(data);
+  assert.equal(open().theme(), "dark");
+  sql.exec("CREATE TRIGGER fail BEFORE INSERT ON local_preferences BEGIN SELECT RAISE(ABORT,'disk full'); END;");
+  assert.throws(() => open().setTheme("light"), /disk full/);
+  assert.equal(open().theme(), "dark");
+  assert.throws(() => open().setTheme("pink"), /Invalid theme/);
+  open().setTheme("system");
+  assert.equal(open().theme(), "system");
+});
+
+test("storage failures reach the app as typed errors", (t) => {
+  const { db, sql } = fixture(t);
+  const ledger = createLedger(sqliteStore(db));
+  assert.throws(() => ledger.create("ANA", ""), DuplicateCustomerError);
+  assert.throws(() => ledger.update(1, "Ana", ""), DuplicateCustomerError);
+  assert.throws(() => ledger.post(2, -301, ""), LedgerRuleError);
+  assert.throws(() => ledger.post(2, 0, ""), LedgerRuleError);
+  sql.exec("CREATE TRIGGER fail BEFORE INSERT ON entries BEGIN SELECT RAISE(ABORT,'disk full'); END;");
+  assert.throws(() => ledger.post(2, 5, ""), (e) => !(e instanceof LedgerRuleError) && /disk full/.test(e.message));
 });

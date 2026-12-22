@@ -1,12 +1,7 @@
-import { s as common } from "./styles";
+import { commonStyles } from "./styles";
+import { themed, useTheme } from "./theme";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Icon } from "./ui";
 import { useBackHandler } from "./Security";
@@ -16,6 +11,8 @@ type Props = { onExit: () => void; onTour: () => void };
 const pages = 2;
 
 export default function Tutorial({ onExit, onTour }: Props) {
+  const s = useStyles();
+  const c = useTheme().colors;
   const [page, setPage] = useState(0);
   const last = page === pages - 1;
 
@@ -78,7 +75,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
               Singil keeps track of who owes you and how much. Just two things
               to record:
             </Text>
-            <LinearGradient colors={["#004038", "#00634e"]} style={s.card}>
+            <LinearGradient colors={c.hero} style={s.card}>
               <View style={s.row}>
                 <Text style={s.caption}>EXAMPLE · ANA REYES</Text>
               </View>
@@ -117,7 +114,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
               Nothing you do there touches your records.
             </Text>
             <View style={s.points}>
-              <Point icon="users" text="Add a customer" />
+              <Point icon="addPerson" text="Add a customer" />
               <Point icon="plus" text="Record an utang and a bayad" />
               <Point icon="lock" text="Everything stays on this device" />
             </View>
@@ -134,7 +131,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
               onPress={onTour}
             >
               <Text style={s.button}>Take a guided tour</Text>
-              <Icon name="right" color="#fff" />
+              <Icon name="right" color={c.onPrimary} />
             </Pressable>
             <View style={s.row}>
               <Pressable
@@ -163,7 +160,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
             onPress={() => setPage(1)}
           >
             <Text style={s.button}>Continue</Text>
-            <Icon name="right" color="#fff" />
+            <Icon name="right" color={c.onPrimary} />
           </Pressable>
         )}
       </View>
@@ -182,6 +179,8 @@ function Entry({
   note: string;
   amount: string;
 }) {
+  const s = useStyles();
+  const c = useTheme().colors;
   return (
     <View
       style={s.row}
@@ -190,7 +189,7 @@ function Entry({
     >
       <View style={s.entry}>
         <View style={s.badge}>
-          <Icon name={icon} color="#004038" size={18} />
+          <Icon name={icon} color={c.onLime} size="sm" />
         </View>
         <View style={s.shrink}>
           <Text style={s.label}>{label}</Text>
@@ -206,110 +205,119 @@ function Point({
   icon,
   text,
 }: {
-  icon: "users" | "plus" | "lock";
+  icon: "addPerson" | "plus" | "lock";
   text: string;
 }) {
+  const s = useStyles();
   return (
     <View style={s.point}>
       <View style={s.pointIcon}>
-        <Icon name={icon} size={20} />
+        <Icon name={icon} />
       </View>
       <Text style={s.pointText}>{text}</Text>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  page: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    maxWidth: 560,
-    width: "100%",
-    alignSelf: "center",
-    gap: 10,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  brand: {
-    fontWeight: "800",
-    fontSize: 22,
-    color: "#132f2b",
-    letterSpacing: -1,
-  },
-  touch: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 4,
-  },
-  link: { fontSize: 15, fontWeight: "700", color: "#005c4c" },
-  dots: { flexDirection: "row", gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#7b8f86" },
-  dotOn: { width: 24, backgroundColor: "#006753" },
-  scroll: { flex: 1 },
-  body: { paddingVertical: 12, gap: 14 },
-  title: {
-    fontSize: 28,
-    lineHeight: 33,
-    fontWeight: "800",
-    color: "#132f2b",
-    letterSpacing: -0.8,
-  },
-  copy: { fontSize: 16, lineHeight: 23, color: "#304e46" },
-  card: { borderRadius: 22, padding: 18, gap: 14 },
-  caption: {
-    color: "#d6f783",
-    fontSize: 12,
-    letterSpacing: 1.4,
-    fontWeight: "700",
-  },
-  entry: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
-  badge: {
-    backgroundColor: "#d6f783",
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  shrink: { flexShrink: 1 },
-  label: { color: "white", fontSize: 17, fontWeight: "700" },
-  note: { color: "#b9d8cc", fontSize: 14 },
-  amount: { color: "white", fontSize: 18, fontWeight: "700" },
-  rule: { height: 1, backgroundColor: "#478273" },
-  light: { color: "#e4f4ec", fontSize: 16 },
-  money: { color: "white", fontSize: 28, fontWeight: "800", flexShrink: 1 },
-  points: { gap: 10 },
-  point: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: "#eef4f0",
-    borderRadius: 16,
-    padding: 14,
-  },
-  pointIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "white",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pointText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#132f2b",
-    flexShrink: 1,
-  },
-  footer: { gap: 4 },
-  primary: common.button,
-  pressed: { opacity: 0.6 },
-  button: common.white,
+const useStyles = themed((c) => {
+  const common = commonStyles(c);
+  return StyleSheet.create({
+    page: {
+      flex: 1,
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      maxWidth: 560,
+      width: "100%",
+      alignSelf: "center",
+      gap: 10,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+    },
+    brand: {
+      fontWeight: "800",
+      fontSize: 22,
+      color: c.ink,
+      letterSpacing: -1,
+    },
+    touch: {
+      minHeight: 44,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      paddingHorizontal: 4,
+    },
+    link: { fontSize: 15, fontWeight: "700", color: c.green },
+    dots: { flexDirection: "row", gap: 6 },
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.control },
+    dotOn: { width: 24, backgroundColor: c.green },
+    scroll: { flex: 1 },
+    body: { paddingVertical: 12, gap: 14 },
+    title: {
+      fontSize: 28,
+      lineHeight: 33,
+      fontWeight: "800",
+      color: c.ink,
+      letterSpacing: -0.8,
+    },
+    copy: { fontSize: 16, lineHeight: 23, color: c.ink },
+    card: { borderRadius: 22, padding: 18, gap: 14 },
+    caption: {
+      color: c.lime,
+      fontSize: 12,
+      letterSpacing: 1.4,
+      fontWeight: "700",
+    },
+    entry: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+    badge: {
+      backgroundColor: c.lime,
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    shrink: { flexShrink: 1 },
+    label: { color: c.onPrimary, fontSize: 17, fontWeight: "700" },
+    note: { color: c.heroText, fontSize: 14 },
+    amount: { color: c.onPrimary, fontSize: 18, fontWeight: "700" },
+    rule: { height: 1, backgroundColor: "#478273" },
+    light: { color: "#e4f4ec", fontSize: 16 },
+    money: {
+      color: c.onPrimary,
+      fontSize: 28,
+      fontWeight: "800",
+      flexShrink: 1,
+    },
+    points: { gap: 10 },
+    point: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      backgroundColor: c.tint,
+      borderRadius: 16,
+      padding: 14,
+    },
+    pointIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: c.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pointText: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: c.ink,
+      flexShrink: 1,
+    },
+    footer: { gap: 4 },
+    primary: common.button,
+    pressed: { opacity: 0.6 },
+    button: common.white,
+  });
 });

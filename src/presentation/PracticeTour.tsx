@@ -13,14 +13,18 @@ import {
   CustomerFields,
   CustomerActions,
   NewCustomerButton,
-  focus,
+  useFocus,
 } from "./CustomerControls";
-import { s, tabs } from "./styles";
+import { tabs, useCommon } from "./styles";
+import { useTheme } from "./theme";
 import TourBanner from "./TourBanner";
 import EntryFlow from "./EntryFlow";
 import { useBackHandler } from "./Security";
 // Practice deliberately has no database handle or live ledger callbacks.
 export default function PracticeTour({ onExit }: { onExit: () => void }) {
+  const s = useCommon();
+  const c = useTheme().colors;
+  const focus = useFocus();
   const [name, setName] = useState("");
   const [screen, go] = useState<
     "list" | "new" | "profile" | "entry" | "history"
@@ -119,7 +123,14 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                 </View>
                 <View style={[s.field, s.line, { opacity: 0.6 }]}>
                   <Icon name="search" />
-                  <Text style={[s.input, s.flex, s.sub, { fontSize: 16, marginTop: 0, paddingTop: 15 }]}>
+                  <Text
+                    style={[
+                      s.input,
+                      s.flex,
+                      s.sub,
+                      { fontSize: 16, marginTop: 0, paddingTop: 15 },
+                    ]}
+                  >
                     Search customers
                   </Text>
                 </View>
@@ -144,7 +155,7 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                 </Text>
                 <View style={[s.row, { borderBottomWidth: 0 }]}>
                   <View style={s.avatar}>
-                    <Icon name="users" />
+                    <Icon name="person" />
                   </View>
                   <Text style={[s.bold, s.flex]}>{customer.name}</Text>
                 </View>
@@ -172,16 +183,13 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                   .slice()
                   .reverse()
                   .map((a, i) => (
-                    <View key={a} style={[s.row, slice(i, amounts.length)]}>
+                    <View key={a} style={[s.row, slice(s, i, amounts.length)]}>
                       <View
-                        style={[
-                          s.avatar,
-                          a > 0 && { backgroundColor: "#ffebd5" },
-                        ]}
+                        style={[s.avatar, a > 0 && { backgroundColor: c.warm }]}
                       >
                         <Icon
                           name={a > 0 ? "up" : "down"}
-                          color={a > 0 ? "#97430d" : "#006753"}
+                          color={a > 0 ? c.onWarm : c.green}
                         />
                       </View>
                       <Text style={[s.bold, s.flex]}>
