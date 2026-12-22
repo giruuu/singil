@@ -182,6 +182,7 @@ test.describe("Responsive layout & accessibility", () => {
       // Navigate back to Customer Profile -> Transaction -> Void screen to check "Reason for voiding".
       await page.getByRole("button", { name: "Back", exact: true }).click();
       await page.getByRole("button", { name: "Back", exact: true }).click();
+      await app.clickAlertButton("Discard");
       await page.getByRole("button", { name: /Bigas/ }).click();
       await assertNoHorizontalOverflow(page);
       await page.getByRole("button", { name: "Void transaction", exact: true }).click();

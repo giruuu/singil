@@ -1,6 +1,7 @@
 import { colors, s as common } from "./styles";
 import { useEffect, useRef, useState } from "react";
 import {
+  Alert,
   Keyboard,
   Pressable,
   ScrollView,
@@ -106,12 +107,20 @@ export default function EntryFlow({
       setStage("edit");
   }, [stage, canReview]);
 
+  function leave() {
+    if (practice || (!raw.trim() && !note.trim())) return onBack();
+    Alert.alert("Discard this entry?", "What you typed hasn’t been saved.", [
+      { text: "Keep editing", style: "cancel" },
+      { text: "Discard", style: "destructive", onPress: onBack },
+    ]);
+  }
+
   // Android hardware Back mirrors the on-screen Back buttons.
   useBackHandler(() => {
     if (savingRef.current && stage !== "success") return;
     if (stage === "review") setStage("edit");
     else if (stage === "success") onDone();
-    else onBack();
+    else leave();
   });
 
   function fill(n: number) {
@@ -262,7 +271,7 @@ export default function EntryFlow({
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader title={title} onBack={onBack} />
+        <ScreenHeader title={title} onBack={leave} />
         {customerRow(peso(balance))}
         <Text style={s.label} nativeID="amountLabel">
           Amount in pesos
