@@ -120,6 +120,7 @@ test("invalid amounts and overpayments cannot be reviewed", async ({ page, app }
     await expect(review, value).toBeDisabled();
   }
   await button(page, "Back").click();
+  await app.clickAlertButton("Discard");
   await record(page, "utang", "100");
 
   // A valid number that would push the balance past the limit.
@@ -128,6 +129,7 @@ test("invalid amounts and overpayments cannot be reviewed", async ({ page, app }
   await expect(invalid).toBeVisible();
   await expect(review).toBeDisabled();
   await button(page, "Back").click();
+  await app.clickAlertButton("Discard");
 
   await button(page, "Bayad").click();
   await amount(page).fill("110");
@@ -234,6 +236,7 @@ test("hardware Back navigates EntryFlow from Review to Edit to Profile", async (
   await expect(page.getByPlaceholder("e.g. 2 kilo bigas, 1 sardinas")).toHaveValue("Keep draft");
 
   expect(await app.pressBack()).toBe(true);
+  await app.clickAlertButton("Discard");
   await expect(text(page, "Remaining balance")).toBeVisible();
 });
 
