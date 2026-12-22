@@ -1,4 +1,5 @@
-import { colors, s as common } from "./styles";
+import { commonStyles, useCommon } from "./styles";
+import { themed, useTheme } from "./theme";
 import { useRef, useState } from "react";
 import {
   Alert,
@@ -14,6 +15,7 @@ import { Icon, ScreenHeader, Tap } from "./ui";
 import { useBackHandler } from "./Security";
 type Counts = { customers: number; entries: number };
 function CountsPanel({ customers, entries }: Counts) {
+  const s = useStyles();
   return (
     <View style={[s.panel, s.row]}>
       <View style={s.column}>
@@ -52,6 +54,9 @@ export default function Backup({
   onSaved: () => void;
   onRestored: () => void;
 }) {
+  const s = useStyles();
+  const common = useCommon();
+  const c = useTheme().colors;
   const [preview, setPreview] = useState<BackupData>();
   const [busy, setBusy] = useState(false);
   // Closing the share sheet doesn’t prove a file was saved, so ask first.
@@ -163,7 +168,7 @@ export default function Backup({
         </>
       ) : unconfirmed ? (
         <View
-          style={[s.panel, { borderColor: colors.green, borderWidth: 2 }]}
+          style={[s.panel, { borderColor: c.green, borderWidth: 2 }]}
           accessibilityLiveRegion="polite"
         >
           <Text style={s.heading} accessibilityRole="header">
@@ -187,12 +192,12 @@ export default function Backup({
           <View style={s.row}>
             <View style={s.column}>
               <Text style={s.heading}>Local backup</Text>
-              <Text style={[s.small, { color: colors.ink, fontWeight: "600" }]}>
+              <Text style={[s.small, { color: c.ink, fontWeight: "600" }]}>
                 {last}
               </Text>
             </View>
             <View style={s.badge}>
-              <Icon name="history" />
+              <Icon name="history" color={c.onLime} />
             </View>
           </View>
           <Text style={s.small}>
@@ -209,23 +214,17 @@ export default function Backup({
             This will replace all current customers and transactions with the
             saved copy. Changes since the backup will be lost.
           </Text>
-          <Tap
-                style={[s.button, s.danger]}
-            onPress={() => confirm(preview)}
-          >
+          <Tap style={[s.button, s.danger]} onPress={() => confirm(preview)}>
             <Text style={s.action}>Replace records & restore</Text>
           </Tap>
-          <Tap
-                style={s.cancel}
-            onPress={cancel}
-          >
+          <Tap style={s.cancel} onPress={cancel}>
             <Text style={s.heading}>Cancel</Text>
           </Tap>
         </>
       ) : (
         <>
           <Tap
-                style={[s.button, busy && common.disabled]}
+            style={[s.button, busy && common.disabled]}
             disabled={busy}
             onPress={share}
           >
@@ -234,7 +233,7 @@ export default function Backup({
             </Text>
           </Tap>
           <Tap
-                disabled={busy}
+            disabled={busy}
             style={[s.row, s.panel, busy && common.disabled]}
             onPress={pick}
           >
@@ -250,29 +249,32 @@ export default function Backup({
     </ScrollView>
   );
 }
-const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.bg },
-  content: { ...common.body, gap: 16, paddingBottom: 40 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  label: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    flexWrap: "wrap",
-  },
-  title: { fontSize: 23, fontWeight: "800", color: colors.ink },
-  heading: { fontSize: 18, fontWeight: "700", color: colors.ink },
-  small: { fontSize: 14, lineHeight: 21, color: "#52665e" },
-  panel: { ...common.panel, gap: 12 },
-  column: { flex: 1, gap: 5 },
-  badge: { backgroundColor: "#d6f783", padding: 10, borderRadius: 22 },
-  button: common.button,
-  action: common.white,
-  danger: common.danger,
-  cancel: { alignItems: "center", justifyContent: "center", minHeight: 48 },
+const useStyles = themed((c) => {
+  const common = commonStyles(c);
+  return StyleSheet.create({
+    page: { flex: 1, backgroundColor: c.bg },
+    content: { ...common.body, gap: 16, paddingBottom: 40 },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    label: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      flexWrap: "wrap",
+    },
+    title: { fontSize: 23, fontWeight: "800", color: c.ink },
+    heading: { fontSize: 18, fontWeight: "700", color: c.ink },
+    small: { fontSize: 14, lineHeight: 21, color: c.muted },
+    panel: { ...common.panel, gap: 12 },
+    column: { flex: 1, gap: 5 },
+    badge: { backgroundColor: c.lime, padding: 10, borderRadius: 22 },
+    button: common.button,
+    action: common.white,
+    danger: common.danger,
+    cancel: { alignItems: "center", justifyContent: "center", minHeight: 48 },
+  });
 });

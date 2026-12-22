@@ -22,6 +22,7 @@ To try the regular ledger, use a fictional customer. These steps create persiste
 | Update a name or number | Customer profile → **Edit**. Past entries follow the updated profile. |
 | Send a balance reminder | Customer profile → **Share reminder**. Check the recipient and message in the system share sheet. |
 | Fix an incorrect payment | **Activity** → transaction → **Void transaction**. Read the balance preview and supply a reason. |
+| Switch to dark mode | **Settings → Appearance** → **System**, **Light** or **Dark**. System follows the phone. |
 | Protect access | **Settings → Security** → set and confirm a four-digit PIN |
 | Move to another device | **Settings → Backup & restore** → export the ledger, transfer it privately, then restore it on the other device |
 
@@ -69,11 +70,15 @@ If iOS asks to open Expo Go, tap **Open**. If Metro’s default port is busy, ru
 
 | Directory | Responsibility |
 | --- | --- |
-| [Domain](src/domain/) | Money, activity totals, PIN rules and backup validation |
-| [Application](src/application/) | Customer and transaction operations, storage and file interfaces |
-| [Infrastructure](src/infrastructure/) | SQLite schema and queries, secure storage, backup import and export |
-| [Presentation](src/presentation/) | Navigation, screens, practice tour and shared controls |
+| [Domain](src/domain/) | Money, activity totals, customer search, theme choice, PIN rules and backup validation |
+| [Application](src/application/) | Customer and transaction operations, preferences, typed errors, storage and file interfaces |
+| [Infrastructure](src/infrastructure/) | SQLite schema and queries, saved preferences, secure storage, backup import and export |
+| [Presentation](src/presentation/) | Navigation, screens, light and dark palettes, layout sizes, practice tour and shared controls |
 | [Tests](tests/) | Node tests for ledger behavior and persistence |
+
+Each layer imports only from itself and the layers above it in the table, except that Presentation never imports Infrastructure. A test enforces this.
+
+Colors come from [palette.ts](src/presentation/palette.ts) through `useTheme()`, and screen size decisions from `useLayout()` in [layout.ts](src/presentation/layout.ts). Avoid fixed colors in screens so both themes stay readable. The theme choice stays on the device and is not part of a backup.
 
 Money is stored in integer centavos. The allowed balance per customer runs from zero to ₱999,999,999.99. Daily totals use the device’s local calendar day. Tests cover amount parsing, balance limits, persistence, voids, backup validation, rollback and tutorial eligibility.
 
