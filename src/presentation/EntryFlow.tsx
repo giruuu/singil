@@ -15,6 +15,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { useFeedback } from "./feedback";
+import { Appear } from "./motion";
 import { Icon, ScreenHeader } from "./ui";
 import { useBackHandler } from "./Security";
 import { cents, MAX_BALANCE, peso } from "../domain/money";
@@ -50,6 +52,7 @@ export default function EntryFlow({
 }: Props) {
   const s = useStyles();
   const c = useTheme().colors;
+  const { signal } = useFeedback();
   const [stage, setStage] = useState<Stage>("edit");
   const [raw, setRaw] = useState("");
   const [note, setNote] = useState("");
@@ -141,6 +144,7 @@ export default function EntryFlow({
     if (ok) {
       setSaved(snapshot);
       setStage("success");
+      signal("saved");
       // savingRef stays true: an entry can only be saved once per flow.
     } else {
       savingRef.current = false;
@@ -159,9 +163,9 @@ export default function EntryFlow({
         keyboardShouldPersistTaps="handled"
       >
         <View style={s.center}>
-          <View style={s.successIcon}>
+          <Appear pop style={s.successIcon}>
             <Icon name="check" color={c.onLime} size="lg" />
-          </View>
+          </Appear>
           <Text style={s.h1} accessibilityRole="header">
             {utang ? "Utang added" : "Bayad recorded"}
           </Text>

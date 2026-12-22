@@ -20,7 +20,7 @@ function fixture(t) {
     INSERT INTO reversals VALUES(1,2);`);
   const db = {
     getAllSync: (query, ...args) => sql.prepare(query).all(...args),
-    getFirstSync: (query) => sql.prepare(query).get(),
+    getFirstSync: (query, ...args) => sql.prepare(query).get(...args),
     runSync: (query, ...args) => ({
       lastInsertRowId: sql.prepare(query).run(...args).lastInsertRowid,
     }),
@@ -216,6 +216,20 @@ test("the theme follows the device until chosen, and a restore keeps the choice"
   assert.throws(() => open().setTheme("pink"), /Invalid theme/);
   open().setTheme("system");
   assert.equal(open().theme(), "system");
+});
+
+test("vibration starts on, sound starts off, and both choices survive a restore", (t) => {
+  const { db, data } = fixture(t);
+  const open = () => createPreferences(sqlitePreferences(db));
+  assert.deepEqual([open().vibration(), open().sound()], [true, false]);
+  open().setVibration(false);
+  open().setSound(true);
+  createLedger(sqliteStore(db)).restore(data);
+  assert.deepEqual([open().vibration(), open().sound()], [false, true]);
+  assert.equal(open().amountsHidden(), false);
+  open().setVibration(true);
+  open().setSound(false);
+  assert.deepEqual([open().vibration(), open().sound()], [true, false]);
 });
 
 test("storage failures reach the app as typed errors", (t) => {

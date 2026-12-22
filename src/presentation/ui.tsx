@@ -32,6 +32,37 @@ export function Tap({
   );
 }
 
+/** The visual part of a switch. Its parent handles the press and the label. */
+export function Toggle({ on }: { on: boolean }) {
+  const c = useTheme().colors;
+  return (
+    <View
+      style={[toggle.track, { backgroundColor: on ? c.primary : c.control }]}
+    >
+      <View
+        style={[
+          toggle.knob,
+          { backgroundColor: c.onPrimary },
+          on && { transform: [{ translateX: 20 }] },
+        ]}
+      />
+    </View>
+  );
+}
+const toggle = StyleSheet.create({
+  track: { width: 52, height: 32, borderRadius: 16, padding: 3 },
+  knob: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    shadowColor: "#000",
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+});
+
 /** Styles for row `index` of `count` so that together they form one card. */
 export const slice = (s: CommonStyles, index: number, count: number) => [
   s.slice,

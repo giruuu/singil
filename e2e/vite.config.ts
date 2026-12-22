@@ -5,7 +5,8 @@ import react from "@vitejs/plugin-react";
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig({
   plugins: [react()],
-  define: { __DEV__: false },
+  // react-native-web animations expect the "global" that phones provide.
+  define: { __DEV__: false, global: "globalThis" },
   server: { fs: { allow: [local("."), local("../src")] } },
   resolve: {
     dedupe: ["react", "react-dom"],
