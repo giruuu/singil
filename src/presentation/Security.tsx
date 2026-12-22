@@ -27,7 +27,6 @@ import {
   type RefObject,
 } from "react";
 import {
-  AccessibilityInfo,
   Alert,
   Animated,
   AppState,
@@ -46,7 +45,9 @@ import {
 } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as LocalAuthentication from "expo-local-authentication";
-import { Icon, ScreenHeader } from "./ui";
+import { useFeedback } from "./feedback";
+import { motionReduced } from "./motion";
+import { Icon, ScreenHeader, Toggle } from "./ui";
 import { commonStyles } from "./styles";
 import { themed, useTheme } from "./theme";
 import { useLayout } from "./layout";
@@ -664,24 +665,23 @@ function useCountdown(untilMs: number) {
   return Math.max(0, untilMs - now);
 }
 
+/** Signals a wrong PIN: the dots shake, and the phone buzzes if allowed. */
 function useShake() {
+  const { signal } = useFeedback();
   const value = useRef(new Animated.Value(0)).current;
   const run = () => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((reduce) => {
-        if (reduce) return;
-        value.setValue(0);
-        Animated.sequence(
-          [-8, 8, -6, 6, 0].map((x) =>
-            Animated.timing(value, {
-              toValue: x,
-              duration: 60,
-              useNativeDriver: true,
-            }),
-          ),
-        ).start();
-      })
-      .catch(() => {});
+    signal("wrong");
+    if (motionReduced()) return;
+    value.setValue(0);
+    Animated.sequence(
+      [-8, 8, -6, 6, 0].map((x) =>
+        Animated.timing(value, {
+          toValue: x,
+          duration: 60,
+          useNativeDriver: true,
+        }),
+      ),
+    ).start();
   };
   return { value, run };
 }
@@ -980,8 +980,6 @@ function Switch({
   disabled?: boolean;
   onPress: () => void;
 }) {
-  const c = useTheme().colors;
-  const s = useStyles();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -991,13 +989,11 @@ function Switch({
       onPress={onPress}
       hitSlop={8}
       style={({ pressed }) => [
-        s.toggle,
-        value && { backgroundColor: c.primary },
         pressed && { opacity: 0.6 },
         disabled && { opacity: 0.4 },
       ]}
     >
-      <View style={[s.knob, value && { transform: [{ translateX: 20 }] }]} />
+      <Toggle on={value} />
     </Pressable>
   );
 }
@@ -1292,24 +1288,6 @@ const useStyles = themed((c) => {
       marginBottom: 10,
     },
     cardTitle: { fontWeight: "700", fontSize: 15, color: c.ink },
-    toggle: {
-      width: 52,
-      height: 32,
-      borderRadius: 16,
-      backgroundColor: c.control,
-      padding: 3,
-    },
-    knob: {
-      width: 26,
-      height: 26,
-      borderRadius: 13,
-      backgroundColor: c.onPrimary,
-      shadowColor: "#000",
-      shadowOpacity: 0.2,
-      shadowRadius: 2,
-      shadowOffset: { width: 0, height: 1 },
-      elevation: 2,
-    },
     primary: common.button,
     primaryText: common.white,
     note: {

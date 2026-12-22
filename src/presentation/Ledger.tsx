@@ -23,6 +23,7 @@ import Dashboard from "./Dashboard";
 import EntryFlow from "./EntryFlow";
 import { ActivityScreen, ProfileScreen } from "./HistoryScreen";
 import { useLayout } from "./layout";
+import { Appear } from "./motion";
 import Navigation, { type Tab } from "./Navigation";
 import PracticeTour from "./PracticeTour";
 import { SecurityScreen, useBackHandler, useSecurity } from "./Security";
@@ -430,7 +431,9 @@ export default function Ledger({
       style={s.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      {content()}
+      <Appear key={screen} style={s.flex}>
+        {content()}
+      </Appear>
     </KeyboardAvoidingView>,
     // A stray tab tap would discard an unfinished entry.
     screen !== "Entry" && (
