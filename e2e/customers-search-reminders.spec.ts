@@ -89,19 +89,22 @@ test("rejects blank names and case-insensitive duplicates", async ({ page, app }
   for (const blank of ["", "   "]) {
     await page.getByPlaceholder("Full name").fill(blank);
     await button(page, "Save customer").click();
-    await expect(app.getAlertDialog()).toContainText("Enter a customer name");
-    await app.clickAlertButton("OK");
+    await expect(text(page, "Enter a customer name.")).toBeVisible();
+    await expect(app.getAlertDialog()).toHaveCount(0);
   }
 
+  // Typing clears the message.
   await page.getByPlaceholder("Full name").fill("  ALING NENA  ");
+  await expect(text(page, "Enter a customer name.")).toHaveCount(0);
   await page.getByPlaceholder("09…").fill("09171234567");
   await button(page, "Save customer").click();
-  await expect(app.getAlertDialog()).toContainText("Customer already exists");
-  await app.clickAlertButton("OK");
+  const duplicate = "This customer already exists. Change the name or phone number.";
+  await expect(text(page, duplicate)).toBeVisible();
   expect(await app.querySql("SELECT * FROM customers")).toHaveLength(1);
 
   // The same name with a different number is a different customer.
   await page.getByPlaceholder("09…").fill("09170000000");
+  await expect(text(page, duplicate)).toHaveCount(0);
   await button(page, "Save customer").click();
   await expect(text(page, "Remaining balance")).toBeVisible();
   expect(await app.querySql("SELECT * FROM customers")).toHaveLength(2);

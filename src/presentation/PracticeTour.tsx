@@ -2,13 +2,12 @@ import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Icon } from "./ui";
+import { BalanceCard, Icon, slice, Tap } from "./ui";
 import { peso } from "../domain/money";
 import {
   CustomerFields,
@@ -118,13 +117,15 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                   <Text style={s.title}>Customers</Text>
                   <NewCustomerButton practice onPress={() => go("new")} />
                 </View>
-                <View style={[s.field, s.line, { opacity: 0.45 }]}>
+                <View style={[s.field, s.line, { opacity: 0.6 }]}>
                   <Icon name="search" />
-                  <Text style={[s.input, { paddingTop: 14 }]}>
+                  <Text style={[s.input, s.flex, s.sub, { fontSize: 16, marginTop: 0, paddingTop: 15 }]}>
                     Search customers
                   </Text>
                 </View>
-                <Text style={s.sub}>Add your first customer to start.</Text>
+                <View style={s.panel}>
+                  <Text style={s.hint}>Add your first customer to start.</Text>
+                </View>
               </>
             ) : screen === "new" ? (
               <>
@@ -141,14 +142,13 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                 <Text style={s.title}>
                   {screen === "history" ? "Activity" : "Customer"}
                 </Text>
-                <View style={s.row}>
+                <View style={[s.row, { borderBottomWidth: 0 }]}>
                   <View style={s.avatar}>
                     <Icon name="users" />
                   </View>
                   <Text style={[s.bold, s.flex]}>{customer.name}</Text>
                 </View>
-                <Text style={s.label}>Remaining balance</Text>
-                <Text style={s.amount}>{peso(balance)}</Text>
+                <BalanceCard label="Remaining balance" amount={balance} />
                 {!paid && (
                   <CustomerActions
                     practice
@@ -160,22 +160,36 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                     }}
                   />
                 )}
-                {screen === "profile" && <Text style={s.heading}>History</Text>}
+                <Text style={s.heading}>
+                  {screen === "profile" ? "History" : "Today"}
+                </Text>
                 {!amounts.length && (
-                  <Text style={s.sub}>No transactions yet.</Text>
+                  <View style={s.panel}>
+                    <Text style={s.hint}>No transactions yet.</Text>
+                  </View>
                 )}
                 {amounts
                   .slice()
                   .reverse()
-                  .map((a) => (
-                    <View key={a} style={s.row}>
-                      <Icon name={a > 0 ? "up" : "down"} />
+                  .map((a, i) => (
+                    <View key={a} style={[s.row, slice(i, amounts.length)]}>
+                      <View
+                        style={[
+                          s.avatar,
+                          a > 0 && { backgroundColor: "#ffebd5" },
+                        ]}
+                      >
+                        <Icon
+                          name={a > 0 ? "up" : "down"}
+                          color={a > 0 ? "#97430d" : "#006753"}
+                        />
+                      </View>
                       <Text style={[s.bold, s.flex]}>
                         {a > 0 ? "Utang" : "Bayad"}
                       </Text>
-                      <Text style={s.bold}>
-                        {a > 0 ? "+" : ""}
-                        {peso(a)}
+                      <Text style={a > 0 ? s.bold : s.green}>
+                        {a > 0 ? "+" : "−"}
+                        {peso(Math.abs(a))}
                       </Text>
                     </View>
                   ))}
@@ -187,7 +201,7 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
       {paid && screen === "profile" && (
         <View style={s.nav}>
           {tabs.map((label) => (
-            <Pressable
+            <Tap
               key={label}
               disabled={label !== "Activity"}
               accessibilityRole="tab"
@@ -215,7 +229,7 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
                 }
               />
               <Text style={s.sub}>{label}</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
       )}

@@ -1,16 +1,13 @@
 import { CustomerActions } from "./CustomerControls";
-import { s as common } from "./styles";
-import { LinearGradient } from "expo-linear-gradient";
+import { colors, s as common } from "./styles";
 import {
   StyleSheet,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import { peso } from "../domain/money";
-import { Icon } from "./ui";
+import { BalanceCard, Icon, Tap } from "./ui";
 
 type Props = {
   total: number;
@@ -23,21 +20,12 @@ type Props = {
   onAdd: () => void;
   onPay: () => void;
   onAll: () => void;
+  /** Set when a backup is due: how the reminder explains it. */
+  backup?: { title: string; text: string };
+  onBackup: () => void;
 };
 
-const ink = "#132f2b";
-const green = "#006753";
-const border = "#e1e6e1";
-const waves = Array.from({ length: 18 }, (_, j) => (
-  <Path
-    key={j}
-    d={`M ${j * 5} 130 Q 72 ${120 + j * 2} 107 ${56 + j * 3} T 190 ${4 + j * 4}`}
-    fill="none"
-    stroke="#bded85"
-    opacity={0.38}
-  />
-));
-
+const { ink, green, line: border } = colors;
 export default function Dashboard({
   total,
   count,
@@ -49,12 +37,12 @@ export default function Dashboard({
   onAdd,
   onPay,
   onAll,
+  backup,
+  onBackup,
 }: Props) {
   const { width } = useWindowDimensions();
   const compact = width <= 365;
-  const fontSize = Math.min(40, Math.max(32, width / 10));
   const cash = (amount: number) => (masked ? "••••" : peso(amount));
-  const balance = cash(total);
   const date = now.toLocaleDateString("en-US", {
     weekday: "long",
     month: "short",
@@ -73,49 +61,27 @@ export default function Dashboard({
         </Text>
       </View>
 
-      <LinearGradient
-        colors={["#003a35", "#006452"]}
-        locations={[0.1, 1]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={s.card}
-      >
-        <Svg pointerEvents="none" width={165} height={120} style={s.waves}>
-          {waves}
-        </Svg>
-        <View style={[s.line, s.top]}>
-          <Text style={s.label}>Total to collect</Text>
-          <TouchableOpacity
-            accessibilityRole="button"
+      <BalanceCard
+        label="Total to collect"
+        amount={total}
+        masked={masked}
+        action={
+          <Tap
             accessibilityLabel={masked ? "Show amounts" : "Hide amounts"}
             onPress={onToggle}
             style={s.toggle}
           >
             <Icon name={masked ? "hidden" : "eye"} color="#daf5e9" size={22} />
-          </TouchableOpacity>
-        </View>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          style={[
-            s.balance,
-            { fontSize, lineHeight: Math.round(fontSize * 1.15) },
-          ]}
-        >
-          {masked ? balance : balance.slice(0, -3)}
-          {!masked && (
-            <Text style={[s.cents, { fontSize: fontSize * 0.68 }]}>
-              {balance.slice(-3)}
-            </Text>
-          )}
-        </Text>
-        <View style={s.inline}>
+          </Tap>
+        }
+      >
+        <View style={[s.inline, { marginTop: 16 }]}>
           <Icon name="users" size={16} color="#d1eee4" />
           <Text style={[s.small, s.count]}>
             {count} {count === 1 ? "customer" : "customers"} with a balance
           </Text>
         </View>
-      </LinearGradient>
+      </BalanceCard>
 
       <CustomerActions pay start={(mode) => mode === 1 ? onAdd() : onPay()} />
 
@@ -157,18 +123,37 @@ export default function Dashboard({
         })}
       </View>
 
+      {backup && (
+        <View style={s.reminder}>
+          <View style={[s.inline, { alignItems: "flex-start", gap: 10 }]}>
+            <Icon name="history" color="#8a3d0b" />
+            <View style={{ flex: 1 }}>
+              <Text accessibilityRole="header" style={common.bold}>
+                {backup.title}
+              </Text>
+              <Text style={s.reminderText}>{backup.text}</Text>
+            </View>
+          </View>
+          <Tap
+            onPress={onBackup}
+            style={[common.button, common.secondary, { minHeight: 44 }]}
+          >
+            <Text style={common.secondaryText}>Back up now</Text>
+          </Tap>
+        </View>
+      )}
+
       <View style={[s.line, s.recent]}>
         <Text accessibilityRole="header" style={s.heading}>
           Recent activity
         </Text>
-        <TouchableOpacity
-          accessibilityRole="button"
+        <Tap
           onPress={onAll}
           style={[s.inline, s.link]}
         >
           <Text style={[s.button, { color: green }]}>View all</Text>
           <Icon name="right" color={green} size={22} />
-        </TouchableOpacity>
+        </Tap>
       </View>
     </>
   );
@@ -193,37 +178,27 @@ const s = StyleSheet.create({
     transform: [{ rotate: "-6deg" }],
   },
   title: { color: ink, fontSize: 28, fontWeight: "700", letterSpacing: -1.4 },
-  small: { color: "#61736e", fontSize: 13, flexShrink: 1 },
+  small: { color: colors.muted, fontSize: 13, flexShrink: 1 },
   date: { marginLeft: "auto", marginTop: 4 },
-  card: {
-    paddingHorizontal: 21,
-    paddingTop: 12,
-    paddingBottom: 22,
-    borderRadius: 24,
-    overflow: "hidden",
-    boxShadow: "0px 7px 15px #004b3614",
-  },
-  waves: { position: "absolute", right: -25, bottom: -2 },
-  top: { minHeight: 44 },
-  label: { color: "white", fontSize: 15, flexShrink: 1 },
   toggle: {
     width: 44,
     height: 44,
     alignItems: "center",
     justifyContent: "center",
   },
-  balance: {
-    marginTop: 3,
-    marginBottom: 16,
-    fontWeight: "600",
-    color: "white",
-    letterSpacing: -1.7,
-    fontVariant: ["tabular-nums"],
-  },
-  cents: { color: "#cbebdc", letterSpacing: -0.8 },
   count: { color: "#d1eee4" },
   button: { fontSize: 14, fontWeight: "600", color: "white", flexShrink: 1 },
   panel: common.panel,
+  reminder: {
+    marginTop: 15,
+    padding: 14,
+    gap: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#e5b98f",
+    backgroundColor: "#fff4e6",
+  },
+  reminderText: { fontSize: 14, lineHeight: 20, color: "#6b3a17", marginTop: 2 },
   column: { flex: 1, minWidth: 0 },
   divider: { borderLeftWidth: 1, borderLeftColor: border, paddingLeft: 16 },
   amount: {

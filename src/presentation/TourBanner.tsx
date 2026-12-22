@@ -103,7 +103,7 @@ const s = StyleSheet.create({
   fill: { height: "100%", backgroundColor: "#d6f783", borderRadius: 2 },
   button: {
     marginRight: __DEV__ ? 42 : 0,
-    minHeight: 30,
+    minHeight: 32,
     justifyContent: "center",
     paddingHorizontal: 12,
     paddingVertical: 4,
@@ -115,5 +115,5 @@ const s = StyleSheet.create({
   action: { color: "#fff", fontWeight: "700", fontSize: 13 },
   dark: { color: "#004038" },
   title: { fontSize: 17, lineHeight: 21, fontWeight: "700", color: "#fff" },
-  hint: { fontSize: 14, lineHeight: 17, color: "#e4f4ec" },
+  hint: { fontSize: 14, lineHeight: 19, color: "#e4f4ec" },
 });

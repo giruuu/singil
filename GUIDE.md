@@ -18,7 +18,7 @@ To try the regular ledger, use a fictional customer. These steps create persiste
 
 | Task | Where to go |
 | --- | --- |
-| Find a customer | **Customers** → search by name or phone digits |
+| Find a customer | **Customers** → search by name or phone digits. If no one matches, tap **Add** to create a customer with that name. |
 | Update a name or number | Customer profile → **Edit**. Past entries follow the updated profile. |
 | Send a balance reminder | Customer profile → **Share reminder**. Check the recipient and message in the system share sheet. |
 | Fix an incorrect payment | **Activity** → transaction → **Void transaction**. Read the balance preview and supply a reason. |
@@ -34,7 +34,8 @@ Voiding creates an equal and opposite entry. The original and reversal stay in h
 **Backups are unencrypted JSON files.** They contain customer details, transaction notes and correction history. Keep them in a private location. Temporary copies may remain in device caches.
 
 - Singil keeps its ledger on the device without automatic cloud sync. Export a backup before uninstalling or switching phones.
-- To export, choose **Create backup** and save the file through the share sheet. On iOS, use **Save to Files**. Check the file exists before relying on it.
+- To export, choose **Create backup** and save the file through the share sheet. On iOS, use **Save to Files**. Check that the file exists, then tap **Yes, I saved it** so Singil can show your last backup date.
+- Home reminds you to back up after five entries, then weekly when there are new entries.
 - To restore, select the JSON file, compare the saved and current counts, then confirm replacement. **Restore replaces the whole ledger.** Export current records first if you may need them. Invalid imports are rejected. A failed database write rolls back the replacement.
 - App lock settings stay on the device. A PIN restricts access through the app. It does not encrypt the ledger or backups. There is no PIN recovery service. If you forget the PIN, you must reinstall Singil, which erases the ledger on the phone. Keep a backup you can access independently.
 - Biometric unlock is optional on supported devices. Face ID needs a native build with its permission configured. Use a PIN when testing through Expo Go.

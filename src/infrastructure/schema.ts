@@ -3,6 +3,7 @@ PRAGMA recursive_triggers = ON;
 PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, name TEXT COLLATE NOCASE NOT NULL CHECK(length(trim(name))>0), phone TEXT NOT NULL, UNIQUE(name, phone));
 CREATE TABLE IF NOT EXISTS local_preferences(key TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS last_backup(id INTEGER PRIMARY KEY CHECK(id=1), saved INTEGER NOT NULL, entries INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY, customer INTEGER NOT NULL REFERENCES customers(id), amount INTEGER NOT NULL CHECK(typeof(amount)='integer' AND amount != 0), note TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS reversals(original INTEGER PRIMARY KEY REFERENCES entries(id), reversal INTEGER NOT NULL UNIQUE REFERENCES entries(id));
 CREATE TRIGGER IF NOT EXISTS validate_reversal BEFORE INSERT ON reversals
@@ -37,6 +38,9 @@ export const needsTutorial =
   "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM customers) AND NOT EXISTS (SELECT 1 FROM local_preferences WHERE key='tutorial_done')";
 export const finishTutorial =
   "INSERT OR IGNORE INTO local_preferences(key) VALUES('tutorial_done')";
+export const lastBackup = "SELECT saved,entries FROM last_backup WHERE id=1";
+export const recordBackup =
+  "INSERT OR REPLACE INTO last_backup(id,saved,entries) VALUES(1,?,?)";
 export const amountsHidden =
   "SELECT 1 FROM local_preferences WHERE key='amounts_hidden'";
 export const hideAmounts =

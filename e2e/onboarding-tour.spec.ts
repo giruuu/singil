@@ -41,7 +41,7 @@ async function walkTour(page: Page) {
   await step(14);
   await expect(text(page, "₱60.00")).toBeVisible();
   await expect(text(page, "+₱100.00")).toBeVisible();
-  await expect(text(page, "-₱40.00")).toBeVisible();
+  await expect(text(page, "−₱40.00")).toBeVisible();
   await button(page, "Finish tour").click();
 }
 
