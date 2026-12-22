@@ -79,7 +79,34 @@ test("Back while locked keeps an unfinished entry", async ({ page, app }) => {
   await expect(amount(page)).toHaveValue("77");
   // Back works normally again after unlocking.
   expect(await app.pressBack()).toBe(true);
+  await app.clickAlertButton("Discard");
   await expect(text(page, "Remaining balance")).toBeVisible();
+});
+
+test("Back asks before discarding a typed amount or note, but not an empty entry", async ({ page, app }) => {
+  await addCustomer(page);
+  await button(page, "Add utang").click();
+  await button(page, "Back").click();
+  await expect(app.getAlertDialog()).toHaveCount(0);
+  await expect(text(page, "Remaining balance")).toBeVisible();
+
+  await button(page, "Add utang").click();
+  await amount(page).fill("77");
+  await button(page, "Back").click();
+  await expect(app.getAlertDialog()).toContainText("Discard this entry?");
+  await app.clickAlertButton("Keep editing");
+  await expect(amount(page)).toHaveValue("77");
+  await button(page, "Back").click();
+  await app.clickAlertButton("Discard");
+  await expect(text(page, "Remaining balance")).toBeVisible();
+
+  await button(page, "Add utang").click();
+  await expect(amount(page)).toHaveValue("");
+  await page.getByLabel("Note (optional)").fill("Bigas");
+  expect(await app.pressBack()).toBe(true);
+  await app.clickAlertButton("Discard");
+  await expect(text(page, "Remaining balance")).toBeVisible();
+  expect(await app.querySql("SELECT * FROM entries")).toHaveLength(0);
 });
 
 test("Back while locked keeps the backup screen open", async ({ page, app }) => {
