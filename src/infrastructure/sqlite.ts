@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { LedgerStore } from "../application/ledger";
 import type { Customer, Entry } from "../domain/activity";
+import type { BackupRecord } from "../domain/backup";
 import {
   activityQuery,
   amountsHidden,
@@ -8,7 +9,9 @@ import {
   finishTutorial,
   hideAmounts,
   homeQuery,
+  lastBackup,
   needsTutorial,
+  recordBackup,
   showAmounts,
 } from "./schema.ts";
 import { readBackup, restoreBackup } from "./backup.ts";
@@ -67,6 +70,10 @@ export function sqliteStore(db: SQLiteDatabase): LedgerStore {
           id,
         );
       });
+    },
+    lastBackup: () => db.getFirstSync<BackupRecord>(lastBackup) ?? undefined,
+    recordBackup: ({ saved, entries }) => {
+      db.runSync(recordBackup, saved, entries);
     },
     backup: () => readBackup(db),
     restore: (data) => restoreBackup(db, data),

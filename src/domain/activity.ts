@@ -14,6 +14,17 @@ export type Entry = {
   original?: number | null;
   reversal?: number | null;
 };
+/** Groups neighbouring entries posted on the same local day, keeping their order. */
+export function byDay(entries: Entry[]) {
+  const days: { day: number; data: Entry[] }[] = [];
+  for (const e of entries) {
+    const day = new Date(e.created).setHours(0, 0, 0, 0);
+    const last = days[days.length - 1];
+    if (last?.day === day) last.data.push(e);
+    else days.push({ day, data: [e] });
+  }
+  return days;
+}
 export function daily(entries: Entry[], now: Date) {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);

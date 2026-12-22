@@ -16,6 +16,21 @@ export type BackupData = {
   reversals: Reversal[];
 };
 
+/** The last backup the owner confirmed saving, and how many entries it held. */
+export type BackupRecord = { saved: number; entries: number };
+
+const FIRST_REMINDER = 5;
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+export function backupDue(
+  entries: number,
+  last: BackupRecord | undefined,
+  now: number,
+) {
+  if (!last) return entries >= FIRST_REMINDER;
+  // The absolute difference still reminds if the device clock was once ahead.
+  return entries > last.entries && Math.abs(now - last.saved) >= WEEK;
+}
+
 function check(ok: unknown): asserts ok {
   if (!ok) throw new Error("Invalid Singil backup");
 }

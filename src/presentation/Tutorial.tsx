@@ -36,7 +36,11 @@ export default function Tutorial({ onExit, onTour }: Props) {
             accessibilityRole="button"
             accessibilityLabel="Skip introduction"
             hitSlop={8}
-            style={[s.touch, { marginRight: __DEV__ ? 44 : 0 }]}
+            style={({ pressed }) => [
+              s.touch,
+              { marginRight: __DEV__ ? 44 : 0 },
+              pressed && s.pressed,
+            ]}
             onPress={onExit}
           >
             <Text style={s.link}>Skip</Text>
@@ -136,7 +140,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
               <Pressable
                 accessibilityRole="button"
                 hitSlop={8}
-                style={s.touch}
+                style={({ pressed }) => [s.touch, pressed && s.pressed]}
                 onPress={() => setPage(0)}
               >
                 <Icon name="back" />
@@ -145,7 +149,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
               <Pressable
                 accessibilityRole="button"
                 hitSlop={8}
-                style={s.touch}
+                style={({ pressed }) => [s.touch, pressed && s.pressed]}
                 onPress={onExit}
               >
                 <Text style={s.link}>Start using Singil</Text>
@@ -246,7 +250,7 @@ const s = StyleSheet.create({
   },
   link: { fontSize: 15, fontWeight: "700", color: "#005c4c" },
   dots: { flexDirection: "row", gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#dce6df" },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#7b8f86" },
   dotOn: { width: 24, backgroundColor: "#006753" },
   scroll: { flex: 1 },
   body: { paddingVertical: 12, gap: 14 },
@@ -306,6 +310,6 @@ const s = StyleSheet.create({
   },
   footer: { gap: 4 },
   primary: common.button,
-  pressed: { opacity: 0.85 },
+  pressed: { opacity: 0.6 },
   button: common.white,
 });

@@ -1,5 +1,7 @@
 export function cents(raw: string) {
-  const s = raw.trim();
+  let s = raw.trim();
+  // Commas count only as thousands separators, so "1,2" stays invalid.
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replaceAll(",", "");
   if (!/^\d{1,9}(\.\d{1,2})?$/.test(s)) return 0;
   const [whole, fraction = ""] = s.split(".");
   return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));

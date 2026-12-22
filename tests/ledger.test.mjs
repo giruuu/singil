@@ -6,7 +6,9 @@ import { schema } from "../src/infrastructure/schema.ts";
 test("exact centavos and invalid inputs", () => {
   assert.equal(cents("12.3"), 1230);
   assert.equal(peso(cents("1234.05")), "₱1,234.05");
-  for (const s of ["-1", "1e2", "1.234", "", "0", "1,2"])
+  assert.equal(cents("1,250.50"), 125050);
+  assert.equal(cents("999,999,999.99"), 99999999999);
+  for (const s of ["-1", "1e2", "1.234", "", "0", "1,2", "12,50", "1,2500", ",250", "1,250.505", "1,000,000,000"])
     assert.equal(cents(s), 0);
 });
 test("separate accounts, partial payment, overpayment and settlement", () => {
@@ -128,4 +130,26 @@ test("tutorial appears only for an empty ledger until skipped or finished", () =
   assert.equal(show(), false);
   assert.equal(db.prepare("SELECT count(*) AS n FROM entries").get().n, 0);
   db.close();
+});
+import { byDay } from "../src/domain/activity.ts";
+test("history groups neighbouring entries by local day without reordering them", () => {
+  const at = (day, hour) => new Date(2026, 11, day, hour).getTime();
+  const rows = [at(20, 23), at(20, 0), at(19, 23), at(20, 1)].map((created, id) => ({ id, created }));
+  assert.deepEqual(
+    byDay(rows).map((d) => [new Date(d.day).getDate(), d.data.map((e) => e.id)]),
+    [[20, [0, 1]], [19, [2]], [20, [3]]],
+  );
+  assert.deepEqual(byDay([]), []);
+});
+import { backupDue } from "../src/domain/backup.ts";
+test("backup reminders start at five entries, then weekly only with new entries", () => {
+  const day = 86400000, now = 100 * day;
+  assert.equal(backupDue(4, undefined, now), false);
+  assert.equal(backupDue(5, undefined, now), true);
+  const last = { saved: now - 7 * day, entries: 5 };
+  assert.equal(backupDue(5, last, now), false);
+  assert.equal(backupDue(6, last, now), true);
+  assert.equal(backupDue(6, last, now - 1), false);
+  // A backup dated far ahead by a wrong clock must not silence reminders.
+  assert.equal(backupDue(6, { saved: now + 30 * day, entries: 5 }, now), true);
 });

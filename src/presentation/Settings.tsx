@@ -1,11 +1,45 @@
-import { ScrollView, Text, View, Pressable } from "react-native";
-import { Icon } from "./ui";
+import { ScrollView, Text, View } from "react-native";
+import { Icon, slice, Tap } from "./ui";
 import { s } from "./styles";
+
+type Row = {
+  icon: "history" | "lock" | "receipt" | "users";
+  title: string;
+  text: string;
+  onPress: () => void;
+};
+function Group({ title, rows }: { title: string; rows: Row[] }) {
+  return (
+    <>
+      <Text accessibilityRole="header" style={s.heading}>
+        {title}
+      </Text>
+      {rows.map((row, i) => (
+        <Tap
+          key={row.title}
+          onPress={row.onPress}
+          style={[s.row, slice(i, rows.length)]}
+        >
+          <View style={s.avatar}>
+            <Icon name={row.icon} />
+          </View>
+          <View style={s.flex}>
+            <Text style={s.bold}>{row.title}</Text>
+            <Text style={s.sub}>{row.text}</Text>
+          </View>
+          <Icon name="right" size={17} />
+        </Tap>
+      ))}
+    </>
+  );
+}
+
 export default function Settings({
   customers,
   transactions,
   push,
   summary,
+  backup,
   intro,
   tour,
 }: {
@@ -13,86 +47,70 @@ export default function Settings({
   transactions: number;
   push: (page: "Security" | "Backup") => void;
   summary: string;
+  backup: string;
   intro: () => void;
   tour: () => void;
 }) {
   return (
     <ScrollView contentContainerStyle={s.body}>
-      <Text style={s.title}>Settings</Text>
+      <Text accessibilityRole="header" style={s.title}>
+        Settings
+      </Text>
       <View
         style={{
           backgroundColor: "#003f36",
-          padding: 22,
-          borderRadius: 22,
-          marginVertical: 20,
-          gap: 10,
+          padding: 18,
+          borderRadius: 24,
+          marginTop: 16,
+          marginBottom: 8,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 14,
         }}
       >
         <Icon name="receipt" color="#d6f783" size={30} />
-        <Text style={[s.title, { color: "white" }]}>Singil</Text>
-        <Text style={{ color: "#d1eee4" }}>
-          Local ledger · {customers} customers · {transactions} entries
-        </Text>
+        <View style={s.flex}>
+          <Text style={[s.title, { color: "white" }]}>Singil</Text>
+          <Text style={{ color: "#d1eee4", fontSize: 13, marginTop: 2 }}>
+            Local ledger · {customers} customers · {transactions} entries
+          </Text>
+        </View>
       </View>
-      <Text style={s.heading}>Data & privacy</Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => push("Backup")}
-        style={s.row}
-      >
-        <View style={s.avatar}>
-          <Icon name="history" />
-        </View>
-        <View style={s.flex}>
-          <Text style={s.bold}>Backup & restore</Text>
-          <Text style={s.sub}>Export or restore a ledger file</Text>
-        </View>
-        <Icon name="right" />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => push("Security")}
-        style={s.row}
-      >
-        <View style={s.avatar}>
-          <Icon name="lock" />
-        </View>
-        <View style={s.flex}>
-          <Text style={s.bold}>Security</Text>
-          <Text style={s.sub}>{summary}</Text>
-        </View>
-        <Icon name="right" />
-      </Pressable>
-      <Text style={s.heading}>Help</Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => intro()}
-        style={s.row}
-      >
-        <View style={s.avatar}>
-          <Icon name="receipt" />
-        </View>
-        <View style={s.flex}>
-          <Text style={s.bold}>Replay introduction</Text>
-          <Text style={s.sub}>Learn how balances work</Text>
-        </View>
-        <Icon name="right" />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => tour()}
-        style={s.row}
-      >
-        <View style={s.avatar}>
-          <Icon name="users" />
-        </View>
-        <View style={s.flex}>
-          <Text style={s.bold}>Take a guided tour</Text>
-          <Text style={s.sub}>Practice adding a customer, utang and bayad</Text>
-        </View>
-        <Icon name="right" />
-      </Pressable>
-      <Text style={[s.sub, { marginTop: 22 }]}>
+      <Group
+        title="Data & privacy"
+        rows={[
+          {
+            icon: "history",
+            title: "Backup & restore",
+            text: backup,
+            onPress: () => push("Backup"),
+          },
+          {
+            icon: "lock",
+            title: "Security",
+            text: summary,
+            onPress: () => push("Security"),
+          },
+        ]}
+      />
+      <Group
+        title="Help"
+        rows={[
+          {
+            icon: "receipt",
+            title: "Replay introduction",
+            text: "Learn how balances work",
+            onPress: intro,
+          },
+          {
+            icon: "users",
+            title: "Take a guided tour",
+            text: "Practice adding a customer, utang and bayad",
+            onPress: tour,
+          },
+        ]}
+      />
+      <Text style={[s.sub, { marginTop: 16, lineHeight: 19 }]}>
         Stored on this device. Keep a private backup before switching phones or
         uninstalling Singil.
       </Text>
