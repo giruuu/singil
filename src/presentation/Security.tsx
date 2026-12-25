@@ -48,19 +48,19 @@ import { useFeedback } from "./feedback";
 import { motionReduced } from "./motion";
 import {
   Button,
-  HeroCard,
   Icon,
   IconCircle,
   ListRow,
   Notice,
-  ScreenHeader,
   Tap,
   TextButton,
   Toggle,
 } from "./ui";
 import { commonStyles, radius, type } from "./styles";
 import { themed, useTheme } from "./theme";
+import type { IconName } from "./icons";
 import { useLayout } from "./layout";
+import Screen, { Outcome } from "./Screen";
 
 import { KEY, type SecurityStorage } from "../application/security";
 import {
@@ -739,6 +739,8 @@ function Keypad({
 }) {
   const c = useTheme().colors;
   const s = useStyles();
+  const { short } = useLayout();
+  const size = [s.key, short && s.keyShort];
   const key = (d: string) => (
     <Tap
       press
@@ -747,32 +749,26 @@ function Keypad({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => onDigit(d)}
-      style={[s.key, dark ? s.keyDark : s.keyLight]}
+      style={[size, dark ? s.keyDark : s.keyLight]}
     >
       <Text style={[s.keyText, dark && { color: c.onPrimary }]}>{d}</Text>
     </Tap>
   );
-  const plain = (label: string, onPress: () => void, a11y = label) => (
-    <Tap accessibilityLabel={a11y} onPress={onPress} style={[s.key, s.wideKey]}>
-      <Text
-        style={[s.plainKey, { color: dark ? c.lime : c.green }]}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-      >
-        {label}
-      </Text>
+  const symbol = (icon: IconName, label: string, onPress: () => void) => (
+    <Tap press accessibilityLabel={label} onPress={onPress} style={size}>
+      <Icon name={icon} color={dark ? c.lime : c.green} size="lg" />
     </Tap>
   );
   return (
     <View style={s.keys}>
       {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(key)}
       {extra ? (
-        plain(extra.label, extra.onPress, `Unlock with ${extra.label}`)
+        symbol("face", `Unlock with ${extra.label}`, extra.onPress)
       ) : (
-        <View style={s.key} />
+        <View style={size} />
       )}
       {key("0")}
-      {plain("Delete", onDelete)}
+      {symbol("erase", "Delete", onDelete)}
     </View>
   );
 }
@@ -823,48 +819,52 @@ export function SecurityScreen({
 
   if (step.name === "done")
     return (
-      <ScrollView contentContainerStyle={s.body}>
-        <View style={[s.center, { marginVertical: 40 }]}>
-          <IconCircle name="check" tone="lime" large />
-          <Text style={s.h1} accessibilityRole="header">
-            {step.title}
-          </Text>
-          <Text style={[s.small, s.centerText]}>{step.text}</Text>
-        </View>
-        <Button
-          label={step.next === "offerBio" ? "Continue" : "Done"}
-          onPress={() =>
-            setStep(
-              step.next === "home" ? { name: "home" } : { name: "offerBio" },
-            )
-          }
-        />
-      </ScrollView>
+      <Screen
+        hero={<Outcome icon="check" title={step.title} text={step.text} />}
+        footer={
+          <Button
+            grow
+            label={step.next === "offerBio" ? "Continue" : "Done"}
+            onPress={() =>
+              setStep(
+                step.next === "home" ? { name: "home" } : { name: "offerBio" },
+              )
+            }
+          />
+        }
+      />
     );
 
   const unavailable = sec.status === "unavailable";
   const bioBlocked = !sec.pinEnabled || !sec.biometry.available;
   return (
-    <ScrollView contentContainerStyle={s.body}>
-      <ScreenHeader title="Security" onBack={onBack} />
-
-      <HeroCard style={s.status}>
-        <IconCircle name="lock" tone="lime" />
-        <View style={s.fill}>
-          <View style={s.statusTitle}>
-            <Text style={[s.heading, s.onDark]}>App lock</Text>
-            <View style={[s.badge, !sec.pinEnabled && s.badgeOff]}>
-              <Text style={[s.badgeText, !sec.pinEnabled && s.badgeTextOff]}>
-                {unavailable ? "Not available" : sec.summary}
-              </Text>
+    <Screen
+      title="Security"
+      onBack={onBack}
+      hero={
+        <View style={s.status}>
+          <IconCircle name="lock" tone="lime" />
+          <View style={s.fill}>
+            <View style={s.statusTitle}>
+              <Text style={[s.heading, s.onDark]}>App lock</Text>
+              <View style={[s.badge, !sec.pinEnabled && s.badgeOff]}>
+                <Text style={[s.badgeText, !sec.pinEnabled && s.badgeTextOff]}>
+                  {unavailable ? "Not available" : sec.summary}
+                </Text>
+              </View>
             </View>
+            <Text style={[s.small, s.onDarkSoft]}>
+              Keep balances private when you hand over your phone.
+            </Text>
           </View>
-          <Text style={[s.small, s.onDarkSoft]}>
-            Keep balances private when you hand over your phone.
-          </Text>
         </View>
-      </HeroCard>
-
+      }
+      footer={
+        sec.pinEnabled && (
+          <Button grow label="Lock now" icon="lock" onPress={sec.lock} />
+        )
+      }
+    >
       <ListRow
         icon="lock"
         title="App PIN"
@@ -924,16 +924,12 @@ export function SecurityScreen({
         }
       />
 
-      <View style={{ gap: 16, marginTop: 16 }}>
-        {sec.pinEnabled && (
-          <Button label="Lock now" icon="lock" onPress={sec.lock} />
-        )}
-        <Notice
-          icon="lock"
-          text="Your PIN is kept only in this device’s secure storage and is never sent anywhere. Singil can’t recover a forgotten PIN."
-        />
-      </View>
-    </ScrollView>
+      <Notice
+        icon="lock"
+        text="Your PIN is kept only in this device’s secure storage and is never sent anywhere. Singil can’t recover a forgotten PIN."
+        style={{ marginTop: 16 }}
+      />
+    </Screen>
   );
 }
 
@@ -1037,8 +1033,7 @@ function PinStep({
     step.name === "verify" && sec.biometricEnabled && sec.biometry.available;
 
   return (
-    <ScrollView contentContainerStyle={s.body}>
-      <ScreenHeader title={title} onBack={onCancel} />
+    <Screen title={title} onBack={onCancel}>
       <View style={[s.pinPage, short && s.pinPageShort]}>
         <View style={[s.center, s.pinIntro, short && { width: 300 }]}>
           <Text style={s.small}>{hint}</Text>
@@ -1053,7 +1048,7 @@ function PinStep({
               <TextButton
                 label="Back up first"
                 onPress={onBackup}
-                style={{ alignSelf: "flex-start", marginVertical: -8 }}
+                style={s.backUp}
               />
             </Notice>
           )}
@@ -1090,7 +1085,7 @@ function PinStep({
           }
         />
       </View>
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -1100,48 +1095,54 @@ function OfferBio({ onDone }: { onDone: (s: Step) => void }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const label = sec.biometry.label;
+  async function turnOn() {
+    setBusy(true);
+    setErr("");
+    try {
+      if (await sec.setBiometric(true))
+        return onDone({
+          name: "done",
+          title: `${label} is on`,
+          text: "You can still unlock with your PIN.",
+          next: "home",
+        });
+      setErr(`${label} didn’t turn on. You can try again later.`);
+    } catch {
+      setErr(`${label} didn’t turn on. You can try again later.`);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <ScrollView contentContainerStyle={s.body}>
-      <View style={[s.center, { marginTop: 40 }]}>
-        <IconCircle name="face" large />
-        <Text style={s.h1} accessibilityRole="header">
-          Use {label}?
-        </Text>
-        <Text style={[s.small, s.centerText]}>
-          Unlock Singil faster. Your PIN still works anytime.
-        </Text>
-        <Text style={[s.msg, s.error]} accessibilityLiveRegion="polite">
-          {err}
-        </Text>
-      </View>
-      <Button
-        label={`Turn on ${label}`}
-        disabled={busy}
-        onPress={async () => {
-          setBusy(true);
-          setErr("");
-          try {
-            if (await sec.setBiometric(true))
-              return onDone({
-                name: "done",
-                title: `${label} is on`,
-                text: "You can still unlock with your PIN.",
-                next: "home",
-              });
-            setErr(`${label} didn’t turn on. You can try again later.`);
-          } catch {
-            setErr(`${label} didn’t turn on. You can try again later.`);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      />
-      <TextButton
-        label="Not now"
-        onPress={() => onDone({ name: "home" })}
-        style={{ alignSelf: "center", marginTop: 8 }}
-      />
-    </ScrollView>
+    <Screen
+      hero={
+        <Outcome
+          icon="face"
+          title={`Use ${label}?`}
+          text="Unlock Singil faster. Your PIN still works anytime."
+        />
+      }
+      footer={
+        <>
+          <Button
+            grow
+            label={`Turn on ${label}`}
+            disabled={busy}
+            onPress={turnOn}
+          />
+          <Button
+            grow
+            label="Not now"
+            tone="outlined"
+            onPress={() => onDone({ name: "home" })}
+          />
+        </>
+      }
+    >
+      <Text style={[s.msg, s.error]} accessibilityLiveRegion="polite">
+        {err}
+      </Text>
+    </Screen>
   );
 }
 
@@ -1151,10 +1152,14 @@ const useStyles = themed((c) => {
   const common = commonStyles(c);
   return StyleSheet.create({
     fill: { flex: 1 },
-    body: common.body,
     center: { alignItems: "center" },
     // On its side, a phone has no height for the keypad below the title.
-    pinPage: { flexGrow: 1, alignItems: "center" },
+    pinPage: {
+      flexGrow: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 28,
+    },
     pinPageShort: {
       flexDirection: "row",
       alignItems: "center",
@@ -1192,13 +1197,13 @@ const useStyles = themed((c) => {
     badgeOff: { backgroundColor: c.warm },
     badgeText: { fontSize: type.caption, fontWeight: "700", color: c.green },
     badgeTextOff: { color: c.onWarm },
+    // Starts where the warning’s text does, after its icon.
+    backUp: { alignSelf: "flex-start", marginLeft: 36, marginVertical: -8 },
     warning: { alignSelf: "stretch", marginTop: 8, padding: 12, gap: 0 },
     status: {
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      paddingTop: 20,
-      marginBottom: 16,
     },
     statusTitle: {
       flexDirection: "row",
@@ -1233,6 +1238,8 @@ const useStyles = themed((c) => {
       alignItems: "center",
       justifyContent: "center",
     },
+    // Four rows have to fit beside the text when a phone is on its side.
+    keyShort: { width: 54, height: 54 },
     keyLight: {
       backgroundColor: c.surface,
       borderWidth: 1,
@@ -1245,8 +1252,5 @@ const useStyles = themed((c) => {
       borderColor: c.glassLine,
     },
     keyText: { fontSize: type.title, fontWeight: "600", color: c.ink },
-    // Borrows half of each gap, so "Fingerprint" fits on one line.
-    wideKey: { width: 84, marginHorizontal: -10 },
-    plainKey: { fontSize: type.small, fontWeight: "600", textAlign: "center" },
   });
 });

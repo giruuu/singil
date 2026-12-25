@@ -1,21 +1,21 @@
+import { StyleSheet, Text, View } from "react-native";
+import type { Entry } from "../domain/activity";
+import { peso } from "../domain/money";
 import { CustomerActions } from "./CustomerControls";
-import { commonStyles, radius, type, useCommon } from "./styles";
-import { themed, useTheme } from "./theme";
-import { Spot, useSpotScroll } from "./spot";
-import { useLayout } from "./layout";
 import { EntryRow } from "./EntryRow";
 import { plural } from "./format";
-import type { Entry } from "../domain/activity";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { peso } from "../domain/money";
+import { useLayout } from "./layout";
+import Screen, { Figure, HeroRow } from "./Screen";
+import { room, Spot, useSpotScroll } from "./spot";
+import { commonStyles, radius, useCommon } from "./styles";
+import { themed, useTheme } from "./theme";
 import {
-  BalanceCard,
   Button,
   EmptyState,
   Icon,
   Notice,
-  ScreenHeader,
   SectionHeading,
+  Stats,
   Tap,
   TextButton,
 } from "./ui";
@@ -59,7 +59,7 @@ export default function Dashboard({
   const s = useStyles();
   const common = useCommon();
   const c = useTheme().colors;
-  const { compact, columns } = useLayout();
+  const { columns } = useLayout();
   const cash = (amount: number) => (masked ? "••••" : peso(amount));
   const date = now.toLocaleDateString("en-US", {
     weekday: "long",
@@ -68,99 +68,76 @@ export default function Dashboard({
   });
 
   return (
-    <ScrollView
-      ref={useSpotScroll()}
-      contentContainerStyle={[common.body, columns && common.wideBody]}
-    >
-      <ScreenHeader
-        title="Singil"
-        leading={
-          <View style={s.brand}>
-            <Icon name="receipt" color={c.lime} />
-          </View>
-        }
-        action={<Text style={common.hint}>{date}</Text>}
-      />
-
-      <View style={columns && common.columns}>
-        <View style={columns && common.column}>
-          <Spot id="total">
-            <BalanceCard
+    <Screen
+      wide
+      scrollRef={useSpotScroll()}
+      title="Singil"
+      leading={
+        <View style={s.brand}>
+          <Icon name="receipt" color={c.onLime} />
+        </View>
+      }
+      action={<Text style={[common.hint, s.soft]}>{date}</Text>}
+      hero={
+        <HeroRow>
+          <Spot id="total" style={[room, columns && common.column]}>
+            <Figure
               label="Total to collect"
               amount={total}
               masked={masked}
-              action={
+              side={
                 <Tap
+                  press
                   accessibilityLabel={masked ? "Show amounts" : "Hide amounts"}
                   onPress={onToggle}
                   style={[common.round, s.toggle]}
                 >
-                  <Icon name={masked ? "hidden" : "eye"} color={c.heroText} />
+                  <Icon name={masked ? "hidden" : "eye"} color={c.onPrimary} />
                 </Tap>
               }
             >
-              <View style={[common.inline, { marginTop: 12 }]}>
-                <Icon name="users" size="sm" color={c.heroText} />
-                <Text style={[common.hint, s.count]}>
-                  {plural(count, "customer")} with a balance
-                </Text>
-              </View>
-            </BalanceCard>
+              <Text style={[common.hint, s.soft]}>
+                {plural(count, "customer")} with a balance
+              </Text>
+            </Figure>
           </Spot>
-
           <CustomerActions
             pay
             start={(mode) => (mode === 1 ? onAdd() : onPay())}
           />
-
-          <View style={[common.panel, s.today, compact && { padding: 12 }]}>
-            {(["Bayad", "Utang"] as const).map((label) => {
-              const paid = label === "Bayad";
-              return (
-                <View key={label} style={[common.column, !paid && s.divider]}>
-                  <View style={common.inline}>
-                    <Icon
-                      name={paid ? "down" : "up"}
-                      size="sm"
-                      color={paid ? c.green : c.onWarm}
-                    />
-                    <Text style={[common.hint, { flexShrink: 1 }]}>
-                      {label} today
-                    </Text>
-                  </View>
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    style={[
-                      common.amount,
-                      s.amount,
-                      paid && { color: c.green },
-                    ]}
-                  >
-                    {cash(paid ? bayad : utang)}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-
-        <View style={columns && common.column}>
+        </HeroRow>
+      }
+    >
+      <View style={columns && common.columns}>
+        <View style={[{ gap: 16 }, columns && common.column]}>
+          <Stats
+            items={[
+              {
+                icon: "down",
+                label: "Bayad today",
+                value: cash(bayad),
+                color: c.green,
+                strong: true,
+              },
+              {
+                icon: "up",
+                label: "Utang today",
+                value: cash(utang),
+                color: c.onWarm,
+              },
+            ]}
+          />
           {backup && (
-            <Notice
-              warm
-              icon="backup"
-              title={backup.title}
-              text={backup.text}
-              style={!columns && { marginTop: 16 }}
-            >
+            <Notice warm icon="backup" title={backup.title} text={backup.text}>
               <Button label="Back up now" tone="outlined" onPress={onBackup} />
             </Notice>
           )}
+        </View>
 
+        <View style={columns && common.column}>
           <SectionHeading
             title="Recent activity"
-            style={columns && !backup && { marginTop: 0 }}
+            style={columns && { marginTop: 0 }}
             action={
               <TextButton label="View all" after="right" onPress={onAll} />
             }
@@ -194,7 +171,7 @@ export default function Dashboard({
           )}
         </View>
       </View>
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -203,8 +180,7 @@ const useStyles = themed((c) =>
     brand: {
       ...commonStyles(c).avatar,
       borderRadius: radius.sm,
-      backgroundColor: c.heroFlat,
-      boxShadow: c.shadow.button,
+      backgroundColor: c.lime,
       transform: [{ rotate: "-6deg" }],
     },
     toggle: {
@@ -212,9 +188,6 @@ const useStyles = themed((c) =>
       borderColor: c.glassLine,
       boxShadow: "none",
     },
-    count: { color: c.heroText, flexShrink: 1 },
-    today: { flexDirection: "row", gap: 12 },
-    divider: { borderLeftWidth: 1, borderLeftColor: c.line, paddingLeft: 12 },
-    amount: { marginTop: 4, fontSize: type.heading },
+    soft: { color: c.heroText },
   }),
 );

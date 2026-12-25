@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 const text = (page: Page, value: string) => page.getByText(value, { exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -44,9 +44,9 @@ test("new user reads the introduction, completes the tour and keeps an empty led
   await expect(page.getByText("No transactions yet.")).toBeVisible();
   expect(await app.querySql("SELECT * FROM customers")).toHaveLength(0);
   expect(await app.querySql("SELECT * FROM entries")).toHaveLength(0);
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await expect(text(page, "Add your first customer to start.")).toBeVisible();
-  await tab(page, "Activity").click();
+  await openTab(page, "Activity");
   await expect(page.getByText("No transactions yet.")).toBeVisible();
 
   await page.reload();
@@ -94,7 +94,7 @@ test("replaying the introduction and tour from Settings leaves real records unto
   expect(before.customers).toHaveLength(1);
   expect(before.entries).toHaveLength(1);
 
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /^Replay introduction/ }).click();
   await expect(text(page, intro)).toBeVisible();
   await button(page, "Continue").click();
@@ -111,7 +111,7 @@ test("replaying the introduction and tour from Settings leaves real records unto
   await expect(text(page, "1 customer · 1 entry")).toBeVisible();
 
   expect(await snapshot()).toEqual(before);
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await expect(page.getByRole("button").filter({ hasText: "Aling Nena" })).toContainText("₱75.25");
   await expect(page.getByText("Ana Reyes")).toHaveCount(0);
 });
@@ -119,7 +119,7 @@ test("replaying the introduction and tour from Settings leaves real records unto
 test("the tour moves by its buttons, the lit control and Back, and keeps other taps out", async ({ page, app }) => {
   await page.goto("/");
   await app.skipIntro();
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /^Take a guided tour/ }).click();
   await step(page, 1);
   await expect(button(page, "Previous")).toHaveCount(0);
@@ -155,7 +155,7 @@ for (const [name, width, height, scheme] of [
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: name === "phone" ? "no-preference" : "reduce" });
     await page.goto("/");
     await app.skipIntro();
-    await tab(page, "Settings").click();
+    await openTab(page, "Settings");
     await page.getByRole("button", { name: /^Take a guided tour/ }).click();
     for (let n = 1; n <= TITLES.length; n++) {
       await step(page, n);
@@ -165,6 +165,8 @@ for (const [name, width, height, scheme] of [
         const middle = { x: control.x + control.width / 2, y: control.y + control.height / 2 };
         expect(middle.x > spot.x && middle.x < spot.x + spot.width, `step ${n} lights its control`).toBe(true);
         expect(middle.y > spot.y && middle.y < spot.y + spot.height, `step ${n} lights its control`).toBe(true);
+        expect(n === 2 || control.y >= 60, `step ${n} control is not under the title bar`).toBe(true);
+        expect(control.x + control.width <= width, `step ${n} control on screen`).toBe(true);
         expect(tip.x >= 0 && tip.y >= 0 && tip.x + tip.width <= width && tip.y + tip.height <= height, `step ${n} tip on screen`).toBe(true);
         const apart = tip.y >= spot.y + spot.height || tip.y + tip.height <= spot.y || tip.x >= spot.x + spot.width || tip.x + tip.width <= spot.x;
         expect(apart, `step ${n} tip clear of the control`).toBe(true);

@@ -1,16 +1,15 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 const text = (page: Page, value: string) => page.getByText(value, { exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 // Customer list rows are the only buttons that end in a balance or "Paid".
 const list = (page: Page) => page.getByRole("button").filter({ hasText: /(Paid|₱[\d,]+\.\d\d)$/ });
 const listed = (page: Page, name: string) => list(page).filter({ hasText: name });
 const search = (page: Page) => page.getByPlaceholder("Search name or last 4 digits");
 
 async function createCustomer(page: Page, name: string, phone = "") {
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await button(page, "New customer").click();
   await page.getByPlaceholder("Full name").fill(name);
   if (phone) await page.getByPlaceholder("09…").fill(phone);
@@ -39,7 +38,7 @@ test("searches by name or last four digits and restores the sorted list", async 
   await record(page, "utang", "100");
   await createCustomer(page, "Dina");
   await record(page, "utang", "200");
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
 
   const sorted = [/Dina.*₱200\.00/, /Carlo.*₱100\.00/, /ana.*Paid/, /Bea.*Paid/, /zeny.*Paid/];
   await expect(list(page)).toHaveText(sorted);
@@ -74,7 +73,7 @@ test("editing a customer renames their past transactions", async ({ page }) => {
   await expect(text(page, "Nena Santos")).toBeVisible();
   await expect(text(page, "09998887777")).toBeVisible();
 
-  await tab(page, "Activity").click();
+  await openTab(page, "Activity");
   await expect(text(page, "Nena Santos")).toBeVisible();
   await expect(page.getByText("Aling Nena")).toHaveCount(0);
   await page.reload();
@@ -83,7 +82,7 @@ test("editing a customer renames their past transactions", async ({ page }) => {
 
 test("rejects blank names and case-insensitive duplicates", async ({ page, app }) => {
   await createCustomer(page, "Aling Nena", "09171234567");
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await button(page, "New customer").click();
 
   for (const blank of ["", "   "]) {

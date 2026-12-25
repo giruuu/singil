@@ -89,6 +89,10 @@ const shapes = {
   ],
   check: ["", '<path d="m4.5 12.5 5 5 10-11"/>'],
   back: ["", '<path d="M19.5 12h-15M11 5.5 4.5 12l6.5 6.5"/>'],
+  erase: [
+    '<path d="M8.5 5.5h10A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5h-10L2.5 12Z"',
+    '<path d="m11 9.5 5 5M16 9.5l-5 5"/>',
+  ],
   right: ["", '<path d="m9 5.5 6.5 6.5L9 18.5"/>'],
 } satisfies Record<string, [soft: string, line: string]>;
 

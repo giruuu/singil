@@ -3,6 +3,18 @@ import type { Biometry, SecurityMode, State } from "../harness/testApi";
 export { expect };
 export type { Biometry, SecurityMode, State };
 
+/** Opens a tab the way a person does: forms have no tabs, so Back comes first. */
+export async function openTab(page: Page, name: string) {
+  const target = page.getByRole("tab", { name, exact: true });
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  for (let steps = 0; steps < 4; steps++) {
+    await expect(target.or(back).first()).toBeVisible();
+    if (await target.isVisible()) break;
+    await back.click();
+  }
+  await target.click();
+}
+
 function helpers(page: Page) {
   // WebAssembly initialization can finish after the navigation load event.
   const ready = page.locator("html[data-ready]");

@@ -1,20 +1,14 @@
-import { useMemo } from "react";
-import { ScrollView, SectionList, Text, View } from "react-native";
+import { useMemo, type ReactElement } from "react";
+import { SectionList, Text, View } from "react-native";
 import { byDay, type Customer, type Entry } from "../domain/activity";
 import { CustomerActions } from "./CustomerControls";
 import { dayLabel } from "./dates";
-import { CustomerRow, EntryRow } from "./EntryRow";
+import { CustomerHead, EntryRow } from "./EntryRow";
 import { useLayout } from "./layout";
-import { Spot, useSpotScroll } from "./spot";
+import Screen, { Figure, HeroRow, Inset } from "./Screen";
+import { room, Spot, useSpotScroll } from "./spot";
 import { useCommon } from "./styles";
-import {
-  BalanceCard,
-  Button,
-  EmptyState,
-  ScreenHeader,
-  SectionHeading,
-  TextButton,
-} from "./ui";
+import { EmptyState, ListRow, SectionHeading, TextButton } from "./ui";
 
 type ListProps = {
   entries: Entry[];
@@ -29,63 +23,67 @@ function History({
   masked,
   onOpen,
   onProfile = false,
-  header,
-  scrollRef,
+  top,
 }: ListProps & {
   onProfile?: boolean;
-  header: React.ReactElement;
-  scrollRef?: ReturnType<typeof useSpotScroll>;
+  top: ReactElement;
 }) {
   const s = useCommon();
   const days = useMemo(() => byDay(entries), [entries]);
   return (
     <SectionList
-      ref={scrollRef}
+      ref={useSpotScroll()}
       style={s.flex}
-      contentContainerStyle={s.body}
+      contentContainerStyle={{ paddingBottom: 32 }}
       stickySectionHeadersEnabled={false}
       sections={days}
       keyExtractor={(e) => String(e.id)}
       renderSectionHeader={({ section }) => (
-        <Text accessibilityRole="header" style={s.subheading}>
-          {dayLabel(section.day, now)}
-        </Text>
+        <Inset>
+          <Text
+            accessibilityRole="header"
+            style={[
+              s.subheading,
+              // Nothing stands above the first day on the Activity tab.
+              !onProfile && section === days[0] && { marginTop: 0 },
+            ]}
+          >
+            {dayLabel(section.day, now)}
+          </Text>
+        </Inset>
       )}
       renderItem={({ item, index, section }) => (
-        <EntryRow
-          entry={item}
-          index={index}
-          count={section.data.length}
-          masked={masked}
-          onProfile={onProfile}
-          onOpen={onOpen}
-        />
+        <Inset>
+          <EntryRow
+            entry={item}
+            index={index}
+            count={section.data.length}
+            masked={masked}
+            onProfile={onProfile}
+            onOpen={onOpen}
+          />
+        </Inset>
       )}
       ListEmptyComponent={
-        <EmptyState
-          icon="receipt"
-          text={
-            onProfile
-              ? "No transactions yet."
-              : "No transactions yet. Every utang and bayad you record appears here."
-          }
-        />
+        <Inset>
+          <EmptyState
+            icon="receipt"
+            text={
+              onProfile
+                ? "No transactions yet."
+                : "No transactions yet. Every utang and bayad you record appears here."
+            }
+          />
+        </Inset>
       }
-      ListHeaderComponent={header}
+      ListHeaderComponent={top}
     />
   );
 }
 
 export function ActivityScreen(props: ListProps) {
   return (
-    <History
-      {...props}
-      header={
-        <View style={{ marginBottom: -12 }}>
-          <ScreenHeader title="Activity" />
-        </View>
-      }
-    />
+    <Screen title="Activity" list={(top) => <History {...props} top={top} />} />
   );
 }
 
@@ -104,62 +102,47 @@ export function ProfileScreen({
   onShare: () => void;
 }) {
   const s = useCommon();
-  const scroll = useSpotScroll();
   const { columns } = useLayout();
   const owes = customer.balance > 0;
-  const summary = (
-    <>
-      <ScreenHeader
-        title="Customer"
-        onBack={onBack}
-        action={<TextButton tonal label="Edit" onPress={onEdit} />}
-      />
-      <CustomerRow customer={customer} fullPhone style={{ marginBottom: 16 }} />
-      <Spot id="balance">
-        <BalanceCard
-          label="Remaining balance"
-          amount={customer.balance}
-          masked={list.masked}
-        />
-      </Spot>
-      <CustomerActions pay={owes} start={onStart} />
+  return (
+    <Screen
+      title="Customer"
+      onBack={onBack}
+      action={<TextButton onHero label="Edit" onPress={onEdit} />}
+      hero={
+        <View style={{ gap: 16 }}>
+          <CustomerHead customer={customer} text={customer.phone} />
+          <HeroRow>
+            <Spot id="balance" style={[room, columns && s.column]}>
+              <Figure
+                label="Remaining balance"
+                amount={customer.balance}
+                masked={list.masked}
+              />
+            </Spot>
+            <CustomerActions
+              pay={owes}
+              start={onStart}
+              style={columns && { flex: 1.4 }}
+            />
+          </HeroRow>
+        </View>
+      }
+      list={(top) => <History {...list} onProfile top={top} />}
+    >
       {owes && (
-        <Button
-          label="Share reminder"
+        <ListRow
           icon="message"
-          tone="outlined"
+          title="Share reminder"
+          text="Send a message with the balance"
+          accessibilityLabel="Share reminder"
           onPress={onShare}
         />
       )}
-    </>
-  );
-  const heading = (
-    <SectionHeading
-      title="History"
-      style={[{ marginBottom: 0 }, columns && { marginTop: 8 }]}
-    />
-  );
-  if (!columns)
-    return (
-      <History
-        {...list}
-        onProfile
-        scrollRef={scroll}
-        header={
-          <>
-            {summary}
-            {heading}
-          </>
-        }
+      <SectionHeading
+        title="History"
+        style={[{ marginBottom: 0 }, !owes && { marginTop: 0 }]}
       />
-    );
-  // The balance stays in view while the history scrolls beside it.
-  return (
-    <View style={[s.flex, { flexDirection: "row" }]}>
-      <ScrollView ref={scroll} style={s.flex} contentContainerStyle={s.body}>
-        {summary}
-      </ScrollView>
-      <History {...list} onProfile header={heading} />
-    </View>
+    </Screen>
   );
 }

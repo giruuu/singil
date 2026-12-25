@@ -1,14 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  AppState,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Share,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, AppState, Share } from "react-native";
 import { DuplicateCustomerError, LedgerRuleError } from "../application/errors";
 import type { BackupFiles, LedgerService } from "../application/ledger";
 import type { PreferencesService } from "../application/preferences";
@@ -17,21 +8,20 @@ import { outstanding } from "../domain/customers";
 import { peso } from "../domain/money";
 import Backup from "./BackupScreen";
 import { backupReminder, lastBackupText } from "./backupText";
-import { CustomerFields } from "./CustomerControls";
+import { CustomerForm } from "./CustomerControls";
 import CustomersScreen from "./CustomersScreen";
 import Dashboard from "./Dashboard";
 import EntryFlow from "./EntryFlow";
 import { ActivityScreen, ProfileScreen } from "./HistoryScreen";
 import { useLayout } from "./layout";
-import { Appear } from "./motion";
 import Navigation, { type Tab } from "./Navigation";
 import PracticeTour from "./PracticeTour";
+import { Frame } from "./Screen";
 import { SecurityScreen, useBackHandler, useSecurity } from "./Security";
 import Settings from "./Settings";
-import { tabs, useCommon } from "./styles";
+import { tabs } from "./styles";
 import Transaction from "./Transaction";
 import Tutorial from "./Tutorial";
-import { ScreenHeader } from "./ui";
 
 type Screen =
   | Tab
@@ -44,6 +34,19 @@ type Screen =
   | "Void"
   | "Backup"
   | "Security";
+/**
+ * One task at a time: Back leads out, and the button that finishes the task
+ * takes the place of the tabs, where a stray tap would discard what’s typed.
+ */
+const focused: Screen[] = [
+  "New",
+  "Edit",
+  "Entry",
+  "Void",
+  "Backup",
+  "Security",
+];
+
 export default function Ledger({
   ledger,
   preferences,
@@ -53,7 +56,6 @@ export default function Ledger({
   preferences: PreferencesService;
   files: BackupFiles;
 }) {
-  const s = useCommon();
   const { rail } = useLayout();
   const { summary } = useSecurity();
   const [entryId, setEntry] = useState(0);
@@ -368,30 +370,22 @@ export default function Ledger({
       );
     if (screen === "New" || screen === "Edit")
       return (
-        <ScrollView
-          contentContainerStyle={s.body}
-          keyboardShouldPersistTaps="handled"
-        >
-          <ScreenHeader
-            title={screen === "Edit" ? "Edit customer" : "New customer"}
-            onBack={back}
-          />
-          <CustomerFields
-            name={name}
-            setName={(v) => {
-              setName(v);
-              setNameError("");
-            }}
-            phone={phone}
-            setPhone={(v) => {
-              setPhone(v);
-              setNameError("");
-            }}
-            error={nameError}
-            editing={screen === "Edit"}
-            create={create}
-          />
-        </ScrollView>
+        <CustomerForm
+          name={name}
+          setName={(v) => {
+            setName(v);
+            setNameError("");
+          }}
+          phone={phone}
+          setPhone={(v) => {
+            setPhone(v);
+            setNameError("");
+          }}
+          error={nameError}
+          editing={screen === "Edit"}
+          save={create}
+          onBack={back}
+        />
       );
     return (
       <Dashboard
@@ -414,7 +408,7 @@ export default function Ledger({
   if (tour) return <PracticeTour onExit={() => setTour(false)} />;
   if (tutorial)
     return (
-      <SafeAreaView style={s.page}>
+      <Frame>
         <Tutorial
           onExit={exitTutorial}
           onTour={() => {
@@ -422,29 +416,17 @@ export default function Ledger({
             setTour(true);
           }}
         />
-      </SafeAreaView>
+      </Frame>
     );
-  // Keys keep a half-typed entry when turning the phone moves the tabs.
-  const parts = [
-    <KeyboardAvoidingView
-      key="content"
-      style={s.flex}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <Appear key={screen} style={s.flex}>
-        {content()}
-      </Appear>
-    </KeyboardAvoidingView>,
-    // A stray tab tap would discard an unfinished entry.
-    screen !== "Entry" && (
-      <Navigation key="tabs" tab={tab} rail={rail} onTab={root} />
-    ),
-  ];
   return (
-    <SafeAreaView style={s.page}>
-      <View style={[s.flex, rail && { flexDirection: "row" }]}>
-        {rail ? parts.reverse() : parts}
-      </View>
-    </SafeAreaView>
+    <Frame
+      tabs={
+        !focused.includes(screen) && (
+          <Navigation tab={tab} rail={rail} onTab={root} />
+        )
+      }
+    >
+      <Fragment key={screen}>{content()}</Fragment>
+    </Frame>
   );
 }

@@ -53,8 +53,14 @@ On the `ui-consistency` branch. Not yet released.
 
 | Area | What changes |
 | --- | --- |
-| Depth | Cards, buttons, tabs and the green cards have soft shadows over a slightly deeper background, in both themes. |
-| Headers | Every screen has its title in the same place, with Back on its left and any action on its right. |
+| Layout | Every screen has a green area with its title and main number, and a rounded sheet with the rest. One component, `Screen.tsx`, places all of it. |
+| Buttons | The button that finishes a form is always in the bottom bar, where the tabs would be. **Add utang** and **Bayad** sit in the green area. |
+| Double taps | The second half of a double tap no longer presses the next screen’s button, so **Review** can’t also confirm. |
+| Keyboard | The bottom bar is meant to stay above the keyboard on Android as well. Check this on a real phone. |
+| Depth | Cards, buttons and tabs have soft shadows, in both themes. |
+| Color | Each customer’s initials have their own color. |
+| Motion | Content rises into place, the open tab’s pill widens, and the new balance counts up after saving. All stay still with reduced motion. |
+| Headers | The title is always in the same place, with Back on its left and any action on its right. |
 | Customers and entries | A customer or an entry looks the same on every screen. Only their own page shows the full phone number. |
 | Buttons, fields, notices and empty lists | One style of each across the app. |
 | Amounts and dates | Same signs and date style everywhere. The year shows only when it isn’t this year, or on the transaction itself. |

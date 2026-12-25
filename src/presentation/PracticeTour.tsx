@@ -1,6 +1,4 @@
-import { useState } from "react";
-import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Fragment, useState } from "react";
 import { daily, type Customer, type Entry } from "../domain/activity";
 import { outstanding } from "../domain/customers";
 import CustomersScreen from "./CustomersScreen";
@@ -8,10 +6,9 @@ import Dashboard from "./Dashboard";
 import EntryFlow from "./EntryFlow";
 import { ProfileScreen } from "./HistoryScreen";
 import { useLayout } from "./layout";
-import { Appear } from "./motion";
 import Navigation from "./Navigation";
+import { Frame } from "./Screen";
 import Showcase, { type ShowcaseStep } from "./Showcase";
-import { useCommon } from "./styles";
 
 type Step = ShowcaseStep & {
   screen: "home" | "customers" | "profile" | "amount" | "review";
@@ -30,6 +27,7 @@ const steps: Step[] = [
     screen: "customers",
     posted: 0,
     spot: "newCustomer",
+    fixed: true,
     title: "Add your customers",
     text: "A name is enough. The phone number is optional.",
   },
@@ -45,7 +43,7 @@ const steps: Step[] = [
     posted: 0,
     spot: "amount",
     title: "Enter how much",
-    text: "Type the amount or tap a shortcut. You’ll see the new balance as you go.",
+    text: "Type it, or tap a shortcut. The new balance shows below.",
   },
   {
     screen: "review",
@@ -113,7 +111,6 @@ function example(posted: number, now: Date) {
 }
 
 export default function PracticeTour({ onExit }: { onExit: () => void }) {
-  const s = useCommon();
   const { rail } = useLayout();
   const [now] = useState(() => new Date());
   const [index, setIndex] = useState(0);
@@ -177,26 +174,21 @@ export default function PracticeTour({ onExit }: { onExit: () => void }) {
       onCustomer={nothing}
     />
   );
-  const parts = [
-    <Appear key={screen} style={s.flex}>
-      {content()}
-    </Appear>,
-    !entering && (
-      <Navigation
-        key="tabs"
-        tab={screen === "home" ? "Home" : "Customers"}
-        rail={rail}
-        onTab={nothing}
-      />
-    ),
-  ];
   return (
     <Showcase steps={steps} index={index} onIndex={setIndex} onExit={onExit}>
-      <SafeAreaView style={s.page}>
-        <View style={[s.flex, rail && { flexDirection: "row" }]}>
-          {rail ? parts.reverse() : parts}
-        </View>
-      </SafeAreaView>
+      <Frame
+        tabs={
+          !entering && (
+            <Navigation
+              tab={screen === "home" ? "Home" : "Customers"}
+              rail={rail}
+              onTab={nothing}
+            />
+          )
+        }
+      >
+        <Fragment key={screen}>{content()}</Fragment>
+      </Frame>
     </Showcase>
   );
 }

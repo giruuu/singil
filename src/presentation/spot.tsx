@@ -61,12 +61,14 @@ export function useSpotScroll() {
     [spots],
   );
 }
+/** Air around plain text, so the tour’s ring doesn’t touch it. */
+export const room = { marginHorizontal: -6, paddingHorizontal: 6 };
 export function Spot({
   id,
   style,
   children,
 }: {
-  id: SpotId;
+  id?: SpotId;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {

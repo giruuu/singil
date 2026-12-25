@@ -17,7 +17,7 @@ export function place(spot: Box, tip: Size, screen: Size, insets: Insets) {
   const right = screen.width - insets.right - EDGE;
   const top = insets.top + EDGE;
   const bottom = screen.height - insets.bottom - EDGE;
-  const width = Math.min(right - left, 380);
+  const width = Math.min(right - left, 440);
   const center = spot.x + spot.width / 2;
   const x = clamp(center - width / 2, left, right - width);
   // Keeps the arrow off the tooltip’s round corners.

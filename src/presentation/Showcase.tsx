@@ -113,10 +113,11 @@ export default function Showcase({
           ]);
           // Off screen, or no room beside it for the explanation.
           if (
+            at.y < port.y ||
             at.y + at.height > port.y + port.height ||
             !place(box, { width: 0, height: tip }, size, insets).fits
           ) {
-            const y = Math.max(0, at.y - page.y - 16);
+            const y = Math.max(0, at.y - page.y - 10);
             spots.scroller.current?.scrollTo({ y, animated: false });
             continue;
           }

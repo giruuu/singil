@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 import type { Customer, Entry } from "../domain/activity";
 import { clock, dateTime } from "./dates";
 import { maskedPhone, signed } from "./format";
-import { useCommon } from "./styles";
+import { type, useCommon } from "./styles";
 import { useTheme } from "./theme";
 import { EntryBadge, ListRow } from "./ui";
 
@@ -15,12 +15,47 @@ function initials(name: string) {
     .join("");
 }
 
-/** A customer, shown the same way on every screen. */
+function Avatar({ customer }: { customer: Customer }) {
+  const s = useCommon();
+  const { people } = useTheme().colors;
+  const [backgroundColor, color] = people[customer.id % people.length];
+  return (
+    <View style={[s.avatar, { backgroundColor }]}>
+      <Text style={[s.action, { flexShrink: 0, color }]}>
+        {initials(customer.name)}
+      </Text>
+    </View>
+  );
+}
+
+/** Who a screen is about, for the green area at the top. */
+export function CustomerHead({
+  customer,
+  text,
+}: {
+  customer: Customer;
+  text?: string;
+}) {
+  const s = useCommon();
+  const c = useTheme().colors;
+  return (
+    <View style={[s.inline, { gap: 12 }]}>
+      <Avatar customer={customer} />
+      <View style={s.flex}>
+        <Text style={[s.bold, { fontSize: type.heading, color: c.onPrimary }]}>
+          {customer.name}
+        </Text>
+        {!!text && <Text style={[s.hint, { color: c.heroText }]}>{text}</Text>}
+      </View>
+    </View>
+  );
+}
+
+/** A customer in a list. */
 export function CustomerRow({
   customer,
   trailing,
   quiet = false,
-  fullPhone = false,
   ...row
 }: Omit<React.ComponentProps<typeof ListRow>, "title" | "trailing"> & {
   customer: Customer;
@@ -28,22 +63,14 @@ export function CustomerRow({
   trailing?: string;
   /** For a status that needs no attention. */
   quiet?: boolean;
-  /** Only their own page shows the whole number. */
-  fullPhone?: boolean;
 }) {
   const s = useCommon();
   return (
     <ListRow
       {...row}
-      leading={
-        <View style={s.avatar}>
-          <Text style={[s.action, { flexShrink: 0 }]}>
-            {initials(customer.name)}
-          </Text>
-        </View>
-      }
+      leading={<Avatar customer={customer} />}
       title={customer.name}
-      text={fullPhone ? customer.phone : maskedPhone(customer.phone)}
+      text={maskedPhone(customer.phone)}
       trailing={
         trailing && <Text style={quiet ? s.hint : s.amount}>{trailing}</Text>
       }

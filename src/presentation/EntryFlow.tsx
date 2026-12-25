@@ -1,25 +1,16 @@
-import { radius, type, useCommon } from "./styles";
-import { useTheme } from "./theme";
-import { CustomerRow } from "./EntryRow";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Keyboard, ScrollView, Text, View } from "react-native";
-import { useFeedback } from "./feedback";
-import { Appear } from "./motion";
-import {
-  BalanceCard,
-  Button,
-  Detail,
-  EntryBadge,
-  Field,
-  IconCircle,
-  ScreenHeader,
-  Tap,
-  TextButton,
-} from "./ui";
-import { Spot, useSpotScroll } from "./spot";
-import { useBackHandler } from "./Security";
+import { Alert, Keyboard, Text, useWindowDimensions, View } from "react-native";
 import type { Customer } from "../domain/activity";
 import { cents, MAX_BALANCE, peso } from "../domain/money";
+import { CustomerHead, CustomerRow } from "./EntryRow";
+import { useFeedback } from "./feedback";
+import { useCount } from "./motion";
+import Screen, { Figure, Outcome } from "./Screen";
+import { useBackHandler } from "./Security";
+import { Spot, useSpotScroll } from "./spot";
+import { radius, type, useCommon } from "./styles";
+import { useTheme } from "./theme";
+import { Button, Detail, EntryBadge, Field, Tap, TextButton } from "./ui";
 
 type Props = {
   customer: Customer;
@@ -32,7 +23,7 @@ type Props = {
   example?: { amount: number; stage: Stage };
 };
 type Stage = "edit" | "review" | "success";
-type Saved = { amount: number; previous: number; after: number; name: string };
+type Saved = { amount: number; previous: number; after: number };
 
 const CHIPS = [5000, 10000, 50000];
 const NOTE_MAX = 200;
@@ -49,6 +40,7 @@ export default function EntryFlow({
 }: Props) {
   const s = useCommon();
   const scroll = useSpotScroll();
+  const small = useWindowDimensions().height < 520;
   const c = useTheme().colors;
   const { signal } = useFeedback();
   const [stage, setStage] = useState<Stage>(example?.stage ?? "edit");
@@ -106,12 +98,7 @@ export default function EntryFlow({
     if (savingRef.current || stage !== "review" || !canReview) return;
     savingRef.current = true;
     setSaving(true);
-    const snapshot: Saved = {
-      amount,
-      previous: balance,
-      after,
-      name: customer.name,
-    };
+    const snapshot: Saved = { amount, previous: balance, after };
     let ok = false;
     try {
       ok = onSave(mode * amount, note.trim());
@@ -130,176 +117,203 @@ export default function EntryFlow({
   }
 
   const word = utang ? "utang" : "bayad";
-  const title = utang ? "Add utang" : "Record bayad";
 
-  if (stage === "success" && saved) {
+  if (stage === "success" && saved)
     return (
-      <ScrollView
-        contentContainerStyle={s.body}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={{ alignItems: "center", gap: 4, marginVertical: 40 }}>
-          <Appear pop style={{ marginBottom: 12 }}>
-            <IconCircle name="check" tone="lime" large />
-          </Appear>
-          <Text style={[s.title, s.center]} accessibilityRole="header">
-            {utang ? "Utang added" : "Bayad recorded"}
-          </Text>
-          <Text style={[s.amount, { fontSize: type.display }]}>
-            {peso(saved.amount)}
-          </Text>
-          <Text style={s.bold}>{saved.name}</Text>
-          <Text style={s.hint}>Balance · {peso(saved.after)}</Text>
-        </View>
-        <View style={{ gap: 12 }}>
-          <Button label="Done" onPress={onDone} />
-          <Button label="View customer" tone="outlined" onPress={onCustomer} />
-        </View>
-      </ScrollView>
-    );
-  }
-
-  const reviewing = stage === "review";
-  return (
-    <View style={s.flex}>
-      <ScrollView
-        key={stage}
-        ref={scroll}
-        keyboardDismissMode="on-drag"
-        style={s.flex}
-        contentContainerStyle={s.body}
-        keyboardShouldPersistTaps="handled"
-      >
-        <ScreenHeader
-          title={reviewing ? "Review" : title}
-          disabled={saving}
-          onBack={reviewing ? () => setStage("edit") : leave}
-        />
-        {reviewing ? (
-          <View style={{ gap: 16 }}>
-            <BalanceCard
-              label={utang ? "Utang to add" : "Bayad received"}
-              amount={amount}
-              action={<EntryBadge credit={utang} onHero />}
-            />
-            <CustomerRow customer={customer} />
-            <View style={[s.panel, { paddingVertical: 4 }]}>
-              <Detail first label="Previous balance" value={peso(balance)} />
-              <Detail strong label="New balance" value={peso(after)} />
-              {!!note.trim() && <Detail label="Note" value={note.trim()} />}
-            </View>
-            <TextButton
-              label="Edit amount"
-              onPress={() => setStage("edit")}
-              disabled={saving}
-            />
-          </View>
-        ) : (
+      <Screen
+        hero={
+          <Outcome
+            icon="check"
+            title={utang ? "Utang added" : "Bayad recorded"}
+            amount={peso(saved.amount)}
+          />
+        }
+        footer={
           <>
-            <CustomerRow
-              customer={customer}
-              trailing={peso(balance)}
-              style={{ marginBottom: 16 }}
-            />
-            <Spot id="amount">
-              <Field
-                label="Amount in pesos"
-                prefix={
-                  <Text style={{ fontSize: type.title, color: c.green }}>
-                    ₱
-                  </Text>
-                }
-                value={raw}
-                onChangeText={setRaw}
-                placeholder="0.00"
-                keyboardType="decimal-pad"
-                inputMode="decimal"
-                maxLength={14}
-                autoFocus={!example}
-                returnKeyType="done"
-                onSubmitEditing={review}
-                error={
-                  overpay
-                    ? `Payment is ${peso(-after)} over the balance. Tap Bayad lahat to record ${peso(balance)}.`
-                    : invalid
-                      ? "Enter a valid positive amount within the balance limit."
-                      : undefined
-                }
-                style={{
-                  minHeight: 60,
-                  fontSize: type.display,
-                  fontWeight: "600",
-                  fontVariant: ["tabular-nums"],
-                }}
-              />
-              {!!chips.length && (
-                <View style={[s.line, { gap: 8, marginBottom: 16 }]}>
-                  {chips.map((chip) => {
-                    const selected = amount === chip.value;
-                    return (
-                      <Tap
-                        press
-                        key={chip.label}
-                        onPress={() => setRaw(typed(chip.value))}
-                        accessibilityState={{ selected }}
-                        style={[
-                          s.link,
-                          s.tonal,
-                          { flexGrow: 1, borderRadius: radius.sm },
-                          selected && { backgroundColor: c.primary },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            s.action,
-                            {
-                              fontSize: type.small,
-                              color: selected ? c.onPrimary : c.ink,
-                            },
-                          ]}
-                        >
-                          {chip.label}
-                        </Text>
-                      </Tap>
-                    );
-                  })}
-                </View>
-              )}
-            </Spot>
-            {!overpay && !invalid && (
-              <View
-                accessibilityLiveRegion="polite"
-                style={[s.panel, { paddingVertical: 4, marginBottom: 16 }]}
-              >
-                <Detail first strong label="New balance" value={peso(after)} />
-              </View>
-            )}
-            <Field
-              label="Note"
-              optional
-              value={note}
-              onChangeText={setNote}
-              placeholder={
-                utang ? "e.g. 2 kilo bigas, 1 sardinas" : "e.g. GCash"
-              }
-              maxLength={NOTE_MAX}
+            <Button grow label="Done" onPress={onDone} />
+            <Button
+              grow
+              label="View customer"
+              tone="outlined"
+              onPress={onCustomer}
             />
           </>
-        )}
-      </ScrollView>
-      <View style={s.footer}>
+        }
+      >
+        <View style={{ gap: 16 }}>
+          <CustomerRow customer={customer} />
+          <BalanceChange before={saved.previous} after={saved.after} counting />
+        </View>
+      </Screen>
+    );
+
+  if (stage === "review")
+    return (
+      <Screen
+        key="review"
+        title="Review"
+        onBack={() => setStage("edit")}
+        disabled={saving}
+        action={
+          <TextButton
+            onHero
+            label="Edit"
+            accessibilityLabel="Edit amount"
+            disabled={saving}
+            onPress={() => setStage("edit")}
+          />
+        }
+        hero={
+          <Figure
+            label={utang ? "Utang to add" : "Bayad received"}
+            amount={amount}
+            side={<EntryBadge credit={utang} onHero />}
+          />
+        }
+        footer={
+          <Button
+            grow
+            spot="confirm"
+            label={(saving ? "Saving… " : `Confirm ${word} · `) + peso(amount)}
+            onPress={confirm}
+            disabled={saving}
+          />
+        }
+      >
+        <View style={{ gap: 16 }}>
+          <CustomerRow customer={customer} />
+          <BalanceChange before={balance} after={after} note={note.trim()} />
+        </View>
+      </Screen>
+    );
+
+  return (
+    <Screen
+      key="edit"
+      scrollRef={scroll}
+      title={utang ? "Add utang" : "Record bayad"}
+      onBack={leave}
+      hero={
+        <CustomerHead customer={customer} text={"Balance · " + peso(balance)} />
+      }
+      footnote={
+        <View accessibilityLiveRegion="polite" style={s.line}>
+          <Text style={s.hint}>New balance</Text>
+          <Text style={s.amount}>{overpay || invalid ? "—" : peso(after)}</Text>
+        </View>
+      }
+      footer={
         <Button
-          spot="confirm"
-          style={{ width: "100%", maxWidth: 540 }}
-          label={
-            reviewing
-              ? (saving ? "Saving… " : `Confirm ${word} · `) + peso(amount)
-              : "Review " + word
-          }
-          onPress={reviewing ? confirm : review}
-          disabled={reviewing ? saving : !canReview}
+          grow
+          label={"Review " + word}
+          onPress={review}
+          disabled={!canReview}
         />
-      </View>
+      }
+    >
+      {/* A low screen only has room to explain the field itself. */}
+      <Spot id={small ? undefined : "amount"}>
+        <Spot id={small ? "amount" : undefined}>
+          <Field
+            label="Amount in pesos"
+            prefix={
+              <Text style={{ fontSize: type.title, color: c.green }}>₱</Text>
+            }
+            value={raw}
+            onChangeText={setRaw}
+            placeholder="0.00"
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            maxLength={14}
+            autoFocus={!example}
+            returnKeyType="done"
+            onSubmitEditing={review}
+            error={
+              overpay
+                ? `Payment is ${peso(-after)} over the balance. Tap Bayad lahat to record ${peso(balance)}.`
+                : invalid
+                  ? "Enter a valid positive amount within the balance limit."
+                  : undefined
+            }
+            style={{
+              minHeight: 60,
+              fontSize: type.display,
+              fontWeight: "600",
+              fontVariant: ["tabular-nums"],
+            }}
+          />
+        </Spot>
+        {!!chips.length && (
+          <View style={[s.line, { gap: 8, marginBottom: 20 }]}>
+            {chips.map((chip) => {
+              const selected = amount === chip.value;
+              return (
+                <Tap
+                  press
+                  key={chip.label}
+                  onPress={() => setRaw(typed(chip.value))}
+                  accessibilityState={{ selected }}
+                  style={[
+                    s.link,
+                    s.tonal,
+                    {
+                      // Equal widths; the full balance gets its own row.
+                      flexGrow: 1,
+                      flexBasis: chip.value === balance && !utang ? "100%" : 0,
+                      paddingHorizontal: 8,
+                      borderRadius: radius.sm,
+                    },
+                    selected && { backgroundColor: c.primary },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      s.action,
+                      {
+                        fontSize: type.small,
+                        color: selected ? c.onPrimary : c.ink,
+                      },
+                    ]}
+                  >
+                    {chip.label}
+                  </Text>
+                </Tap>
+              );
+            })}
+          </View>
+        )}
+      </Spot>
+      <Field
+        label="Note"
+        optional
+        value={note}
+        onChangeText={setNote}
+        placeholder={utang ? "e.g. 2 kilo bigas, 1 sardinas" : "e.g. GCash"}
+        maxLength={NOTE_MAX}
+      />
+    </Screen>
+  );
+}
+
+function BalanceChange({
+  before,
+  after,
+  note,
+  counting = false,
+}: {
+  before: number;
+  after: number;
+  note?: string;
+  /** Counts to the new balance, once it has been saved. */
+  counting?: boolean;
+}) {
+  const s = useCommon();
+  const shown = useCount(counting ? before : after, after);
+  return (
+    <View style={[s.panel, { paddingVertical: 4 }]}>
+      <Detail first label="Previous balance" value={peso(before)} />
+      <Detail strong label="New balance" value={peso(shown)} />
+      {!!note && <Detail label="Note" value={note} />}
     </View>
   );
 }

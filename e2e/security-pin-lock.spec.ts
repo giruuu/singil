@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 async function assertLockedOverlayBlocks(page: Page, blocked: Locator) {
   await expect(
@@ -15,19 +15,25 @@ async function assertLockedOverlayBlocks(page: Page, blocked: Locator) {
 }
 
 async function assertLedgerInteractive(page: Page) {
-  const settingsTab = page.getByRole("tab", { name: "Settings", exact: true });
   const homeTab = page.getByRole("tab", { name: "Home", exact: true });
   await expect(
     page.getByRole("heading", { name: "Singil is locked", exact: true }),
   ).toHaveCount(0);
-  await settingsTab.click();
+  await openTab(page, "Settings");
   await expect(page.getByText("Settings", { exact: true }).first()).toBeVisible();
   await homeTab.click();
   await expect(page.getByText("Total to collect", { exact: true })).toBeVisible();
 }
 
+/** Something the lock has to cover, whichever screen was open. */
+const underneath = (page: Page) =>
+  page
+    .getByRole("tab", { name: "Home", exact: true })
+    .or(page.getByRole("button", { name: "Back", exact: true }))
+    .first();
+
 async function openSecurity(page: Page) {
-  await page.getByRole("tab", { name: "Settings", exact: true }).click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /Security/ }).click();
   await expect(
     page.getByRole("heading", { name: "Security", exact: true }),
@@ -104,7 +110,7 @@ test.describe("Security PIN & biometric lock", () => {
     await page.getByRole("button", { name: "Lock now", exact: true }).click();
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Home", exact: true }),
+      underneath(page),
     );
 
     // 4 wrong PINs -> remaining-tries warnings; 5th -> 30s cooldown.
@@ -128,7 +134,7 @@ test.describe("Security PIN & biometric lock", () => {
     await page.reload();
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Home", exact: true }),
+      underneath(page),
     );
     await expect(page.getByText(/Too many tries\. Try again in \d+s\./)).toBeVisible();
     await expect(page.getByRole("button", { name: "1", exact: true })).toBeDisabled();
@@ -144,7 +150,7 @@ test.describe("Security PIN & biometric lock", () => {
     await app.setAppState("active");
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Home", exact: true }),
+      underneath(page),
     );
     await enterPin(page, "2580");
     await assertLedgerInteractive(page);
@@ -218,7 +224,7 @@ test.describe("Security PIN & biometric lock", () => {
     await page.getByRole("button", { name: "Lock now", exact: true }).click();
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Settings", exact: true }),
+      underneath(page),
     );
     const unlockBioBtn = page.getByRole("button", {
       name: "Unlock with Face unlock",
@@ -234,7 +240,7 @@ test.describe("Security PIN & biometric lock", () => {
       .toBe(promptsBeforeFail + 1);
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Settings", exact: true }),
+      underneath(page),
     );
 
     const promptsBeforePass = (await app.getBiometryPrompts()).length;
@@ -262,7 +268,7 @@ test.describe("Security PIN & biometric lock", () => {
       .toBe(promptsBeforeBg + 1);
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Home", exact: true }),
+      underneath(page),
     );
     await enterPin(page, "2580");
     await assertLedgerInteractive(page);
@@ -362,7 +368,7 @@ test.describe("Security PIN & biometric lock", () => {
     await page.getByRole("button", { name: "Lock now", exact: true }).click();
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Settings", exact: true }),
+      underneath(page),
     );
     await enterPin(page, "2580");
     await expect(
@@ -370,7 +376,7 @@ test.describe("Security PIN & biometric lock", () => {
     ).toBeVisible();
     await assertLockedOverlayBlocks(
       page,
-      page.getByRole("tab", { name: "Settings", exact: true }),
+      underneath(page),
     );
 
     await app.configureSecurity("normal");

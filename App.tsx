@@ -17,14 +17,15 @@ import Ledger from "./src/presentation/Ledger";
 import { SecurityProvider } from "./src/presentation/Security";
 import { ThemeProvider, useTheme } from "./src/presentation/theme";
 
-/** Matches the status bar and window background to the theme. */
+/** Matches the status bar and window background to the screens. */
 function SystemBars() {
-  const { scheme, colors } = useTheme();
+  const { colors } = useTheme();
   useEffect(() => {
     // Only cosmetic: shows briefly behind the app while it turns or resizes.
     SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
   }, [colors.bg]);
-  return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
+  // Every screen is deep green at the top.
+  return <StatusBar style="light" />;
 }
 function ConnectedLedger() {
   const db = useSQLiteContext();

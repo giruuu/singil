@@ -1,16 +1,15 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 const text = (page: Page, value: string) => page.getByText(value, { exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const amount = (page: Page) => page.getByRole("textbox", { name: "Amount in pesos" });
 const rows = (page: Page) => page.getByRole("button").filter({ hasText: /(Utang|Bayad|Reversal) · / });
 const today = (page: Page, label: "Bayad today" | "Utang today") => text(page, label).locator("../..");
 const totalCard = (page: Page) => text(page, "Total to collect").locator("../..");
 
 async function createCustomer(page: Page, name: string) {
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await button(page, "New customer").click();
   await page.getByPlaceholder("Full name").fill(name);
   await button(page, "Save customer").click();
@@ -39,7 +38,7 @@ test("voiding keeps both sides in history and removes them from today's totals",
   await record(page, "utang", "200");
   await record(page, "utang", "100");
 
-  await tab(page, "Activity").click();
+  await openTab(page, "Activity");
   await rows(page).filter({ hasText: "+₱100.00" }).click();
   await button(page, "Void transaction").click();
   const reason = page.getByRole("textbox", { name: "Reason for voiding" });
@@ -66,7 +65,7 @@ test("voiding keeps both sides in history and removes them from today's totals",
   await expect(text(page, "Reason").locator("..")).toHaveText("ReasonWrong amount");
   await expect(button(page, "Void transaction")).toHaveCount(0);
 
-  await tab(page, "Home").click();
+  await openTab(page, "Home");
   await expect(totalCard(page)).toContainText("₱200.00");
   await expect(today(page, "Utang today")).toHaveText("Utang today₱200.00");
   await expect(today(page, "Bayad today")).toHaveText("Bayad today₱0.00");
@@ -78,7 +77,7 @@ test("a voided payment is not counted in Bayad today", async ({ page, app }) => 
   await record(page, "utang", "100");
   await record(page, "bayad", "60");
 
-  await tab(page, "Activity").click();
+  await openTab(page, "Activity");
   await rows(page).filter({ hasText: "−₱60.00" }).click();
   await button(page, "Void transaction").click();
   await page.getByRole("textbox", { name: "Reason for voiding" }).fill("Not paid");
@@ -86,7 +85,7 @@ test("a voided payment is not counted in Bayad today", async ({ page, app }) => 
   await expect(app.getAlertDialog()).toContainText("New balance · ₱100.00");
   await app.clickAlertButton("OK");
 
-  await tab(page, "Home").click();
+  await openTab(page, "Home");
   await expect(totalCard(page)).toContainText("₱100.00");
   await expect(today(page, "Bayad today")).toHaveText("Bayad today₱0.00");
   await expect(today(page, "Utang today")).toHaveText("Utang today₱100.00");
@@ -98,7 +97,7 @@ test("an utang that was partly paid cannot be voided", async ({ page }) => {
   await record(page, "utang", "100");
   await record(page, "bayad", "60");
 
-  await tab(page, "Activity").click();
+  await openTab(page, "Activity");
   await rows(page).filter({ hasText: "+₱100.00" }).click();
   await expect(text(page, "Utang added")).toBeVisible();
   await expect(button(page, "Void transaction")).toHaveCount(0);
@@ -142,6 +141,18 @@ test("invalid amounts and overpayments cannot be reviewed", async ({ page, app }
   expect(await app.querySql("SELECT * FROM entries")).toHaveLength(1);
 });
 
+test("double-tapping Review shows the review instead of posting", async ({ page, app }) => {
+  await open(page);
+  await createCustomer(page, "Aling Nena");
+  await button(page, "Add utang").click();
+  await amount(page).fill("25");
+  await button(page, "Review utang").click({ trial: true });
+  const at = (await button(page, "Review utang").boundingBox())!;
+  for (let taps = 0; taps < 2; taps++) await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2, { delay: 20 });
+  await expect(button(page, "Confirm utang · ₱25.00")).toBeVisible();
+  expect(await app.querySql("SELECT * FROM entries")).toHaveLength(0);
+});
+
 test("double-tapping Confirm posts only one entry", async ({ page, app }) => {
   await open(page);
   await createCustomer(page, "Aling Nena");
@@ -152,12 +163,12 @@ test("double-tapping Confirm posts only one entry", async ({ page, app }) => {
   await button(page, "Confirm utang · ₱25.00").dblclick();
   // The second tap falls where the button was, not on one of the next screen.
   await button(page, "Done").click();
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await expect(page.getByRole("button").filter({ hasText: "Aling Nena" })).toContainText("₱25.00");
   expect(await app.querySql("SELECT * FROM entries")).toHaveLength(1);
 
   // Two clicks in the same tick, before the screen can re-render.
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await page.getByRole("button").filter({ hasText: "Aling Nena" }).click();
   await button(page, "Add utang").click();
   await amount(page).fill("5");
@@ -166,7 +177,7 @@ test("double-tapping Confirm posts only one entry", async ({ page, app }) => {
     element.click();
     element.click();
   });
-  await expect(text(page, "Balance · ₱30.00")).toBeVisible();
+  await expect(text(page, "New balance").locator("..")).toHaveText("New balance₱30.00");
   expect(await app.querySql("SELECT * FROM entries")).toHaveLength(2);
 });
 
@@ -184,7 +195,7 @@ test("names and notes with accents, quotes and symbols survive a reload", async 
   await button(page, "Done").click();
 
   await page.reload();
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await page.getByPlaceholder("Search name or last 4 digits").fill("o'neil");
   await page.getByRole("button").filter({ hasText: name }).click();
   await expect(text(page, name)).toBeVisible();
@@ -219,7 +230,7 @@ test("failed entry save preserves draft and succeeds on retry after error clears
   await app.execSql("DROP TRIGGER fail_entry");
   await button(page, "Confirm utang · ₱75.00").click();
   await expect(text(page, "Utang added")).toBeVisible();
-  await expect(text(page, "Balance · ₱75.00")).toBeVisible();
+  await expect(text(page, "New balance").locator("..")).toHaveText("New balance₱75.00");
   expect(await app.querySql("SELECT * FROM entries")).toHaveLength(1);
 });
 
@@ -250,7 +261,7 @@ test("today's totals reset at local midnight while balances and recent activity 
   await record(page, "utang", "50");
   await record(page, "bayad", "30");
   await record(page, "utang", "10");
-  await tab(page, "Home").click();
+  await openTab(page, "Home");
   await expect(today(page, "Utang today")).toHaveText("Utang today₱160.00");
   await expect(today(page, "Bayad today")).toHaveText("Bayad today₱30.00");
 

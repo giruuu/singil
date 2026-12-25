@@ -1,21 +1,13 @@
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { themeChoices } from "../domain/appearance";
-import {
-  HeroCard,
-  Icon,
-  IconCircle,
-  ListRow,
-  ScreenHeader,
-  SectionHeading,
-  Tap,
-  Toggle,
-} from "./ui";
+import { Icon, IconCircle, ListRow, SectionHeading, Tap, Toggle } from "./ui";
 import type { IconName } from "./icons";
 import { useFeedback } from "./feedback";
 import { plural } from "./format";
 import { radius, type, useCommon } from "./styles";
 import { useTheme } from "./theme";
 import { useLayout } from "./layout";
+import Screen from "./Screen";
 
 type Row = {
   icon: IconName;
@@ -23,10 +15,19 @@ type Row = {
   text: string;
   onPress: () => void;
 };
-function Group({ title, rows }: { title: string; rows: Row[] }) {
+function Group({
+  title,
+  rows,
+  first = false,
+}: {
+  title: string;
+  rows: Row[];
+  /** Starts a column, so it lines up with the one beside it. */
+  first?: boolean;
+}) {
   return (
     <>
-      <SectionHeading title={title} />
+      <SectionHeading title={title} style={first && { marginTop: 0 }} />
       {rows.map((row, i) => (
         <ListRow key={row.title} {...row} index={i} count={rows.length} />
       ))}
@@ -40,7 +41,7 @@ function Appearance() {
   const { colors: c, choice, choose } = useTheme();
   return (
     <>
-      <SectionHeading title="Appearance" />
+      <SectionHeading title="Appearance" style={{ marginTop: 0 }} />
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel="Theme"
@@ -137,18 +138,24 @@ export default function Settings({
   const c = useTheme().colors;
   const { columns } = useLayout();
   return (
-    <ScrollView contentContainerStyle={[s.body, columns && s.wideBody]}>
-      <ScreenHeader title="Settings" />
-      <HeroCard style={[s.inline, { gap: 12, paddingTop: 20 }]}>
-        <IconCircle name="receipt" tone="lime" />
-        <View style={s.flex}>
-          <Text style={[s.heading, { color: c.onPrimary }]}>Local ledger</Text>
-          <Text style={[s.hint, { color: c.heroText }]}>
-            {plural(customers, "customer")} ·{" "}
-            {plural(transactions, "entry", "entries")}
-          </Text>
+    <Screen
+      wide
+      title="Settings"
+      hero={
+        <View style={[s.inline, { gap: 12 }]}>
+          <IconCircle name="receipt" tone="lime" />
+          <View style={s.flex}>
+            <Text style={[s.heading, { color: c.onPrimary }]}>
+              Local ledger
+            </Text>
+            <Text style={[s.hint, { color: c.heroText }]}>
+              {plural(customers, "customer")} ·{" "}
+              {plural(transactions, "entry", "entries")}
+            </Text>
+          </View>
         </View>
-      </HeroCard>
+      }
+    >
       <View style={columns && s.columns}>
         <View style={columns && s.column}>
           <Appearance />
@@ -156,6 +163,7 @@ export default function Settings({
         </View>
         <View style={columns && s.column}>
           <Group
+            first={columns}
             title="Data & privacy"
             rows={[
               {
@@ -195,6 +203,6 @@ export default function Settings({
           </Text>
         </View>
       </View>
-    </ScrollView>
+    </Screen>
   );
 }

@@ -11,31 +11,15 @@ export const type = {
   title: 24,
   display: 28,
 };
-export const radius = { sm: 12, md: 16, lg: 20, pill: 999 };
+export const radius = { sm: 12, md: 16, lg: 20, sheet: 28, pill: 999 };
 
 export const commonStyles = perPalette((c) =>
   StyleSheet.create({
     flex: { flex: 1 },
     page: { flex: 1, backgroundColor: c.bg },
-    body: {
-      padding: 20,
-      paddingBottom: 32,
-      width: "100%",
-      maxWidth: 580,
-      alignSelf: "center",
-    },
     // Two columns when there is room, stacked otherwise.
-    wideBody: { maxWidth: 1080, paddingHorizontal: 28 },
     columns: { flexDirection: "row", alignItems: "flex-start", gap: 28 },
     column: { flex: 1, minWidth: 0 },
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      flexWrap: "wrap",
-      gap: 12,
-      marginBottom: 16,
-    },
     line: {
       flexDirection: "row",
       alignItems: "center",
@@ -69,10 +53,16 @@ export const commonStyles = perPalette((c) =>
       marginBottom: 8,
     },
     copy: { fontSize: type.body, lineHeight: 23, color: c.ink },
-    bold: { fontSize: type.body, fontWeight: "600", color: c.ink },
+    bold: {
+      fontSize: type.body,
+      lineHeight: 23,
+      fontWeight: "600",
+      color: c.ink,
+    },
     hint: { fontSize: type.small, lineHeight: 20, color: c.muted },
     amount: {
       fontSize: type.body,
+      lineHeight: 23,
       fontWeight: "700",
       color: c.ink,
       fontVariant: ["tabular-nums"],
@@ -208,7 +198,7 @@ export const commonStyles = perPalette((c) =>
       borderColor: c.line,
       boxShadow: c.shadow.nav,
     },
-    // Holds the one button a form leads to.
+    // Holds the button a form leads to.
     footer: {
       alignItems: "center",
       paddingHorizontal: 20,

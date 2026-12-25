@@ -30,7 +30,18 @@ const light = {
   hero: ["#003a35", "#006452"] as [string, string],
   heroFlat: "#003f36",
   heroText: "#d1eee4",
-  // Decorative lines on the balance card.
+  // The plain button on brand surfaces.
+  paper: "#ffffff",
+  onPaper: "#005a48",
+  // Tells customers apart: background, then initials.
+  people: [
+    ["#dcebe2", "#006753"],
+    ["#dde7f7", "#2b4d8c"],
+    ["#eae2f6", "#5f3f8f"],
+    ["#f8dfe7", "#8c2c52"],
+    ["#f3eac3", "#655000"],
+  ] as [string, string][],
+  // Decorative lines behind a screen’s main point.
   wave: "#bded85",
   // Dims the screen behind the guided tour.
   scrim: "rgba(2,22,17,0.76)",
@@ -76,6 +87,15 @@ const dark: Palette = {
   hero: ["#1d3e32", "#275b49"],
   heroFlat: "#224a3c",
   heroText: "#d5e8e0",
+  paper: "#d5e8e0",
+  onPaper: "#1b3d31",
+  people: [
+    ["#27332e", "#90cdb5"],
+    ["#22304a", "#a9c3f2"],
+    ["#33294a", "#cdb5f0"],
+    ["#44262f", "#f2aec2"],
+    ["#3a331a", "#e3cd7d"],
+  ],
   wave: "#b1d391",
   scrim: "rgba(0,6,4,0.78)",
   glass: "rgba(255,255,255,0.1)",
