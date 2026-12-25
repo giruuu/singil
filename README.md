@@ -26,7 +26,7 @@ Record a credit sale, accept a partial payment, and see what each customer still
 - **Activity** — Review transactions and correct mistakes without losing the original record.
 - **Reminders** — Share a customer’s outstanding balance through your preferred messaging app.
 
-New to Singil? Open **Settings → Help → Take a guided tour** to practice without changing your records.
+New to Singil? Open **Settings → Help → Take a guided tour** to see what each button does without changing your records.
 
 ## Privacy and backups
 

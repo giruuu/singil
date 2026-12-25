@@ -1,9 +1,8 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 const text = (page: Page, value: string) => page.getByText(value, { exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
 const amount = (page: Page) => page.getByRole("textbox", { name: "Amount in pesos" });
 
@@ -16,7 +15,7 @@ async function enterPin(page: Page) {
   for (const digit of "2580") await button(page, digit).click();
 }
 async function setPin(page: Page) {
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /Security/ }).click();
   await button(page, "Set up app PIN").click();
   await enterPin(page);
@@ -25,7 +24,7 @@ async function setPin(page: Page) {
   await button(page, "Done").click();
 }
 async function addCustomer(page: Page) {
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await button(page, "New customer").click();
   await page.getByPlaceholder("Full name").fill("Aling Nena");
   await button(page, "Save customer").click();
@@ -47,7 +46,7 @@ test.beforeEach(async ({ page, app }) => {
 
 test("PIN setup warns about a forgotten PIN and leads to backup", async ({ page, app }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /Security/ }).click();
   await button(page, "Set up app PIN").click();
   await expect(page.getByText(/can’t recover a forgotten PIN/)).toBeInViewport({ ratio: 1 });
@@ -111,7 +110,7 @@ test("Back asks before discarding a typed amount or note, but not an empty entry
 
 test("Back while locked keeps the backup screen open", async ({ page, app }) => {
   await setPin(page);
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /Backup & restore/ }).click();
   await pressBackWhileLocked(page, app);
   await expect(heading(page, "Backup & restore")).toBeVisible();
@@ -119,7 +118,7 @@ test("Back while locked keeps the backup screen open", async ({ page, app }) => 
 
 test("Back while locked keeps the replayed introduction open", async ({ page, app }) => {
   await setPin(page);
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /Replay introduction/ }).click();
   await pressBackWhileLocked(page, app);
   await expect(button(page, "Skip introduction")).toBeVisible();
@@ -127,7 +126,7 @@ test("Back while locked keeps the replayed introduction open", async ({ page, ap
 
 test("Back while locked keeps the practice tour open", async ({ page, app }) => {
   await setPin(page);
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /Take a guided tour/ }).click();
   await pressBackWhileLocked(page, app);
   await expect(button(page, "Skip tour")).toBeVisible();

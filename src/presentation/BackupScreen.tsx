@@ -1,40 +1,30 @@
-import { commonStyles, useCommon } from "./styles";
-import { themed, useTheme } from "./theme";
 import { useRef, useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from "react-native";
-import type { BackupData, BackupRecord } from "../domain/backup";
+import { Alert, Text, View, type ScrollViewInstance } from "react-native";
 import type { BackupFiles, LedgerService } from "../application/ledger";
-import { Icon, ScreenHeader, Tap } from "./ui";
+import type { BackupData, BackupRecord } from "../domain/backup";
+import { dateTime } from "./dates";
+import Screen from "./Screen";
 import { useBackHandler } from "./Security";
+import { useCommon } from "./styles";
+import { useTheme } from "./theme";
+import {
+  Button,
+  IconCircle,
+  ListRow,
+  Notice,
+  SectionHeading,
+  Stats,
+} from "./ui";
+
 type Counts = { customers: number; entries: number };
-function CountsPanel({ customers, entries }: Counts) {
-  const s = useStyles();
-  return (
-    <View style={[s.panel, s.row]}>
-      <View style={s.column}>
-        <View style={s.label}>
-          <Icon name="users" size="sm" />
-          <Text style={s.small}>Customers</Text>
-        </View>
-        <Text style={s.title}>{customers}</Text>
-      </View>
-      <View style={s.column}>
-        <View style={s.label}>
-          <Icon name="entries" size="sm" />
-          <Text style={s.small}>Transactions</Text>
-        </View>
-        <Text style={s.title}>{entries}</Text>
-      </View>
-    </View>
-  );
-}
+const Records = ({ customers, entries }: Counts) => (
+  <Stats
+    items={[
+      { icon: "users", label: "Customers", value: String(customers) },
+      { icon: "entries", label: "Transactions", value: String(entries) },
+    ]}
+  />
+);
 
 export default function Backup({
   ledger,
@@ -54,8 +44,7 @@ export default function Backup({
   onSaved: () => void;
   onRestored: () => void;
 }) {
-  const s = useStyles();
-  const common = useCommon();
+  const s = useCommon();
   const c = useTheme().colors;
   const [preview, setPreview] = useState<BackupData>();
   const [busy, setBusy] = useState(false);
@@ -80,7 +69,7 @@ export default function Backup({
       const data = ledger.backup();
       await files.share(data);
       setUnconfirmed({ saved: data.savedAt, entries: data.entries.length });
-      // The question replaces the top card, so it always starts on screen.
+      // The question is at the top.
       scroll.current?.scrollTo({ y: 0, animated: false });
     } catch {
       Alert.alert(
@@ -148,133 +137,102 @@ export default function Backup({
     Alert.alert("Backup restored");
   }
 
+  const [icon, title, text] = preview
+    ? ([
+        "restore",
+        "Saved backup",
+        "Made " + dateTime(preview.savedAt),
+      ] as const)
+    : unconfirmed
+      ? ([
+          "backup",
+          "Did you save the backup file?",
+          "Check that it’s in a private place you can open later.",
+        ] as const)
+      : (["backup", "Local backup", last] as const);
   return (
-    <ScrollView ref={scroll} style={s.page} contentContainerStyle={s.content}>
-      <ScreenHeader
-        title={preview ? "Restore backup" : "Backup & restore"}
-        onBack={back}
-        disabled={busy}
-      />
+    <Screen
+      scrollRef={scroll}
+      title={preview ? "Restore backup" : "Backup & restore"}
+      onBack={back}
+      disabled={busy}
+      hero={
+        <View accessibilityLiveRegion="polite" style={[s.inline, { gap: 12 }]}>
+          <IconCircle name={icon} tone="lime" />
+          <View style={s.flex}>
+            <Text
+              accessibilityRole="header"
+              style={[s.heading, { color: c.onPrimary }]}
+            >
+              {title}
+            </Text>
+            <Text style={[s.hint, { color: c.heroText }]}>{text}</Text>
+          </View>
+        </View>
+      }
+      footer={
+        preview ? (
+          <Button
+            grow
+            label="Replace records & restore"
+            tone="danger"
+            onPress={() => confirm(preview)}
+          />
+        ) : unconfirmed ? (
+          <>
+            <Button
+              grow
+              label="Yes, I saved it"
+              onPress={() => confirmSaved(unconfirmed)}
+            />
+            <Button
+              grow
+              label="No, not yet"
+              tone="outlined"
+              onPress={() => setUnconfirmed(undefined)}
+            />
+          </>
+        ) : (
+          <Button
+            grow
+            label={busy ? "Please wait…" : "Create backup"}
+            disabled={busy}
+            onPress={share}
+          />
+        )
+      }
+    >
       {preview ? (
         <>
-          <Text style={s.heading}>Saved backup</Text>
-          <Text style={s.small}>
-            {new Date(preview.savedAt).toLocaleString()}
-          </Text>
-          <CountsPanel
+          <Records
             customers={preview.customers.length}
             entries={preview.entries.length}
           />
-        </>
-      ) : unconfirmed ? (
-        <View
-          style={[s.panel, { borderColor: c.green, borderWidth: 2 }]}
-          accessibilityLiveRegion="polite"
-        >
-          <Text style={s.heading} accessibilityRole="header">
-            Did you save the backup file?
-          </Text>
-          <Text style={s.small}>
-            Check that it’s in a private place you can open later.
-          </Text>
-          <Tap style={s.button} onPress={() => confirmSaved(unconfirmed)}>
-            <Text style={s.action}>Yes, I saved it</Text>
-          </Tap>
-          <Tap
-            style={[s.button, common.secondary]}
-            onPress={() => setUnconfirmed(undefined)}
-          >
-            <Text style={common.secondaryText}>No, not yet</Text>
-          </Tap>
-        </View>
-      ) : (
-        <View style={s.panel}>
-          <View style={s.row}>
-            <View style={s.column}>
-              <Text style={s.heading}>Local backup</Text>
-              <Text style={[s.small, { color: c.ink, fontWeight: "600" }]}>
-                {last}
-              </Text>
-            </View>
-            <View style={s.badge}>
-              <Icon name="backup" color={c.onLime} />
-            </View>
-          </View>
-          <Text style={s.small}>
-            Save the JSON file somewhere private. It’s unencrypted and includes
-            customer names, phone numbers and transaction history.
-          </Text>
-        </View>
-      )}
-      <Text style={s.heading}>Current records</Text>
-      <CountsPanel {...counts} />
-      {preview ? (
-        <>
-          <Text style={s.small}>
-            This will replace all current customers and transactions with the
-            saved copy. Changes since the backup will be lost.
-          </Text>
-          <Tap style={[s.button, s.danger]} onPress={() => confirm(preview)}>
-            <Text style={s.action}>Replace records & restore</Text>
-          </Tap>
-          <Tap style={s.cancel} onPress={cancel}>
-            <Text style={s.heading}>Cancel</Text>
-          </Tap>
+          <Notice
+            warm
+            icon="restore"
+            text="This will replace all current customers and transactions with the saved copy. Changes since the backup will be lost."
+            style={{ marginTop: 16 }}
+          />
         </>
       ) : (
-        <>
-          <Tap
-            style={[s.button, busy && common.disabled]}
-            disabled={busy}
-            onPress={share}
-          >
-            <Text style={s.action}>
-              {busy ? "Please wait…" : "Create backup"}
-            </Text>
-          </Tap>
-          <Tap
-            disabled={busy}
-            style={[s.row, s.panel, busy && common.disabled]}
-            onPress={pick}
-          >
-            <Icon name="restore" />
-            <View style={s.column}>
-              <Text style={s.heading}>Restore backup</Text>
-              <Text style={s.small}>Preview saved records first</Text>
-            </View>
-            <Icon name="right" />
-          </Tap>
-        </>
+        <Notice
+          icon="lock"
+          text="Save the JSON file somewhere private. It’s unencrypted and includes customer names, phone numbers and transaction history."
+        />
       )}
-    </ScrollView>
+      <SectionHeading title="Current records" />
+      <Records {...counts} />
+      {!preview && !unconfirmed && (
+        <ListRow
+          icon="restore"
+          title="Restore backup"
+          text="Preview saved records first"
+          disabled={busy}
+          onPress={pick}
+          style={{ marginTop: 16 }}
+        />
+      )}
+    </Screen>
   );
 }
-const useStyles = themed((c) => {
-  const common = commonStyles(c);
-  return StyleSheet.create({
-    page: { flex: 1, backgroundColor: c.bg },
-    content: { ...common.body, gap: 16, paddingBottom: 40 },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 12,
-    },
-    label: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-      flexWrap: "wrap",
-    },
-    title: { fontSize: 23, fontWeight: "800", color: c.ink },
-    heading: { fontSize: 18, fontWeight: "700", color: c.ink },
-    small: { fontSize: 14, lineHeight: 21, color: c.muted },
-    panel: { ...common.panel, gap: 12 },
-    column: { flex: 1, gap: 5 },
-    badge: { backgroundColor: c.lime, padding: 10, borderRadius: 22 },
-    button: common.button,
-    action: common.white,
-    danger: common.danger,
-    cancel: { alignItems: "center", justifyContent: "center", minHeight: 48 },
-  });
-});

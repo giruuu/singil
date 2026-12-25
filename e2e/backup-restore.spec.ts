@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 async function addCustomer(page: Page, name: string, phone?: string) {
-  await page.getByRole("tab", { name: "Customers", exact: true }).click();
+  await openTab(page, "Customers");
   await page.getByRole("button", { name: "New customer", exact: true }).click();
   await page.getByPlaceholder("Full name").fill(name);
   if (phone) {
@@ -34,7 +34,7 @@ async function recordEntryFromProfile(
 }
 
 async function openBackupScreen(page: Page) {
-  await page.getByRole("tab", { name: "Settings", exact: true }).click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /Backup & restore/ }).click();
   await expect(
     page.getByRole("heading", { name: "Backup & restore", exact: true }),
@@ -100,9 +100,9 @@ test.describe("Backup & restore", () => {
     await recordEntryFromProfile(page, "utang", "80", "Sardinas");
 
     // Open Settings -> Backup & restore and verify exact current counts (2 customers, 5 entries).
-    await page.getByRole("tab", { name: "Settings", exact: true }).click();
+    await openTab(page, "Settings");
     await expect(
-      page.getByText("Local ledger · 2 customers · 5 entries", { exact: true }),
+      page.getByText("2 customers · 5 entries", { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: /Backup & restore/ }).click();
     await expect(countsColumn(page, "Customers", 0)).toContainText("2");
@@ -164,9 +164,9 @@ test.describe("Backup & restore", () => {
     await expect(countsColumn(page, "Customers", 0)).toContainText("3");
     await expect(countsColumn(page, "Transactions", 0)).toContainText("6");
 
-    // Upload again, Cancel on preview button -> records remain unchanged.
+    // Upload again, Back on the preview -> records remain unchanged.
     await uploadBackup(page, exportedJson);
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Backup & restore", exact: true }),
     ).toBeVisible();
@@ -198,10 +198,10 @@ test.describe("Backup & restore", () => {
     expect(await sqlSnapshot(app)).toEqual(snapshotBeforeMutate);
 
     // Verify restored totals, customers, notes, and reversal link.
-    await page.getByRole("tab", { name: "Home", exact: true }).click();
+    await openTab(page, "Home");
     await expect(page.getByText("₱230.00", { exact: true }).first()).toBeVisible();
 
-    await page.getByRole("tab", { name: "Customers", exact: true }).click();
+    await openTab(page, "Customers");
     await expect(page.getByText("Maria Santos", { exact: true })).toBeVisible();
     await expect(page.getByText("Pedro Cruz", { exact: true })).toBeVisible();
     await expect(page.getByText("Extra Customer", { exact: true })).toHaveCount(0);
@@ -214,14 +214,14 @@ test.describe("Backup & restore", () => {
 
     await page.getByRole("button", { name: /Wrong entry/ }).click();
     await expect(page.getByText(/Voided · #/)).toBeVisible();
-    await expect(page.getByText("Void reason · Duplicate utang", { exact: true })).toBeVisible();
+    await expect(page.getByText("Void reason", { exact: true }).locator("..")).toHaveText("Void reasonDuplicate utang");
 
     // Reload and verify restored ledger persists.
     await page.reload();
     await expect(page.getByText("Total to collect", { exact: true })).toBeVisible();
     await expect(page.getByText("₱230.00", { exact: true }).first()).toBeVisible();
 
-    await page.getByRole("tab", { name: "Customers", exact: true }).click();
+    await openTab(page, "Customers");
     await expect(page.getByText("Maria Santos", { exact: true })).toBeVisible();
     await expect(page.getByText("Pedro Cruz", { exact: true })).toBeVisible();
     await expect(page.getByText("Extra Customer", { exact: true })).toHaveCount(0);
@@ -293,7 +293,7 @@ test.describe("Backup & restore", () => {
       await expect(countsColumn(page, "Transactions", 0)).toContainText("1");
     }
 
-    await page.getByRole("tab", { name: "Customers", exact: true }).click();
+    await openTab(page, "Customers");
     await expect(page.getByText("Ana Reyes", { exact: true })).toBeVisible();
     await expect(page.getByText("₱100.00", { exact: true })).toBeVisible();
   });
@@ -341,11 +341,11 @@ test.describe("Backup & restore", () => {
     await expect(app.getAlertDialog()).toContainText("Your current records were kept.");
     await app.clickAlertButton("OK");
 
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(countsColumn(page, "Customers", 0)).toContainText("2");
     await expect(countsColumn(page, "Transactions", 0)).toContainText("3");
 
-    await page.getByRole("tab", { name: "Customers", exact: true }).click();
+    await openTab(page, "Customers");
     await expect(page.getByText("Kept Customer", { exact: true })).toBeVisible();
     await expect(page.getByText("₱300.00", { exact: true })).toBeVisible();
     expect(await sqlSnapshot(app)).toEqual(snapshotBeforeFailedRestore);
@@ -378,7 +378,7 @@ test.describe("Backup & restore", () => {
     await recordEntryFromProfile(page, "utang", "50", "Kape");
 
     // Enable PIN lock, open file chooser, background app to lock, supply file, then unlock.
-    await page.getByRole("tab", { name: "Settings", exact: true }).click();
+    await openTab(page, "Settings");
     await page.getByRole("button", { name: /Security/ }).click();
     await page.getByRole("button", { name: "Set up app PIN", exact: true }).click();
     await enterPin(page, "2580");

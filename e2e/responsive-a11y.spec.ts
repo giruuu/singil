@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 type Viewport = { name: string; width: number; height: number };
 
@@ -84,7 +84,7 @@ test.describe("Responsive layout & accessibility", () => {
       await app.skipIntro();
 
       // Seed one customer and transaction so Home, Customers, Profile, and Activity show real data.
-      await page.getByRole("tab", { name: "Customers", exact: true }).click();
+      await openTab(page, "Customers");
       await page.getByRole("button", { name: "New customer", exact: true }).click();
       await page.getByPlaceholder("Full name").fill("Maria Santos");
       await page.getByPlaceholder("09…").fill("09171234567");
@@ -120,7 +120,7 @@ test.describe("Responsive layout & accessibility", () => {
       await expect(hideBtn).toBeVisible();
 
       // 3. Customers
-      await page.getByRole("tab", { name: "Customers", exact: true }).click();
+      await openTab(page, "Customers");
       await assertNoHorizontalOverflow(page);
       await assertBottomNav(page, vp);
       await assertWithinViewport(page.getByLabel("Search customers"), vp);
@@ -194,13 +194,13 @@ test.describe("Responsive layout & accessibility", () => {
       );
 
       // 6. Activity
-      await page.getByRole("tab", { name: "Activity", exact: true }).click();
+      await openTab(page, "Activity");
       await expect(page.getByText("Activity", { exact: true }).first()).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertBottomNav(page, vp);
 
       // 7. Settings
-      await page.getByRole("tab", { name: "Settings", exact: true }).click();
+      await openTab(page, "Settings");
       await expect(page.getByText("Settings", { exact: true }).first()).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertBottomNav(page, vp);
@@ -211,7 +211,6 @@ test.describe("Responsive layout & accessibility", () => {
         page.getByRole("heading", { name: "Security", exact: true }),
       ).toBeVisible();
       await assertNoHorizontalOverflow(page);
-      await assertBottomNav(page, vp);
       await assertWithinViewport(
         page.getByRole("button", { name: "Back", exact: true }),
         vp,
@@ -228,7 +227,6 @@ test.describe("Responsive layout & accessibility", () => {
         page.getByRole("heading", { name: "Backup & restore", exact: true }),
       ).toBeVisible();
       await assertNoHorizontalOverflow(page);
-      await assertBottomNav(page, vp);
       await assertWithinViewport(
         page.getByRole("button", { name: "Back", exact: true }),
         vp,

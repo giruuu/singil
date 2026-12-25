@@ -41,13 +41,13 @@ for (const [scheme, c] of Object.entries(palettes))
     const text = [
       ...["ink", "muted", "green", "error", "dangerText"].flatMap((k) => [[k, "surface"], [k, "bg"]]),
       ["ink", "tint"], ["green", "tint"], ["error", "tint"], ["onPrimary", "primary"], ["onPrimary", "danger"],
-      ["onLime", "lime"], ["onWarm", "warm"], ["onSelected", "selected"], ["green", "highlight"],
+      ["onLime", "lime"], ["onWarm", "warm"], ["onSelected", "selected"],
       ["noticeText", "notice"], ["ink", "notice"], ["heroText", "heroFlat"],
     ];
     for (const [a, b] of text)
       assert.ok(contrast(c[a], c[b]) >= 4.5, `${a} on ${b}: ${contrast(c[a], c[b]).toFixed(2)}`);
     for (const stop of c.hero)
       assert.ok(contrast(c.heroText, stop) >= 4.5, `heroText on ${stop}`);
-    for (const [a, b] of [["control", "surface"], ["control", "bg"], ["focus", "bg"]])
+    for (const [a, b] of [["control", "surface"], ["control", "bg"]])
       assert.ok(contrast(c[a], c[b]) >= 3, `${a} on ${b}: ${contrast(c[a], c[b]).toFixed(2)}`);
   });

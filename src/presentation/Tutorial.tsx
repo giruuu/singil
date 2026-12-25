@@ -1,20 +1,35 @@
-import { commonStyles } from "./styles";
-import { themed, useTheme } from "./theme";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Icon } from "./ui";
+import { StyleSheet, Text, View } from "react-native";
+import Screen from "./Screen";
 import { useBackHandler } from "./Security";
+import { commonStyles, radius, type, useCommon } from "./styles";
+import { themed, useTheme } from "./theme";
+import { Button, Detail, EntryBadge, Icon, ListRow } from "./ui";
 
 type Props = { onExit: () => void; onTour: () => void };
 
-const pages = 2;
+const pages = [
+  {
+    title: "Your tindahan’s listahan, on your phone",
+    text: "Singil keeps track of who owes you and how much. Just two things to record:",
+  },
+  {
+    title: "Ready when you are",
+    text: "Take a quick look around first. The tour points out each button using practice data, so your records aren’t touched.",
+  },
+];
+const points = [
+  ["addPerson", "Add a customer"],
+  ["plus", "Record an utang and a bayad"],
+  ["lock", "Everything stays on this device"],
+] as const;
 
 export default function Tutorial({ onExit, onTour }: Props) {
   const s = useStyles();
+  const common = useCommon();
   const c = useTheme().colors;
   const [page, setPage] = useState(0);
-  const last = page === pages - 1;
+  const last = page === pages.length - 1;
 
   useBackHandler(() => {
     if (page) setPage(page - 1);
@@ -22,302 +37,151 @@ export default function Tutorial({ onExit, onTour }: Props) {
   });
 
   return (
-    <View style={s.page}>
-      <View style={s.row}>
-        <View style={s.row}>
-          <Icon name="receipt" />
-          <Text style={s.brand}>Singil</Text>
+    <Screen
+      key={page}
+      title="Singil"
+      onBack={last ? () => setPage(0) : undefined}
+      leading={
+        <View style={s.brand}>
+          <Icon name="receipt" color={c.onLime} />
         </View>
-        {!last && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Skip introduction"
-            hitSlop={8}
-            style={({ pressed }) => [
-              s.touch,
-              { marginRight: __DEV__ ? 44 : 0 },
-              pressed && s.pressed,
-            ]}
-            onPress={onExit}
+      }
+      action={
+        <View
+          style={common.inline}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={`Page ${page + 1} of ${pages.length}`}
+        >
+          {pages.map((_, i) => (
+            <View key={i} style={[s.dot, i === page && s.dotOn]} />
+          ))}
+        </View>
+      }
+      hero={
+        <View style={{ gap: 8, paddingTop: 8 }}>
+          <Text
+            style={s.title}
+            accessibilityRole="header"
+            accessibilityLiveRegion="polite"
           >
-            <Text style={s.link}>Skip</Text>
-          </Pressable>
-        )}
-      </View>
-
-      <View
-        style={s.dots}
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityLabel={`Page ${page + 1} of ${pages}`}
-      >
-        {Array.from({ length: pages }, (_, i) => (
-          <View key={i} style={[s.dot, i === page && s.dotOn]} />
-        ))}
-      </View>
-
-      <ScrollView
-        key={page}
-        style={s.scroll}
-        contentContainerStyle={s.body}
-        showsVerticalScrollIndicator={false}
-      >
-        {page === 0 ? (
+            {pages[page].title}
+          </Text>
+          <Text style={[common.copy, { color: c.heroText }]}>
+            {pages[page].text}
+          </Text>
+        </View>
+      }
+      // Both pages keep their buttons in the same two places.
+      footer={
+        last ? (
           <>
-            <Text
-              style={s.title}
-              accessibilityRole="header"
-              accessibilityLiveRegion="polite"
-            >
-              Your tindahan’s listahan, on your phone
-            </Text>
-            <Text style={s.copy}>
-              Singil keeps track of who owes you and how much. Just two things
-              to record:
-            </Text>
-            <LinearGradient colors={c.hero} style={s.card}>
-              <View style={s.row}>
-                <Text style={s.caption}>EXAMPLE · ANA REYES</Text>
-              </View>
-              <Entry
-                icon="up"
-                label="Utang"
-                note="Ana buys on credit"
-                amount="+₱100"
-              />
-              <Entry
-                icon="down"
-                label="Bayad"
-                note="Ana pays you back"
-                amount="−₱40"
-              />
-              <View style={s.rule} />
-              <View style={s.row}>
-                <Text style={s.light}>Still owes</Text>
-                <Text style={s.money} adjustsFontSizeToFit numberOfLines={1}>
-                  ₱60.00
-                </Text>
-              </View>
-            </LinearGradient>
-          </>
-        ) : (
-          <>
-            <Text
-              style={s.title}
-              accessibilityRole="header"
-              accessibilityLiveRegion="polite"
-            >
-              Ready when you are
-            </Text>
-            <Text style={s.copy}>
-              Take a quick tour using the real buttons on a practice ledger.
-              Nothing you do there touches your records.
-            </Text>
-            <View style={s.points}>
-              <Point icon="addPerson" text="Add a customer" />
-              <Point icon="plus" text="Record an utang and a bayad" />
-              <Point icon="lock" text="Everything stays on this device" />
-            </View>
-          </>
-        )}
-      </ScrollView>
-
-      <View style={s.footer}>
-        {last ? (
-          <>
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [s.primary, pressed && s.pressed]}
+            <Button
+              grow
+              label="Take a guided tour"
+              after="right"
               onPress={onTour}
-            >
-              <Text style={s.button}>Take a guided tour</Text>
-              <Icon name="right" color={c.onPrimary} />
-            </Pressable>
-            <View style={s.row}>
-              <Pressable
-                accessibilityRole="button"
-                hitSlop={8}
-                style={({ pressed }) => [s.touch, pressed && s.pressed]}
-                onPress={() => setPage(0)}
-              >
-                <Icon name="back" />
-                <Text style={s.link}>Back</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                hitSlop={8}
-                style={({ pressed }) => [s.touch, pressed && s.pressed]}
-                onPress={onExit}
-              >
-                <Text style={s.link}>Start using Singil</Text>
-              </Pressable>
-            </View>
+            />
+            <Button
+              grow
+              label="Start using Singil"
+              tone="outlined"
+              onPress={onExit}
+            />
           </>
         ) : (
-          <Pressable
-            accessibilityRole="button"
-            style={({ pressed }) => [s.primary, pressed && s.pressed]}
-            onPress={() => setPage(1)}
-          >
-            <Text style={s.button}>Continue</Text>
-            <Icon name="right" color={c.onPrimary} />
-          </Pressable>
-        )}
-      </View>
-    </View>
-  );
-}
-
-function Entry({
-  icon,
-  label,
-  note,
-  amount,
-}: {
-  icon: "up" | "down";
-  label: string;
-  note: string;
-  amount: string;
-}) {
-  const s = useStyles();
-  const c = useTheme().colors;
-  return (
-    <View
-      style={s.row}
-      accessible
-      accessibilityLabel={`${label}: ${note}, ${amount}`}
+          <>
+            <Button
+              grow
+              label="Continue"
+              after="right"
+              onPress={() => setPage(1)}
+            />
+            <Button
+              grow
+              label="Skip"
+              accessibilityLabel="Skip introduction"
+              tone="outlined"
+              onPress={onExit}
+            />
+          </>
+        )
+      }
     >
-      <View style={s.entry}>
-        <View style={s.badge}>
-          <Icon name={icon} color={c.onLime} size="sm" />
-        </View>
-        <View style={s.shrink}>
-          <Text style={s.label}>{label}</Text>
-          <Text style={s.note}>{note}</Text>
-        </View>
-      </View>
-      <Text style={s.amount}>{amount}</Text>
-    </View>
-  );
-}
-
-function Point({
-  icon,
-  text,
-}: {
-  icon: "addPerson" | "plus" | "lock";
-  text: string;
-}) {
-  const s = useStyles();
-  return (
-    <View style={s.point}>
-      <View style={s.pointIcon}>
-        <Icon name={icon} />
-      </View>
-      <Text style={s.pointText}>{text}</Text>
-    </View>
+      {last ? (
+        points.map(([icon, title], i) => (
+          <ListRow
+            key={title}
+            icon={icon}
+            title={title}
+            index={i}
+            count={points.length}
+          />
+        ))
+      ) : (
+        <>
+          <Text style={s.caption}>EXAMPLE · ANA REYES</Text>
+          <ListRow
+            count={3}
+            leading={<EntryBadge credit />}
+            title="Utang"
+            text="Ana buys on credit"
+            trailing={<Text style={common.amount}>+₱100</Text>}
+          />
+          <ListRow
+            index={1}
+            count={3}
+            leading={<EntryBadge credit={false} />}
+            title="Bayad"
+            text="Ana pays you back"
+            trailing={
+              <Text style={[common.amount, { color: c.green }]}>−₱40</Text>
+            }
+          />
+          <View
+            style={[common.slice, common.sliceLast, { paddingVertical: 4 }]}
+          >
+            <View style={common.flex}>
+              <Detail first strong label="Still owes" value="₱60.00" />
+            </View>
+          </View>
+        </>
+      )}
+    </Screen>
   );
 }
 
 const useStyles = themed((c) => {
   const common = commonStyles(c);
   return StyleSheet.create({
-    page: {
-      flex: 1,
-      paddingHorizontal: 20,
-      paddingVertical: 10,
-      maxWidth: 560,
-      width: "100%",
-      alignSelf: "center",
-      gap: 10,
-    },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 8,
-    },
+    // As wide as Back, which takes its place on the next page.
     brand: {
-      fontWeight: "800",
-      fontSize: 22,
-      color: c.ink,
-      letterSpacing: -1,
+      ...common.round,
+      borderWidth: 0,
+      borderRadius: radius.sm,
+      backgroundColor: c.lime,
+      boxShadow: "none",
     },
-    touch: {
-      minHeight: 44,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 5,
-      paddingHorizontal: 4,
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: radius.pill,
+      backgroundColor: c.heroText,
+      opacity: 0.6,
     },
-    link: { fontSize: 15, fontWeight: "700", color: c.green },
-    dots: { flexDirection: "row", gap: 6 },
-    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.control },
-    dotOn: { width: 24, backgroundColor: c.green },
-    scroll: { flex: 1 },
-    body: { paddingVertical: 12, gap: 14 },
+    dotOn: { width: 24, backgroundColor: c.lime, opacity: 1 },
     title: {
-      fontSize: 28,
-      lineHeight: 33,
-      fontWeight: "800",
-      color: c.ink,
-      letterSpacing: -0.8,
+      ...common.title,
+      fontSize: type.display,
+      lineHeight: 34,
+      color: c.onPrimary,
     },
-    copy: { fontSize: 16, lineHeight: 23, color: c.ink },
-    card: { borderRadius: 22, padding: 18, gap: 14 },
     caption: {
-      color: c.lime,
-      fontSize: 12,
+      color: c.muted,
+      fontSize: type.caption,
       letterSpacing: 1.4,
       fontWeight: "700",
+      marginBottom: 8,
     },
-    entry: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
-    badge: {
-      backgroundColor: c.lime,
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    shrink: { flexShrink: 1 },
-    label: { color: c.onPrimary, fontSize: 17, fontWeight: "700" },
-    note: { color: c.heroText, fontSize: 14 },
-    amount: { color: c.onPrimary, fontSize: 18, fontWeight: "700" },
-    rule: { height: 1, backgroundColor: "#478273" },
-    light: { color: "#e4f4ec", fontSize: 16 },
-    money: {
-      color: c.onPrimary,
-      fontSize: 28,
-      fontWeight: "800",
-      flexShrink: 1,
-    },
-    points: { gap: 10 },
-    point: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      backgroundColor: c.tint,
-      borderRadius: 16,
-      padding: 14,
-    },
-    pointIcon: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      backgroundColor: c.surface,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    pointText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: c.ink,
-      flexShrink: 1,
-    },
-    footer: { gap: 4 },
-    primary: common.button,
-    pressed: { opacity: 0.6 },
-    button: common.white,
   });
 });

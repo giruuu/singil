@@ -1,12 +1,14 @@
-import { useMemo } from "react";
-import { ScrollView, SectionList, Text, View } from "react-native";
+import { useMemo, type ReactElement } from "react";
+import { SectionList, Text, View } from "react-native";
 import { byDay, type Customer, type Entry } from "../domain/activity";
 import { CustomerActions } from "./CustomerControls";
 import { dayLabel } from "./dates";
-import { CustomerIdentity, EntryRow } from "./EntryRow";
+import { CustomerHead, EntryRow } from "./EntryRow";
 import { useLayout } from "./layout";
+import Screen, { Figure, HeroRow, Inset } from "./Screen";
+import { room, Spot, useSpotScroll } from "./spot";
 import { useCommon } from "./styles";
-import { BalanceCard, Icon, ScreenHeader, Tap } from "./ui";
+import { EmptyState, ListRow, SectionHeading, TextButton } from "./ui";
 
 type ListProps = {
   entries: Entry[];
@@ -21,48 +23,68 @@ function History({
   masked,
   onOpen,
   onProfile = false,
-  header,
-}: ListProps & { onProfile?: boolean; header: React.ReactElement }) {
+  top,
+}: ListProps & {
+  onProfile?: boolean;
+  top: ReactElement;
+}) {
   const s = useCommon();
   const days = useMemo(() => byDay(entries), [entries]);
   return (
     <SectionList
+      ref={useSpotScroll()}
       style={s.flex}
-      contentContainerStyle={s.body}
+      contentContainerStyle={{ paddingBottom: 32 }}
       stickySectionHeadersEnabled={false}
       sections={days}
       keyExtractor={(e) => String(e.id)}
       renderSectionHeader={({ section }) => (
-        <Text
-          accessibilityRole="header"
-          style={[s.bold, { marginTop: 16, marginBottom: 8 }]}
-        >
-          {dayLabel(section.day, now)}
-        </Text>
+        <Inset>
+          <Text
+            accessibilityRole="header"
+            style={[
+              s.subheading,
+              // Nothing stands above the first day on the Activity tab.
+              !onProfile && section === days[0] && { marginTop: 0 },
+            ]}
+          >
+            {dayLabel(section.day, now)}
+          </Text>
+        </Inset>
       )}
       renderItem={({ item, index, section }) => (
-        <EntryRow
-          entry={item}
-          index={index}
-          count={section.data.length}
-          masked={masked}
-          onProfile={onProfile}
-          onOpen={onOpen}
-        />
+        <Inset>
+          <EntryRow
+            entry={item}
+            index={index}
+            count={section.data.length}
+            masked={masked}
+            onProfile={onProfile}
+            onOpen={onOpen}
+          />
+        </Inset>
       )}
       ListEmptyComponent={
-        <View style={[s.panel, { marginTop: 12 }]}>
-          <Text style={s.hint}>No transactions yet.</Text>
-        </View>
+        <Inset>
+          <EmptyState
+            icon="receipt"
+            text={
+              onProfile
+                ? "No transactions yet."
+                : "No transactions yet. Every utang and bayad you record appears here."
+            }
+          />
+        </Inset>
       }
-      ListHeaderComponent={header}
+      ListHeaderComponent={top}
     />
   );
 }
 
 export function ActivityScreen(props: ListProps) {
-  const s = useCommon();
-  return <History {...props} header={<Text style={s.title}>Activity</Text>} />;
+  return (
+    <Screen title="Activity" list={(top) => <History {...props} top={top} />} />
+  );
 }
 
 export function ProfileScreen({
@@ -82,57 +104,45 @@ export function ProfileScreen({
   const s = useCommon();
   const { columns } = useLayout();
   const owes = customer.balance > 0;
-  const summary = (
-    <>
-      <ScreenHeader title="Customer" onBack={onBack} />
-      <View style={[s.row, { borderBottomWidth: 0, paddingTop: 0 }]}>
-        <CustomerIdentity customer={customer} fullPhone />
-        <Tap style={s.link} onPress={onEdit}>
-          <Text style={s.green}>Edit</Text>
-        </Tap>
-      </View>
-      <BalanceCard
-        label="Remaining balance"
-        amount={customer.balance}
-        masked={list.masked}
-      />
-      <CustomerActions pay={owes} start={onStart} />
-      {owes && (
-        <Tap style={[s.button, s.secondary]} onPress={onShare}>
-          <Icon name="message" />
-          <Text style={s.secondaryText}>Share reminder</Text>
-        </Tap>
-      )}
-    </>
-  );
-  const heading = (
-    <Text
-      accessibilityRole="header"
-      style={[s.heading, { marginTop: columns ? 8 : 20, marginBottom: 0 }]}
-    >
-      History
-    </Text>
-  );
-  if (!columns)
-    return (
-      <History
-        {...list}
-        onProfile
-        header={
-          <>
-            {summary}
-            {heading}
-          </>
-        }
-      />
-    );
-  // The balance stays in view while the history scrolls beside it.
   return (
-    <View style={[s.flex, { flexDirection: "row" }]}>
-      <ScrollView style={s.flex} contentContainerStyle={s.body}>
-        {summary}
-      </ScrollView>
-      <History {...list} onProfile header={heading} />
-    </View>
+    <Screen
+      title="Customer"
+      onBack={onBack}
+      action={<TextButton onHero label="Edit" onPress={onEdit} />}
+      hero={
+        <View style={{ gap: 16 }}>
+          <CustomerHead customer={customer} text={customer.phone} />
+          <HeroRow>
+            <Spot id="balance" style={[room, columns && s.column]}>
+              <Figure
+                label="Remaining balance"
+                amount={customer.balance}
+                masked={list.masked}
+              />
+            </Spot>
+            <CustomerActions
+              pay={owes}
+              start={onStart}
+              style={columns && { flex: 1.4 }}
+            />
+          </HeroRow>
+        </View>
+      }
+      list={(top) => <History {...list} onProfile top={top} />}
+    >
+      {owes && (
+        <ListRow
+          icon="message"
+          title="Share reminder"
+          text="Send a message with the balance"
+          accessibilityLabel="Share reminder"
+          onPress={onShare}
+        />
+      )}
+      <SectionHeading
+        title="History"
+        style={[{ marginBottom: 0 }, !owes && { marginTop: 0 }]}
+      />
+    </Screen>
   );
 }

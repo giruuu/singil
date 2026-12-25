@@ -1,10 +1,11 @@
-import { FlatList, Text, TextInput, View } from "react-native";
+import { FlatList, TextInput, View } from "react-native";
 import { searchCustomers } from "../domain/customers";
 import { peso } from "../domain/money";
 import type { Customer } from "../domain/activity";
 import { NewCustomerButton } from "./CustomerControls";
-import { CustomerIdentity } from "./EntryRow";
-import { Icon, ScreenHeader, slice, Tap } from "./ui";
+import { CustomerRow } from "./EntryRow";
+import Screen, { Inset } from "./Screen";
+import { Button, EmptyState, Icon, SectionHeading } from "./ui";
 import { useCommon } from "./styles";
 import { useTheme } from "./theme";
 
@@ -42,65 +43,68 @@ export default function CustomersScreen({
     : bayad
       ? "No outstanding balances."
       : "Add your first customer to start.";
-  const add = <NewCustomerButton onPress={() => onNew()} />;
-  return (
-    <View style={[s.flex, s.body, { paddingBottom: 0 }]}>
-      {picking && (
-        <ScreenHeader
-          title={bayad ? "Record bayad" : "Add utang"}
-          onBack={onBack}
-        />
-      )}
-      <View style={s.line}>
-        <Text style={picking ? s.heading : s.title}>
-          {picking ? "Choose customer" : "Customers"}
-        </Text>
-        {!picking && add}
-      </View>
-      <View style={[s.field, s.line]}>
-        <Icon name="search" />
-        <TextInput
-          style={[s.input, s.flex]}
-          accessibilityLabel="Search customers"
-          placeholder="Search name or last 4 digits"
-          placeholderTextColor={c.muted}
-          value={query}
-          onChangeText={onQuery}
-        />
-      </View>
-      <FlatList
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 20 }}
-        data={shown}
-        keyExtractor={(p) => String(p.id)}
-        ListEmptyComponent={
-          <View style={[s.panel, { gap: 12 }]}>
-            <Text style={s.hint}>{empty}</Text>
-            {suggest && (
-              <Tap
-                style={[s.button, s.secondary]}
-                onPress={() => onNew(typed.slice(0, 80))}
-              >
-                <Icon name="addPerson" />
-                <Text style={s.secondaryText}>Add “{typed}”</Text>
-              </Tap>
-            )}
-          </View>
-        }
-        ListFooterComponent={picking === "utang" && !suggest ? add : undefined}
-        renderItem={({ item, index }) => (
-          <Tap
-            style={[s.row, slice(s, index, shown.length)]}
-            onPress={() => onSelect(item)}
-          >
-            <CustomerIdentity customer={item} />
-            <Text style={s.bold}>
-              {item.balance ? (masked ? "••••" : peso(item.balance)) : "Paid"}
-            </Text>
-            <Icon name="right" size="sm" />
-          </Tap>
-        )}
+  const search = (
+    <View style={[s.field, s.inline, { borderColor: c.surface }]}>
+      <Icon name="search" />
+      <TextInput
+        style={[s.input, s.flex, { minWidth: 0 }]}
+        accessibilityLabel="Search customers"
+        placeholder="Search name or last 4 digits"
+        placeholderTextColor={c.muted}
+        value={query}
+        onChangeText={onQuery}
       />
     </View>
+  );
+  const nobody = (
+    <Inset>
+      <EmptyState icon={typed ? "search" : "users"} text={empty}>
+        {suggest && (
+          <Button
+            label={`Add “${typed}”`}
+            icon="addPerson"
+            tone="outlined"
+            onPress={() => onNew(typed.slice(0, 80))}
+          />
+        )}
+      </EmptyState>
+    </Inset>
+  );
+  return (
+    <Screen
+      title={picking ? (bayad ? "Record bayad" : "Add utang") : "Customers"}
+      onBack={picking && onBack}
+      action={!bayad && <NewCustomerButton onPress={() => onNew()} />}
+      pinned={search}
+      list={(top) => (
+        <FlatList
+          style={s.flex}
+          contentContainerStyle={{ paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
+          data={shown}
+          keyExtractor={(p) => String(p.id)}
+          ListHeaderComponent={top}
+          ListEmptyComponent={nobody}
+          renderItem={({ item, index }) => (
+            <Inset>
+              <CustomerRow
+                customer={item}
+                index={index}
+                count={shown.length}
+                onPress={() => onSelect(item)}
+                quiet={!item.balance}
+                trailing={
+                  item.balance ? (masked ? "••••" : peso(item.balance)) : "Paid"
+                }
+              />
+            </Inset>
+          )}
+        />
+      )}
+    >
+      {picking && (
+        <SectionHeading title="Choose customer" style={{ marginTop: 0 }} />
+      )}
+    </Screen>
   );
 }

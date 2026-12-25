@@ -1,9 +1,8 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 const text = (page: Page, value: string) => page.getByText(value, { exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const amount = (page: Page) => page.getByRole("textbox", { name: "Amount in pesos" });
 const rows = (page: Page) => page.getByRole("button").filter({ hasText: /(Utang|Bayad) · / });
 const listed = (page: Page, name: string) => page.getByRole("button").filter({ hasText: name });
@@ -12,7 +11,7 @@ const today = (page: Page, label: "Bayad today" | "Utang today") => text(page, l
 const totalCard = (page: Page) => text(page, "Total to collect").locator("../..");
 
 async function createCustomer(page: Page, name: string, phone = "") {
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await button(page, "New customer").click();
   await page.getByPlaceholder("Full name").fill(name);
   if (phone) await page.getByPlaceholder("09…").fill(phone);
@@ -45,7 +44,7 @@ test("records an utang with a note, then partial payments, and keeps it all afte
   await button(page, "Review utang").click();
   await button(page, "Confirm utang · ₱150.50").click();
   await expect(text(page, "Utang added")).toBeVisible();
-  await expect(text(page, "Balance · ₱150.50")).toBeVisible();
+  await expect(text(page, "New balance").locator("..")).toHaveText("New balance₱150.50");
   await button(page, "View customer").click();
   await expect(text(page, "09171234567")).toBeVisible();
   await expect(text(page, note)).toBeVisible();
@@ -67,7 +66,7 @@ test("records an utang with a note, then partial payments, and keeps it all afte
   await expect(detail(page, "New balance")).toHaveText("New balance₱100.50");
   await button(page, "Confirm bayad · ₱50.00").click();
   await expect(text(page, "Bayad recorded")).toBeVisible();
-  await expect(text(page, "Balance · ₱100.50")).toBeVisible();
+  await expect(text(page, "New balance").locator("..")).toHaveText("New balance₱100.50");
   await button(page, "Done").click();
 
   const verifyHome = async () => {
@@ -81,7 +80,7 @@ test("records an utang with a note, then partial payments, and keeps it all afte
 
   await page.reload();
   await verifyHome();
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await listed(page, "Aling Nena").click();
   await expect(text(page, "09171234567")).toBeVisible();
   await expect(text(page, "Remaining balance").locator("../..")).toContainText("₱100.50");
@@ -112,14 +111,14 @@ test("adds a walk-in customer from the picker and settles them with Bayad lahat"
   await expect(amount(page)).toHaveValue("200.00");
   await button(page, "Review bayad").click();
   await button(page, "Confirm bayad · ₱200.00").click();
-  await expect(text(page, "Balance · ₱0.00")).toBeVisible();
+  await expect(text(page, "New balance").locator("..")).toHaveText("New balance₱0.00");
   await button(page, "Done").click();
   await expect(text(page, "0 customers with a balance")).toBeVisible();
 
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await expect(listed(page, "Mang Jose")).toContainText("Paid");
 
-  await tab(page, "Home").click();
+  await openTab(page, "Home");
   await button(page, "Bayad").click();
   await expect(text(page, "No outstanding balances.")).toBeVisible();
   await expect(listed(page, "Mang Jose")).toHaveCount(0);
@@ -128,7 +127,7 @@ test("adds a walk-in customer from the picker and settles them with Bayad lahat"
 test("Home shows only the three latest transactions while Activity shows all", async ({ page }) => {
   await createCustomer(page, "Aling Nena");
   for (const value of ["10", "20", "30", "40"]) {
-    await tab(page, "Home").click();
+    await openTab(page, "Home");
     await button(page, "Add utang").click();
     await listed(page, "Aling Nena").click();
     await amount(page).fill(value);
@@ -141,8 +140,8 @@ test("Home shows only the three latest transactions while Activity shows all", a
   await expect(rows(page)).toContainText(["+₱40.00", "+₱30.00", "+₱20.00"]);
   await button(page, "View all").click();
   await expect(rows(page)).toHaveCount(4);
-  await tab(page, "Home").click();
-  await tab(page, "Activity").click();
+  await openTab(page, "Home");
+  await openTab(page, "Activity");
   await expect(rows(page)).toContainText(["+₱40.00", "+₱30.00", "+₱20.00", "+₱10.00"]);
   await page.reload();
   await expect(rows(page)).toHaveCount(3);

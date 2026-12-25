@@ -1,13 +1,12 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 const text = (page: Page, value: string) => page.getByText(value, { exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const rows = (page: Page) => page.getByRole("button").filter({ hasText: /(Utang|Bayad) · / });
 const app_ = (page: Page) => page.locator("#root");
 const profile = async (page: Page) => {
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await page.getByRole("button").filter({ hasText: "Aling Nena" }).click();
 };
 const today = (page: Page, label: "Bayad today" | "Utang today") => text(page, label).locator("../..");
@@ -28,7 +27,7 @@ test.beforeEach(async ({ page, app }) => {
   await button(page, "Save customer").click();
   await record(page, "utang", "150");
   await record(page, "bayad", "40");
-  await tab(page, "Home").click();
+  await openTab(page, "Home");
   await button(page, "Hide amounts").click();
 });
 
@@ -39,7 +38,7 @@ test("Hide amounts masks every balance until Show amounts is pressed", async ({ 
   await expect(today(page, "Utang today")).toHaveText("Utang today••••");
   await expect(rows(page)).toContainText(["−••••", "+••••"]);
 
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await expect(page.getByRole("button").filter({ hasText: "Aling Nena" })).toContainText("••••");
   await expect(app_(page)).not.toContainText("₱");
 
@@ -48,7 +47,7 @@ test("Hide amounts masks every balance until Show amounts is pressed", async ({ 
   await expect(text(page, "••••")).toBeVisible();
   await expect(app_(page)).not.toContainText("₱");
 
-  await tab(page, "Activity").click();
+  await openTab(page, "Activity");
   await expect(rows(page)).toHaveCount(2);
   await expect(app_(page)).not.toContainText("₱");
   await rows(page).first().click();
@@ -57,7 +56,7 @@ test("Hide amounts masks every balance until Show amounts is pressed", async ({ 
   await expect(text(page, "Current balance").locator("..")).toHaveText("Current balance••••");
   await expect(app_(page)).not.toContainText("₱");
 
-  await tab(page, "Home").click();
+  await openTab(page, "Home");
   await button(page, "Show amounts").click();
   await expect(text(page, "Total to collect").locator("../..")).toContainText("₱110.00");
   await expect(today(page, "Bayad today")).toHaveText("Bayad today₱40.00");
@@ -67,7 +66,7 @@ test("Hide amounts masks every balance until Show amounts is pressed", async ({ 
 
 test("starting an entry while masked asks before showing the balance", async ({ page, app }) => {
   for (const [action, heading] of [["Add utang", "Choose customer"], ["Bayad", "Choose customer"]]) {
-    await tab(page, "Home").click();
+    await openTab(page, "Home");
     await button(page, action).click();
     await expect(app.getAlertDialog()).toContainText("Show amounts for this entry?");
     await app.clickAlertButton("Cancel");
@@ -97,7 +96,7 @@ test("sharing while masked only shares after Continue", async ({ page, app }) =>
 });
 
 test("voiding while masked requires showing amounts first", async ({ page, app }) => {
-  await tab(page, "Activity").click();
+  await openTab(page, "Activity");
   await rows(page).first().click();
   await button(page, "Void transaction").click();
   await expect(app.getAlertDialog()).toContainText("Show amounts to review this void?");
@@ -109,7 +108,7 @@ test("voiding while masked requires showing amounts first", async ({ page, app }
   await button(page, "Void transaction").click();
   await app.clickAlertButton("Show amounts");
   await expect(page.getByRole("textbox", { name: "Reason for voiding" })).toBeVisible();
-  await expect(text(page, "Reversal").locator("..")).toHaveText("Reversal₱40.00");
+  await expect(text(page, "Reversal").locator("..")).toHaveText("Reversal+₱40.00");
   await expect(text(page, "Current balance").locator("..")).toHaveText("Current balance₱110.00");
   await expect(text(page, "New balance").locator("..")).toHaveText("New balance₱150.00");
 });

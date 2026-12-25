@@ -1,11 +1,12 @@
 import { Text, View } from "react-native";
-import { peso } from "../domain/money";
 import type { Customer, Entry } from "../domain/activity";
-import { Icon, slice, Tap } from "./ui";
-import { useCommon } from "./styles";
+import { clock, dateTime } from "./dates";
+import { maskedPhone, signed } from "./format";
+import { type, useCommon } from "./styles";
 import { useTheme } from "./theme";
+import { EntryBadge, ListRow } from "./ui";
 
-export function initials(name: string) {
+function initials(name: string) {
   return name
     .trim()
     .split(/\s+/)
@@ -14,28 +15,82 @@ export function initials(name: string) {
     .join("");
 }
 
-export function CustomerIdentity({
+function Avatar({ customer }: { customer: Customer }) {
+  const s = useCommon();
+  const { people } = useTheme().colors;
+  const [backgroundColor, color] = people[customer.id % people.length];
+  return (
+    <View style={[s.avatar, { backgroundColor }]}>
+      <Text style={[s.action, { flexShrink: 0, color }]}>
+        {initials(customer.name)}
+      </Text>
+    </View>
+  );
+}
+
+/** Who a screen is about, for the green area at the top. */
+export function CustomerHead({
   customer,
-  fullPhone = false,
+  text,
 }: {
   customer: Customer;
-  fullPhone?: boolean;
+  text?: string;
+}) {
+  const s = useCommon();
+  const c = useTheme().colors;
+  return (
+    <View style={[s.inline, { gap: 12 }]}>
+      <Avatar customer={customer} />
+      <View style={s.flex}>
+        <Text style={[s.bold, { fontSize: type.heading, color: c.onPrimary }]}>
+          {customer.name}
+        </Text>
+        {!!text && <Text style={[s.hint, { color: c.heroText }]}>{text}</Text>}
+      </View>
+    </View>
+  );
+}
+
+/** A customer in a list. */
+export function CustomerRow({
+  customer,
+  trailing,
+  quiet = false,
+  ...row
+}: Omit<React.ComponentProps<typeof ListRow>, "title" | "trailing"> & {
+  customer: Customer;
+  /** A balance or status at the end of the row. */
+  trailing?: string;
+  /** For a status that needs no attention. */
+  quiet?: boolean;
 }) {
   const s = useCommon();
   return (
-    <>
-      <View style={s.avatar}>
-        <Text style={s.green}>{initials(customer.name)}</Text>
-      </View>
-      <View style={s.flex}>
-        <Text style={s.bold}>{customer.name}</Text>
-        {!!customer.phone && (
-          <Text style={s.sub}>
-            {fullPhone ? customer.phone : "•••• " + customer.phone.slice(-4)}
-          </Text>
-        )}
-      </View>
-    </>
+    <ListRow
+      {...row}
+      leading={<Avatar customer={customer} />}
+      title={customer.name}
+      text={maskedPhone(customer.phone)}
+      trailing={
+        trailing && <Text style={quiet ? s.hint : s.amount}>{trailing}</Text>
+      }
+    />
+  );
+}
+
+export function EntryAmount({
+  amount,
+  masked,
+}: {
+  amount: number;
+  masked?: boolean;
+}) {
+  const s = useCommon();
+  const c = useTheme().colors;
+  return (
+    <Text style={[s.amount, amount < 0 && { color: c.green }]}>
+      {signed(amount, masked)}
+    </Text>
   );
 }
 
@@ -59,42 +114,25 @@ export function EntryRow({
   onProfile?: boolean;
   onOpen: (entry: Entry) => void;
 }) {
-  const s = useCommon();
-  const c = useTheme().colors;
-  const date = new Date(e.created);
-  const time = { hour: "numeric", minute: "2-digit" } as const;
-  const stamp =
-    !now || date.toDateString() === now.toDateString()
-      ? date.toLocaleTimeString("en-US", time)
-      : date.toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          ...time,
-        });
-  const credit = e.amount > 0;
-  const kind = e.original ? "Reversal" : credit ? "Utang" : "Bayad";
+  const kind = e.original ? "Reversal" : e.amount > 0 ? "Utang" : "Bayad";
+  const today =
+    !now || new Date(e.created).toDateString() === now.toDateString();
   return (
-    <Tap onPress={() => onOpen(e)} style={[s.row, slice(s, index, count)]}>
-      <View style={[s.avatar, credit && { backgroundColor: c.warm }]}>
-        <Icon
-          name={credit ? "up" : "down"}
-          color={credit ? c.onWarm : c.green}
-        />
-      </View>
-      <View style={s.flex}>
-        <Text style={s.bold}>{onProfile ? kind : e.name}</Text>
-        <Text style={s.sub}>
-          {e.reversal ? "Voided · " : ""}
-          {onProfile ? "" : kind + " · "}
-          {stamp}
-        </Text>
-        {onProfile && !!e.note && <Text style={s.sub}>{e.note}</Text>}
-      </View>
-      <Text style={credit ? s.bold : s.green}>
-        {credit ? "+" : "−"}
-        {masked ? "••••" : peso(Math.abs(e.amount))}
-      </Text>
-    </Tap>
+    <ListRow
+      index={index}
+      count={count}
+      onPress={() => onOpen(e)}
+      leading={<EntryBadge credit={e.amount > 0} />}
+      title={onProfile ? kind : e.name}
+      text={[
+        e.reversal && "Voided",
+        !onProfile && kind,
+        today ? clock(e.created) : dateTime(e.created, now),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      note={onProfile ? e.note : undefined}
+      trailing={<EntryAmount amount={e.amount} masked={masked} />}
+    />
   );
 }

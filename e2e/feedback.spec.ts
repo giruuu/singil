@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures/app";
+import { test, expect, openTab } from "./fixtures/app";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const toggle = (page: Page, name: string) => page.getByRole("switch", { name, exact: true });
 
 async function recordUtang(page: Page) {
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await page.getByRole("button", { name: /Ana/ }).click();
   await button(page, "Add utang").click();
   await button(page, "₱100").click();
@@ -27,7 +27,7 @@ test("saving an entry vibrates, and Settings controls vibration and sound separa
   await recordUtang(page);
   expect(await app.getCues()).toEqual(["vibration:saved"]);
 
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await expect(toggle(page, "Vibration")).toBeChecked();
   await expect(toggle(page, "Sound")).not.toBeChecked();
   await toggle(page, "Sound").click();
@@ -41,7 +41,7 @@ test("saving an entry vibrates, and Settings controls vibration and sound separa
   await recordUtang(page);
   expect(await app.getCues()).toEqual(["sound:saved"]);
 
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await toggle(page, "Sound").click();
   await recordUtang(page);
   expect(await app.getCues()).toEqual(["sound:saved"]);
@@ -49,7 +49,7 @@ test("saving an entry vibrates, and Settings controls vibration and sound separa
 
 test("a failed save stays silent, and a switch still works when it cannot be saved", async ({ page, app }) => {
   await app.execSql("CREATE TRIGGER fail BEFORE INSERT ON entries BEGIN SELECT RAISE(ABORT,'disk full'); END");
-  await tab(page, "Customers").click();
+  await openTab(page, "Customers");
   await page.getByRole("button", { name: /Ana/ }).click();
   await button(page, "Add utang").click();
   await button(page, "₱100").click();
@@ -64,7 +64,7 @@ test("a failed save stays silent, and a switch still works when it cannot be sav
   expect(await app.getCues()).toEqual(["vibration:saved"]);
 
   await app.execSql("CREATE TRIGGER fail BEFORE INSERT ON local_preferences BEGIN SELECT RAISE(ABORT,'disk full'); END");
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await toggle(page, "Vibration").click();
   await expect(app.getAlertDialog()).toContainText("Couldn’t save this setting");
   await app.clickAlertButton("OK");
@@ -72,7 +72,7 @@ test("a failed save stays silent, and a switch still works when it cannot be sav
 });
 
 test("a wrong PIN has its own signal and the right one has none", async ({ page, app }) => {
-  await tab(page, "Settings").click();
+  await openTab(page, "Settings");
   await page.getByRole("button", { name: /^Security/ }).click();
   await button(page, "Set up app PIN").click();
   for (const digit of "25802580") await button(page, digit).click();
@@ -103,7 +103,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const)
       };
       look();
     });
-    await tab(page, "Settings").click();
+    await openTab(page, "Settings");
     const seen = () => page.evaluate(() => (window as unknown as { seen: number[] }).seen);
     await expect.poll(async () => (await seen()).at(-1)).toBe(1);
     const faintest = Math.min(...(await seen()));
