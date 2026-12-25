@@ -57,7 +57,7 @@ export default function Ledger({
   files: BackupFiles;
 }) {
   const { rail } = useLayout();
-  const { summary } = useSecurity();
+  const { summary, pinEnabled, recovery } = useSecurity();
   const [entryId, setEntry] = useState(0);
 
   const [tour, setTour] = useState(false);
@@ -264,7 +264,11 @@ export default function Ledger({
           customers={people.length}
           transactions={count}
           push={push}
-          summary={summary}
+          summary={
+            pinEnabled && !recovery.written
+              ? summary + " · No recovery code"
+              : summary
+          }
           backup={lastBackup}
           intro={() => showTutorial(true)}
           tour={() => setTour(true)}

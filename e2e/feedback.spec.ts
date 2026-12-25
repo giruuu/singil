@@ -76,6 +76,7 @@ test("a wrong PIN has its own signal and the right one has none", async ({ page,
   await page.getByRole("button", { name: /^Security/ }).click();
   await button(page, "Set up app PIN").click();
   for (const digit of "25802580") await button(page, digit).click();
+  await button(page, "I wrote it down").click();
   await button(page, "Done").click();
   await button(page, "Lock now").click();
   for (const digit of "2581") await button(page, digit).click();

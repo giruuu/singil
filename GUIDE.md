@@ -24,7 +24,8 @@ To try the regular ledger, use a fictional customer. These steps create persiste
 | Fix an incorrect payment | **Activity** → transaction → **Void transaction**. Read the balance preview and supply a reason. |
 | Switch to dark mode | **Settings → Appearance** → **System**, **Light** or **Dark**. System follows the phone. |
 | Turn vibration or sound on or off | **Settings → Sound & vibration**. Vibration starts on and sound starts off. |
-| Protect access | **Settings → Security** → set and confirm a four-digit PIN |
+| Protect access | **Settings → Security** → set and confirm a four-digit PIN, then write down the recovery code |
+| Get back in after forgetting the PIN | Lock screen → **Forgot PIN?** → enter the recovery code → choose a new PIN → write down the new code |
 | Move to another device | **Settings → Backup & restore** → export the ledger, transfer it privately, then restore it on the other device |
 
 ### How corrections work
@@ -39,7 +40,9 @@ Voiding creates an equal and opposite entry. The original and reversal stay in h
 - To export, choose **Create backup** and save the file through the share sheet. On iOS, use **Save to Files**. Check that the file exists, then tap **Yes, I saved it** so Singil can show your last backup date.
 - Home reminds you to back up after five entries, then weekly when there are new entries.
 - To restore, select the JSON file, compare the saved and current counts, then confirm replacement. **Restore replaces the whole ledger.** Export current records first if you may need them. Invalid imports are rejected. A failed database write rolls back the replacement.
-- App lock settings stay on the device. A PIN restricts access through the app. It does not encrypt the ledger or backups. There is no PIN recovery service. If you forget the PIN, you must reinstall Singil, which erases the ledger on the phone. Keep a backup you can access independently.
+- App lock settings stay on the device. A PIN restricts access through the app. It does not encrypt the ledger or backups.
+- Each PIN comes with a recovery code, shown once. Keep it on paper, away from the phone: anyone with both can open Singil. Using it needs no internet and keeps your records. A PIN set before recovery codes existed has none until you tap **Get code** in **Settings → Security**.
+- Singil never accepts the phone’s own passcode, because other people may know it. If you lose both the PIN and the code, you must reinstall Singil, which erases the ledger on the phone. Keep a backup you can access independently.
 - Biometric unlock is optional on supported devices. Face ID needs a native build with its permission configured. Use a PIN when testing through Expo Go.
 
 ## Run locally
