@@ -21,6 +21,7 @@ async function setPin(page: Page) {
   await enterPin(page);
   await expect(heading(page, "Confirm your PIN")).toBeVisible();
   await enterPin(page);
+  await button(page, "I wrote it down").click();
   await button(page, "Done").click();
 }
 async function addCustomer(page: Page) {
@@ -44,12 +45,12 @@ test.beforeEach(async ({ page, app }) => {
   await app.skipIntro();
 });
 
-test("PIN setup warns about a forgotten PIN and leads to backup", async ({ page, app }) => {
+test("PIN setup warns about losing the PIN and leads to backup", async ({ page, app }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await openTab(page, "Settings");
   await page.getByRole("button", { name: /Security/ }).click();
   await button(page, "Set up app PIN").click();
-  await expect(page.getByText(/can’t recover a forgotten PIN/)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText(/lose both the PIN and the code/)).toBeInViewport({ ratio: 1 });
   await expect(button(page, "Back up first")).toBeInViewport({ ratio: 1 });
   await expect(button(page, "0")).toBeInViewport({ ratio: 1 });
   await button(page, "Back up first").click();
@@ -58,12 +59,14 @@ test("PIN setup warns about a forgotten PIN and leads to backup", async ({ page,
   await expect(heading(page, "Security")).toBeVisible();
 });
 
-test("the lock screen explains a forgotten PIN without unlocking", async ({ page, app }) => {
+test("without a recovery code, the lock screen explains what is left", async ({ page, app }) => {
   await page.setViewportSize({ width: 360, height: 568 });
   await setPin(page);
-  await button(page, "Lock now").click();
+  // A PIN from before recovery codes existed.
+  await page.evaluate(() => localStorage.removeItem("singil_e2e_sec:singil.lock.recovery"));
+  await page.reload();
   await button(page, "Forgot PIN?").click();
-  await expect(app.getAlertDialog()).toContainText("Singil can’t reset your PIN");
+  await expect(app.getAlertDialog()).toContainText("This PIN has no recovery code, so Singil can’t reset your PIN");
   await expect(app.getAlertDialog()).toContainText("erases the records on this phone");
   await app.clickAlertButton("OK");
   await expect(heading(page, "Singil is locked")).toBeVisible();

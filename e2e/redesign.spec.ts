@@ -144,6 +144,7 @@ test("the keypad’s symbols line up with its digits", async ({ page, app }) => 
   await page.getByRole("button", { name: /Security/ }).click();
   await button(page, "Set up app PIN").click();
   for (const digit of "25802580") await button(page, digit).click();
+  await button(page, "I wrote it down").click();
   await button(page, "Continue").click();
   await page.getByRole("button", { name: /^Turn on/ }).click();
   await button(page, "Done").click();

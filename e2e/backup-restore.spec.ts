@@ -383,6 +383,7 @@ test.describe("Backup & restore", () => {
     await page.getByRole("button", { name: "Set up app PIN", exact: true }).click();
     await enterPin(page, "2580");
     await enterPin(page, "2580");
+    await page.getByRole("button", { name: "I wrote it down", exact: true }).click();
     await page.getByRole("button", { name: "Done", exact: true }).click();
 
     await openBackupScreen(page);
