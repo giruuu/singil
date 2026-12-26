@@ -9,6 +9,9 @@
  * - Biometrics (Face ID / Touch ID / fingerprint) are opt-in, need a successful
  *   scan to switch on, and the PIN always works as the fallback.
  * - Turning the lock off needs the PIN (or a biometric scan).
+ * - Each PIN comes with a recovery code to keep on paper. It is the only way to
+ *   replace a forgotten PIN: the phone’s own passcode is often shared, so it
+ *   never opens Singil.
  * - The app locks on start, when it goes to the background, and on "Lock now".
  *   The ledger stays mounted under an opaque cover, so in-progress work (for
  *   example a document picker result) is not lost; it is just hidden and made
@@ -28,7 +31,6 @@ import {
 } from "react";
 import {
   Alert,
-  Animated,
   AppState,
   BackHandler,
   Keyboard,
@@ -44,8 +46,6 @@ import {
 } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as LocalAuthentication from "expo-local-authentication";
-import { useFeedback } from "./feedback";
-import { motionReduced } from "./motion";
 import {
   Button,
   Icon,
@@ -58,18 +58,30 @@ import {
 } from "./ui";
 import { commonStyles, radius, type } from "./styles";
 import { themed, useTheme } from "./theme";
-import type { IconName } from "./icons";
 import { useLayout } from "./layout";
-import Screen, { Outcome } from "./Screen";
-
-import { KEY, type SecurityStorage } from "../application/security";
 import {
-  cooldownFor,
-  samePin,
-  weakPin,
-  PIN_LENGTH,
-  FREE_TRIES,
-} from "../domain/pin";
+  Dots,
+  Keypad,
+  NewPin,
+  PinScreen,
+  tooMany,
+  useCountdown,
+  usePinStyles,
+  useShake,
+  wrongPinMessage,
+} from "./PinPad";
+import { EnterCode, ShowCode } from "./RecoveryCode";
+import Screen, { Frame, Outcome } from "./Screen";
+
+import {
+  createRecovery,
+  KEY,
+  type CodeCheck,
+  type Recovery,
+  type SecurityStorage,
+} from "../application/security";
+import { cooldownFor, samePin, PIN_LENGTH, FREE_TRIES } from "../domain/pin";
+import { shortDate } from "./dates";
 
 /* ------------------------------------------------------------------ */
 /* Context                                                             */
@@ -105,11 +117,25 @@ export type SecurityValue = {
   /** Lock immediately ("Lock now"). No-op when no PIN is set. */
   lock: () => void;
   /* used by SecurityScreen */
-  setPin: (pin: string) => Promise<void>;
+  /** Saves the PIN and returns its new recovery code. */
+  setPin: (pin: string) => Promise<string>;
   checkPin: (pin: string) => Promise<Check>;
   scan: (prompt: string) => Promise<boolean>;
   setBiometric: (on: boolean) => Promise<boolean>;
   disable: () => Promise<void>;
+  recovery: Recovery;
+  checkCode: (code: string) => Promise<CodeCheck>;
+  /** Replaces the PIN after a right code. The app stays locked. */
+  resetPin: (pin: string) => Promise<string>;
+  newCode: () => Promise<string>;
+  confirmCode: () => Promise<void>;
+};
+
+const NO_RECOVERY: Recovery = {
+  exists: false,
+  written: false,
+  resetAt: 0,
+  until: 0,
 };
 
 const SecurityContext = createContext<SecurityValue | null>(null);
@@ -167,6 +193,8 @@ export function SecurityProvider({
     label: "Biometrics",
   });
   const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [recovery, setRecovery] = useState(NO_RECOVERY);
+  const codes = useMemo(() => createRecovery(storage), [storage]);
   // iOS app-switcher snapshot cover (AppState "inactive").
   const [shield, setShield] = useState(false);
 
@@ -212,12 +240,14 @@ export function SecurityProvider({
         fresh = false; // never wipe a PIN on an uncertain answer
       }
       if (fresh) await Promise.all(Object.values(KEY).map(wipe));
-      const [pin, bio, f, u] = await Promise.all([
+      const [pin, bio, f, u, code] = await Promise.all([
         read(KEY.pin),
         read(KEY.bio),
         read(KEY.fails),
         read(KEY.until),
+        codes.state(),
       ]);
+      setRecovery(code);
       const has = !!pin && pin.length === PIN_LENGTH;
       fails.current = Number(f) || 0;
       until.current = Number(u) || 0;
@@ -355,18 +385,52 @@ export function SecurityProvider({
     setStatus("unlocked");
   }, []);
 
-  const setPin = useCallback(async (pin: string) => {
-    if (!/^\d{4}$/.test(pin)) throw new Error("PIN must be 4 digits");
-    await write(KEY.pin, pin);
-    await Promise.all([wipe(KEY.fails), wipe(KEY.until), wipe(KEY.bio)]);
-    fails.current = 0;
-    until.current = 0;
-    setCooldownUntil(0);
-    setBiometricEnabled(false);
-    pinRef.current = true;
-    setPinEnabled(true);
-    setStatus("unlocked");
-  }, []);
+  const savePin = useCallback(
+    async (pin: string, reset: boolean) => {
+      const { code, resetAt } = await codes.savePin(pin, { reset });
+      fails.current = 0;
+      until.current = 0;
+      setCooldownUntil(0);
+      setBiometricEnabled(false);
+      setRecovery({ exists: true, written: false, resetAt, until: 0 });
+      pinRef.current = true;
+      setPinEnabled(true);
+      return code;
+    },
+    [codes],
+  );
+
+  const setPin = useCallback(
+    async (pin: string) => {
+      const code = await savePin(pin, false);
+      setStatus("unlocked");
+      return code;
+    },
+    [savePin],
+  );
+
+  const resetPin = useCallback((pin: string) => savePin(pin, true), [savePin]);
+
+  const checkCode = useCallback(
+    async (typed: string) => {
+      const result = await codes.checkCode(typed);
+      const wait = result.ok ? 0 : result.wait;
+      setRecovery((r) => ({ ...r, until: wait ? Date.now() + wait : 0 }));
+      return result;
+    },
+    [codes],
+  );
+
+  const newCode = useCallback(async () => {
+    const code = await codes.replaceCode();
+    setRecovery((r) => ({ ...r, exists: true, written: false, until: 0 }));
+    return code;
+  }, [codes]);
+
+  const confirmCode = useCallback(async () => {
+    await codes.confirmWritten();
+    setRecovery((r) => ({ ...r, written: true }));
+  }, [codes]);
 
   const setBiometric = useCallback(
     async (on: boolean) => {
@@ -394,6 +458,7 @@ export function SecurityProvider({
     setCooldownUntil(0);
     setPinEnabled(false);
     setBiometricEnabled(false);
+    setRecovery(NO_RECOVERY);
     setStatus("off");
   }, []);
 
@@ -418,6 +483,11 @@ export function SecurityProvider({
       scan,
       setBiometric,
       disable,
+      recovery,
+      checkCode,
+      resetPin,
+      newCode,
+      confirmCode,
     }),
     [
       status,
@@ -433,6 +503,11 @@ export function SecurityProvider({
       scan,
       setBiometric,
       disable,
+      recovery,
+      checkCode,
+      resetPin,
+      newCode,
+      confirmCode,
     ],
   );
 
@@ -458,6 +533,7 @@ export function SecurityProvider({
                     : "blank"
               }
               autoPrompt={autoPrompt}
+              shield={shield}
               onUnlock={unlock}
               onRetry={load}
             />
@@ -475,10 +551,12 @@ export function SecurityProvider({
 function LockOverlay({
   mode,
   autoPrompt,
+  shield,
   onUnlock,
   onRetry,
 }: {
   mode: "lock" | "error" | "blank";
+  shield: boolean;
   autoPrompt: RefObject<boolean>;
   onUnlock: () => void;
   onRetry: () => void;
@@ -487,6 +565,22 @@ function LockOverlay({
   const s = useStyles();
   const { short } = useLayout();
   const insets = useSafeAreaInsets();
+  const [resetting, setResetting] = useState(false);
+  if (mode === "lock" && resetting)
+    return (
+      <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+        <ResetPin onCancel={() => setResetting(false)} onDone={onUnlock} />
+        {/* Keeps a code out of the app switcher’s picture. */}
+        {shield && (
+          <LinearGradient
+            colors={c.hero}
+            style={[StyleSheet.absoluteFill, s.center, s.middle]}
+          >
+            <BrandTile />
+          </LinearGradient>
+        )}
+      </View>
+    );
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       <LinearGradient
@@ -504,10 +598,14 @@ function LockOverlay({
         ]}
       >
         {mode === "lock" && (
-          <LockPad autoPrompt={autoPrompt} onUnlock={onUnlock} />
+          <LockPad
+            autoPrompt={autoPrompt}
+            onUnlock={onUnlock}
+            onForgot={() => setResetting(true)}
+          />
         )}
         {mode === "error" && (
-          <View style={[s.center, { flex: 1, justifyContent: "center" }]}>
+          <View style={[s.fill, s.center, s.middle]}>
             <BrandTile />
             <Text style={[s.h1, s.onDark]}>Singil is locked</Text>
             <Text style={[s.small, s.onDarkSoft, s.centerText]}>
@@ -522,7 +620,7 @@ function LockOverlay({
           </View>
         )}
         {mode === "blank" && (
-          <View style={[s.center, { flex: 1, justifyContent: "center" }]}>
+          <View style={[s.fill, s.center, s.middle]}>
             <BrandTile />
           </View>
         )}
@@ -541,18 +639,97 @@ function BrandTile() {
   );
 }
 
+/** Forgot PIN: a right code, then a new PIN, then the code that replaces it. */
+function ResetPin({
+  onCancel,
+  onDone,
+}: {
+  onCancel: () => void;
+  onDone: () => void;
+}) {
+  const { recovery, checkCode, resetPin, confirmCode } = useSecurity();
+  const [step, setStep] = useState<"code" | "pin" | { code: string }>("code");
+  const cancel = useRef(onCancel);
+  useLayoutEffect(() => {
+    cancel.current = onCancel;
+  });
+  useEffect(() => {
+    // Subscribed last, so it is asked before the lock’s own handler.
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      cancel.current();
+      return true;
+    });
+    // Whoever picks the phone up next has to start again.
+    const away = AppState.addEventListener("change", (state) => {
+      if (state === "background") cancel.current();
+    });
+    return () => {
+      back.remove();
+      away.remove();
+    };
+  }, []);
+
+  return (
+    <Frame>
+      {step === "code" ? (
+        <EnterCode
+          blockedUntil={recovery.until}
+          onCancel={onCancel}
+          onLost={() => explainReinstall("Without your code, ")}
+          onCheck={checkCode}
+          onRight={() => setStep("pin")}
+        />
+      ) : step === "pin" ? (
+        <NewPin
+          title="Create a new PIN"
+          onCancel={onCancel}
+          onSave={async (pin) => setStep({ code: await resetPin(pin) })}
+        />
+      ) : (
+        <ShowCode
+          code={step.code}
+          replaced
+          onWritten={async () => {
+            await confirmCode();
+            onDone();
+          }}
+        />
+      )}
+    </Frame>
+  );
+}
+
+const explainReinstall = (why: string) =>
+  Alert.alert(
+    "Forgot your PIN?",
+    `${why}Singil can’t reset your PIN. If you can’t remember it, the only way back in is to uninstall and reinstall Singil, then restore a backup file.\n\nUninstalling erases the records on this phone. Without a backup file, they can’t be recovered.`,
+  );
+
+const RESET_NOTE_DAYS = 7;
+
 function LockPad({
   autoPrompt,
   onUnlock,
+  onForgot,
 }: {
   autoPrompt: RefObject<boolean>;
   onUnlock: () => void;
+  onForgot: () => void;
 }) {
   const c = useTheme().colors;
   const s = useStyles();
+  const pad = usePinStyles();
   const { short } = useLayout();
-  const { biometricEnabled, biometry, checkPin, scan, cooldownUntil } =
-    useSecurity();
+  const {
+    biometricEnabled,
+    biometry,
+    checkPin,
+    scan,
+    cooldownUntil,
+    recovery,
+  } = useSecurity();
+  const resetLately =
+    Date.now() - recovery.resetAt < RESET_NOTE_DAYS * 24 * 60 * 60_000;
   const [entry, setEntry] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -593,7 +770,7 @@ function LockPad({
   return (
     <ScrollView
       style={s.fill}
-      contentContainerStyle={[s.pinPage, short && s.pinPageShort]}
+      contentContainerStyle={[pad.pinPage, short && pad.pinPageShort]}
     >
       <View style={s.center}>
         <BrandTile />
@@ -601,9 +778,16 @@ function LockPad({
           Singil is locked
         </Text>
         <Text style={[s.small, s.onDarkSoft]}>Enter your PIN to continue</Text>
+        {/* Tells the owner why their usual PIN stopped working. */}
+        {resetLately && (
+          <Text style={[s.small, s.onDarkSoft, s.centerText]}>
+            PIN reset with the recovery code on{" "}
+            {shortDate(recovery.resetAt, new Date())}
+          </Text>
+        )}
         <Dots count={entry.length} dark shake={shake.value} />
         <Text style={[s.msg, s.onDarkSoft]} accessibilityLiveRegion="polite">
-          {wait > 0 ? `Too many tries. Try again in ${fmtWait(wait)}.` : msg}
+          {wait > 0 ? tooMany(wait) : msg}
         </Text>
       </View>
       <View style={s.center}>
@@ -626,150 +810,13 @@ function LockPad({
           label="Forgot PIN?"
           color={c.lime}
           onPress={() =>
-            Alert.alert(
-              "Forgot your PIN?",
-              "Singil can’t reset your PIN. If you can’t remember it, the only way back in is to uninstall and reinstall Singil, then restore a backup file.\n\nUninstalling erases the records on this phone. Without a backup file, they can’t be recovered.",
-            )
+            recovery.exists
+              ? onForgot()
+              : explainReinstall("This PIN has no recovery code, so ")
           }
         />
       </View>
     </ScrollView>
-  );
-}
-
-function wrongPinMessage(r: { wait: number; triesLeft: number }) {
-  if (r.wait > 0) return `Too many tries. Try again in ${fmtWait(r.wait)}.`;
-  if (r.triesLeft <= 2)
-    return `Wrong PIN. ${r.triesLeft} ${r.triesLeft === 1 ? "try" : "tries"} left before a short wait.`;
-  return "Wrong PIN. Try again.";
-}
-
-function fmtWait(ms: number) {
-  const sec = Math.ceil(ms / 1000);
-  if (sec < 60) return `${sec}s`;
-  const m = Math.floor(sec / 60),
-    r = sec % 60;
-  return r ? `${m}m ${r}s` : `${m}m`;
-}
-
-function useCountdown(untilMs: number) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    if (untilMs <= Date.now()) return;
-    setNow(Date.now());
-    const t = setInterval(() => {
-      setNow(Date.now());
-      if (Date.now() >= untilMs) clearInterval(t);
-    }, 1000);
-    return () => clearInterval(t);
-  }, [untilMs]);
-  return Math.max(0, untilMs - now);
-}
-
-/** Signals a wrong PIN: the dots shake, and the phone buzzes if allowed. */
-function useShake() {
-  const { signal } = useFeedback();
-  const value = useRef(new Animated.Value(0)).current;
-  const run = () => {
-    signal("wrong");
-    if (motionReduced()) return;
-    value.setValue(0);
-    Animated.sequence(
-      [-8, 8, -6, 6, 0].map((x) =>
-        Animated.timing(value, {
-          toValue: x,
-          duration: 60,
-          useNativeDriver: true,
-        }),
-      ),
-    ).start();
-  };
-  return { value, run };
-}
-
-/* ------------------------------------------------------------------ */
-/* Shared pin pad pieces                                               */
-/* ------------------------------------------------------------------ */
-
-function Dots({
-  count,
-  dark,
-  shake,
-}: {
-  count: number;
-  dark?: boolean;
-  shake: Animated.Value;
-}) {
-  const c = useTheme().colors;
-  const s = useStyles();
-  const color = dark ? c.lime : c.green;
-  return (
-    <Animated.View
-      style={[s.dots, { transform: [{ translateX: shake }] }]}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`${count} of ${PIN_LENGTH} digits entered`}
-    >
-      {Array.from({ length: PIN_LENGTH }, (_, k) => (
-        <View
-          key={k}
-          style={[
-            s.dot,
-            { borderColor: color },
-            k < count && { backgroundColor: color },
-          ]}
-        />
-      ))}
-    </Animated.View>
-  );
-}
-
-function Keypad({
-  dark,
-  disabled,
-  onDigit,
-  onDelete,
-  extra,
-}: {
-  dark?: boolean;
-  disabled?: boolean;
-  onDigit: (d: string) => void;
-  onDelete: () => void;
-  extra?: { label: string; onPress: () => void };
-}) {
-  const c = useTheme().colors;
-  const s = useStyles();
-  const { short } = useLayout();
-  const size = [s.key, short && s.keyShort];
-  const key = (d: string) => (
-    <Tap
-      press
-      key={d}
-      accessibilityLabel={d}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={() => onDigit(d)}
-      style={[size, dark ? s.keyDark : s.keyLight]}
-    >
-      <Text style={[s.keyText, dark && { color: c.onPrimary }]}>{d}</Text>
-    </Tap>
-  );
-  const symbol = (icon: IconName, label: string, onPress: () => void) => (
-    <Tap press accessibilityLabel={label} onPress={onPress} style={size}>
-      <Icon name={icon} color={dark ? c.lime : c.green} size="lg" />
-    </Tap>
-  );
-  return (
-    <View style={s.keys}>
-      {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(key)}
-      {extra ? (
-        symbol("face", `Unlock with ${extra.label}`, extra.onPress)
-      ) : (
-        <View style={size} />
-      )}
-      {key("0")}
-      {symbol("erase", "Delete", onDelete)}
-    </View>
   );
 }
 
@@ -780,8 +827,8 @@ function Keypad({
 type Step =
   | { name: "home" }
   | { name: "setup" }
-  | { name: "confirm"; first: string }
-  | { name: "verify" } // authenticate before turning the lock off
+  | { name: "verify"; to: "turnOff" | "newCode" }
+  | { name: "code"; code: string; replaced: boolean; newPin: boolean }
   | { name: "offerBio" }
   | { name: "done"; title: string; text: string; next: "home" | "offerBio" };
 
@@ -800,18 +847,101 @@ export function SecurityScreen({
   const home = () => setStep({ name: "home" });
   useBackHandler(home, step.name !== "home");
 
-  if (
-    step.name === "setup" ||
-    step.name === "confirm" ||
-    step.name === "verify"
-  )
+  if (step.name === "setup")
     return (
-      <PinStep
-        key={step.name}
-        step={step}
+      <NewPin
+        title="Create a PIN"
+        notice={
+          <Notice
+            warm
+            icon="lock"
+            text="You’ll get a recovery code next. If you lose both the PIN and the code, reinstalling erases your records."
+            style={s.warning}
+          >
+            <TextButton
+              label="Back up first"
+              onPress={onBackup}
+              style={s.backUp}
+            />
+          </Notice>
+        }
         onCancel={home}
-        onNext={setStep}
-        onBackup={onBackup}
+        onSave={async (pin) =>
+          setStep({
+            name: "code",
+            code: await sec.setPin(pin),
+            replaced: false,
+            newPin: true,
+          })
+        }
+      />
+    );
+
+  if (step.name === "verify") {
+    const turnOff = step.to === "turnOff";
+    const go = async () => {
+      if (!turnOff)
+        return setStep({
+          name: "code",
+          code: await sec.newCode(),
+          replaced: sec.recovery.exists,
+          newPin: false,
+        });
+      await sec.disable();
+      setStep({
+        name: "done",
+        title: "App lock is off",
+        text: "Singil will open without a PIN.",
+        next: "home",
+      });
+    };
+    const failed = () => "Couldn’t save to secure storage. Try again.";
+    return (
+      <PinScreen
+        title="Enter your PIN"
+        hint={turnOff ? "To turn off app lock" : "To get a new recovery code"}
+        blockedUntil={sec.cooldownUntil}
+        onCancel={home}
+        onPin={async (pin) => {
+          const r = await sec.checkPin(pin);
+          if (!r.ok) return r.error ?? wrongPinMessage(r);
+          return go().catch(failed);
+        }}
+        extra={
+          sec.biometricEnabled && sec.biometry.available
+            ? {
+                label: sec.biometry.label,
+                onPress: async () => {
+                  const prompt = turnOff
+                    ? "Turn off app lock"
+                    : "Get a new recovery code";
+                  if (await sec.scan(prompt)) return go().catch(failed);
+                },
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
+  if (step.name === "code")
+    return (
+      <ShowCode
+        code={step.code}
+        replaced={step.replaced}
+        onWritten={async () => {
+          await sec.confirmCode();
+          setStep(
+            step.newPin
+              ? {
+                  name: "done",
+                  title: "PIN is on",
+                  text: "Singil will ask for it when it opens.",
+                  next: sec.biometry.available ? "offerBio" : "home",
+                }
+              : { name: "home" },
+          );
+        }}
       />
     );
 
@@ -836,6 +966,8 @@ export function SecurityScreen({
     );
 
   const unavailable = sec.status === "unavailable";
+  const rows = sec.pinEnabled ? 3 : 2;
+  const { recovery } = sec;
   const bioBlocked = !sec.pinEnabled || !sec.biometry.available;
   return (
     <Screen
@@ -876,7 +1008,7 @@ export function SecurityScreen({
               : "Ask for a PIN when Singil opens"
         }
         index={0}
-        count={2}
+        count={rows}
         trailing={
           !unavailable && (
             <TextButton
@@ -886,7 +1018,11 @@ export function SecurityScreen({
                 sec.pinEnabled ? "Turn off app PIN" : "Set up app PIN"
               }
               onPress={() =>
-                setStep(sec.pinEnabled ? { name: "verify" } : { name: "setup" })
+                setStep(
+                  sec.pinEnabled
+                    ? { name: "verify", to: "turnOff" }
+                    : { name: "setup" },
+                )
               }
             />
           )
@@ -903,7 +1039,7 @@ export function SecurityScreen({
               : "Unlock faster, PIN stays as backup"
         }
         index={1}
-        count={2}
+        count={rows}
         trailing={
           <Switch
             label={sec.biometry.label}
@@ -924,9 +1060,40 @@ export function SecurityScreen({
         }
       />
 
+      {sec.pinEnabled && (
+        <ListRow
+          icon="key"
+          title="Recovery code"
+          text={
+            recovery.written
+              ? "Opens Singil if you forget your PIN"
+              : recovery.exists
+                ? "Not confirmed as written down. Get a new one"
+                : "None yet. You need one if you forget your PIN"
+          }
+          note={
+            recovery.resetAt
+              ? `Last used ${shortDate(recovery.resetAt, new Date())}`
+              : undefined
+          }
+          index={2}
+          count={rows}
+          trailing={
+            <TextButton
+              tonal
+              label={recovery.written ? "Replace" : "Get code"}
+              accessibilityLabel={
+                recovery.written ? "Replace recovery code" : "Get recovery code"
+              }
+              onPress={() => setStep({ name: "verify", to: "newCode" })}
+            />
+          }
+        />
+      )}
+
       <Notice
         icon="lock"
-        text="Your PIN is kept only in this device’s secure storage and is never sent anywhere. Singil can’t recover a forgotten PIN."
+        text="Your PIN and recovery code are kept only in this device’s secure storage and are never sent anywhere. Singil can’t look them up for you."
         style={{ marginTop: 16 }}
       />
     </Screen>
@@ -955,137 +1122,6 @@ function Switch({
     >
       <Toggle on={value} />
     </Tap>
-  );
-}
-
-function PinStep({
-  step,
-  onCancel,
-  onNext,
-  onBackup,
-}: {
-  step: Extract<Step, { name: "setup" | "confirm" | "verify" }>;
-  onCancel: () => void;
-  onNext: (s: Step) => void;
-  onBackup: () => void;
-}) {
-  const s = useStyles();
-  const { short } = useLayout();
-  const sec = useSecurity();
-  const [entry, setEntry] = useState("");
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const shake = useShake();
-  const wait = useCountdown(step.name === "verify" ? sec.cooldownUntil : 0);
-
-  const titles = {
-    setup: ["Create a PIN", "Choose 4 digits you’ll remember"],
-    confirm: ["Confirm your PIN", "Enter it once more"],
-    verify: ["Enter your PIN", "To turn off app lock"],
-  } as const;
-  const [title, hint] = titles[step.name];
-
-  const fail = (message: string) => {
-    setEntry("");
-    setErr(message);
-    shake.run();
-  };
-
-  const turnedOff = () =>
-    onNext({
-      name: "done",
-      title: "App lock is off",
-      text: "Singil will open without a PIN.",
-      next: "home",
-    });
-
-  const submit = async (pin: string) => {
-    if (step.name === "setup") {
-      if (weakPin(pin))
-        return fail("That PIN is easy to guess. Pick another one.");
-      return onNext({ name: "confirm", first: pin });
-    }
-    setBusy(true);
-    try {
-      if (step.name === "confirm") {
-        if (!samePin(pin, step.first))
-          return fail("PINs don’t match. Try again.");
-        await sec.setPin(pin);
-        return onNext({
-          name: "done",
-          title: "PIN is on",
-          text: "Singil will ask for it when it opens.",
-          next: sec.biometry.available ? "offerBio" : "home",
-        });
-      }
-      const r = await sec.checkPin(pin);
-      if (!r.ok) return fail(r.error ?? wrongPinMessage(r));
-      await sec.disable();
-      turnedOff();
-    } catch {
-      fail("Couldn’t save to secure storage. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const canBio =
-    step.name === "verify" && sec.biometricEnabled && sec.biometry.available;
-
-  return (
-    <Screen title={title} onBack={onCancel}>
-      <View style={[s.pinPage, short && s.pinPageShort]}>
-        <View style={[s.center, s.pinIntro, short && { width: 300 }]}>
-          <Text style={s.small}>{hint}</Text>
-          {/* Above the keypad: the fourth digit moves straight to the next step. */}
-          {step.name === "setup" && (
-            <Notice
-              warm
-              icon="lock"
-              text="Singil can’t recover a forgotten PIN. Reinstalling erases your records."
-              style={s.warning}
-            >
-              <TextButton
-                label="Back up first"
-                onPress={onBackup}
-                style={s.backUp}
-              />
-            </Notice>
-          )}
-          <Dots count={entry.length} shake={shake.value} />
-          <Text style={[s.msg, s.error]} accessibilityLiveRegion="polite">
-            {wait > 0 ? `Too many tries. Try again in ${fmtWait(wait)}.` : err}
-          </Text>
-        </View>
-        <Keypad
-          disabled={busy || wait > 0}
-          onDigit={(d) => {
-            if (entry.length >= PIN_LENGTH) return;
-            const next = entry + d;
-            setEntry(next);
-            setErr("");
-            if (next.length === PIN_LENGTH) submit(next);
-          }}
-          onDelete={() => setEntry(entry.slice(0, -1))}
-          extra={
-            canBio
-              ? {
-                  label: sec.biometry.label,
-                  onPress: async () => {
-                    if (!(await sec.scan("Turn off app lock"))) return;
-                    try {
-                      await sec.disable();
-                      turnedOff();
-                    } catch {
-                      fail("Couldn’t update secure storage. Try again.");
-                    }
-                  },
-                }
-              : undefined
-          }
-        />
-      </View>
-    </Screen>
   );
 }
 
@@ -1153,20 +1189,7 @@ const useStyles = themed((c) => {
   return StyleSheet.create({
     fill: { flex: 1 },
     center: { alignItems: "center" },
-    // On its side, a phone has no height for the keypad below the title.
-    pinPage: {
-      flexGrow: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 28,
-    },
-    pinPageShort: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-evenly",
-      gap: 24,
-    },
-    pinIntro: { width: "100%" },
+    middle: { justifyContent: "center" },
     centerText: { textAlign: "center" },
     h1: {
       ...common.title,
@@ -1212,45 +1235,6 @@ const useStyles = themed((c) => {
       gap: 8,
       marginBottom: 2,
     },
-    dots: {
-      flexDirection: "row",
-      justifyContent: "center",
-      gap: 14,
-      marginTop: 16,
-      marginBottom: 8,
-    },
-    dot: { width: 14, height: 14, borderRadius: radius.pill, borderWidth: 2 },
     msg: { minHeight: 20, fontSize: type.small, textAlign: "center" },
-    keys: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      justifyContent: "center",
-      width: 3 * 64 + 2 * 22,
-      columnGap: 22,
-      rowGap: 12,
-      marginTop: 14,
-      marginBottom: 6,
-    },
-    key: {
-      width: 64,
-      height: 64,
-      borderRadius: radius.pill,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    // Four rows have to fit beside the text when a phone is on its side.
-    keyShort: { width: 54, height: 54 },
-    keyLight: {
-      backgroundColor: c.surface,
-      borderWidth: 1,
-      borderColor: c.line,
-      boxShadow: c.shadow.card,
-    },
-    keyDark: {
-      backgroundColor: c.glass,
-      borderWidth: 1,
-      borderColor: c.glassLine,
-    },
-    keyText: { fontSize: type.title, fontWeight: "600", color: c.ink },
   });
 });

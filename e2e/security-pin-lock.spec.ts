@@ -57,6 +57,7 @@ async function setupPin(page: Page, pin: string, hasBiometry = false) {
     page.getByRole("heading", { name: "Confirm your PIN", exact: true }),
   ).toBeVisible();
   await enterPin(page, pin);
+  await page.getByRole("button", { name: "I wrote it down", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "PIN is on", exact: true }),
   ).toBeVisible();
@@ -100,6 +101,7 @@ test.describe("Security PIN & biometric lock", () => {
     ).toBeVisible();
 
     await enterPin(page, "2580");
+    await page.getByRole("button", { name: "I wrote it down", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "PIN is on", exact: true }),
     ).toBeVisible();
@@ -348,6 +350,7 @@ test.describe("Security PIN & biometric lock", () => {
       page.getByRole("heading", { name: "Confirm your PIN", exact: true }),
     ).toBeVisible();
     await enterPin(page, "2580");
+    await page.getByRole("button", { name: "I wrote it down", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "PIN is on", exact: true }),
     ).toBeVisible();

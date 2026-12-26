@@ -196,10 +196,17 @@ for (const scheme of ["light", "dark"] as const)
       for (const key of ["1", "0", "Delete"]) await expect(button(page, key)).toBeInViewport({ ratio: 1 });
       await check("18-pin");
       for (const digit of "25802580") await button(page, digit).click();
+      expect(await place("I wrote it down")).toEqual(home);
+      await check("19-recovery-code");
+      await button(page, "I wrote it down").click();
       await button(page, "Done").click();
+      await check("20-security-on");
       await button(page, "Lock now").click();
-      await check("19-lock");
+      await check("21-lock");
       for (const key of ["1", "0", "Delete"]) await expect(button(page, key)).toBeInViewport({ ratio: 1 });
+      await button(page, "Forgot PIN?").click();
+      expect(await place("Continue")).toEqual(home);
+      await check("22-lock-forgot-pin");
     });
 
 test("turning the phone keeps a half-typed entry and moves the tabs", async ({ page, app }) => {
