@@ -48,7 +48,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as LocalAuthentication from "expo-local-authentication";
 import {
   Button,
-  Icon,
   IconCircle,
   ListRow,
   Notice,
@@ -59,6 +58,7 @@ import {
 import { commonStyles, radius, type } from "./styles";
 import { themed, useTheme } from "./theme";
 import { useLayout } from "./layout";
+import Logo from "./Logo";
 import {
   Dots,
   Keypad,
@@ -576,7 +576,7 @@ function LockOverlay({
             colors={c.hero}
             style={[StyleSheet.absoluteFill, s.center, s.middle]}
           >
-            <BrandTile />
+            <Logo size={64} />
           </LinearGradient>
         )}
       </View>
@@ -606,7 +606,7 @@ function LockOverlay({
         )}
         {mode === "error" && (
           <View style={[s.fill, s.center, s.middle]}>
-            <BrandTile />
+            <Logo size={64} />
             <Text style={[s.h1, s.onDark]}>Singil is locked</Text>
             <Text style={[s.small, s.onDarkSoft, s.centerText]}>
               Couldn’t read the lock settings from this device’s secure storage.
@@ -621,20 +621,10 @@ function LockOverlay({
         )}
         {mode === "blank" && (
           <View style={[s.fill, s.center, s.middle]}>
-            <BrandTile />
+            <Logo size={64} />
           </View>
         )}
       </LinearGradient>
-    </View>
-  );
-}
-
-function BrandTile() {
-  const c = useTheme().colors;
-  const s = useStyles();
-  return (
-    <View style={s.brand}>
-      <Icon name="receipt" color={c.onLime} size="lg" />
     </View>
   );
 }
@@ -773,7 +763,7 @@ function LockPad({
       contentContainerStyle={[pad.pinPage, short && pad.pinPageShort]}
     >
       <View style={s.center}>
-        <BrandTile />
+        <Logo size={64} />
         <Text style={[s.h1, s.onDark]} accessibilityRole="header">
           Singil is locked
         </Text>
@@ -1202,15 +1192,6 @@ const useStyles = themed((c) => {
     onDark: { color: c.onPrimary },
     onDarkSoft: { color: c.heroText },
     error: { color: c.error },
-    brand: {
-      width: 56,
-      height: 56,
-      borderRadius: radius.md,
-      backgroundColor: c.lime,
-      boxShadow: c.shadow.button,
-      alignItems: "center",
-      justifyContent: "center",
-    },
     badge: {
       paddingHorizontal: 9,
       paddingVertical: 3,

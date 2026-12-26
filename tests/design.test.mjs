@@ -17,6 +17,14 @@ test("screens take sizes, corners and colors from the shared styles", () => {
   }
 });
 
+test("the app and its icon files share one logo", () => {
+  const read = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  const shapes = read("src/presentation/Logo.tsx").match(/"M[^"]+Z"/g).map((s) => s.slice(1, -1));
+  assert.equal(shapes.length, 4);
+  const icon = read("design/logo.svg");
+  for (const shape of shapes) assert.ok(icon.includes(shape), shape);
+});
+
 test("amounts, counts, phones and dates read the same everywhere", () => {
   assert.equal(signed(10050), "+₱100.50");
   assert.equal(signed(-4000), "−₱40.00");
