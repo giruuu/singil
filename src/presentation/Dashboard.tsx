@@ -5,9 +5,10 @@ import { CustomerActions } from "./CustomerControls";
 import { EntryRow } from "./EntryRow";
 import { plural } from "./format";
 import { useLayout } from "./layout";
+import Logo from "./Logo";
 import Screen, { Figure, HeroRow } from "./Screen";
 import { room, Spot, useSpotScroll } from "./spot";
-import { commonStyles, radius, useCommon } from "./styles";
+import { useCommon } from "./styles";
 import { themed, useTheme } from "./theme";
 import {
   Button,
@@ -72,11 +73,7 @@ export default function Dashboard({
       wide
       scrollRef={useSpotScroll()}
       title="Singil"
-      leading={
-        <View style={s.brand}>
-          <Icon name="receipt" color={c.onLime} />
-        </View>
-      }
+      leading={<Logo />}
       action={<Text style={[common.hint, s.soft]}>{date}</Text>}
       hero={
         <HeroRow>
@@ -177,12 +174,6 @@ export default function Dashboard({
 
 const useStyles = themed((c) =>
   StyleSheet.create({
-    brand: {
-      ...commonStyles(c).avatar,
-      borderRadius: radius.sm,
-      backgroundColor: c.lime,
-      transform: [{ rotate: "-6deg" }],
-    },
     toggle: {
       backgroundColor: c.glass,
       borderColor: c.glassLine,

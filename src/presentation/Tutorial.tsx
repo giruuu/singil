@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import Logo from "./Logo";
 import Screen from "./Screen";
 import { useBackHandler } from "./Security";
 import { commonStyles, radius, type, useCommon } from "./styles";
 import { themed, useTheme } from "./theme";
-import { Button, Detail, EntryBadge, Icon, ListRow } from "./ui";
+import { Button, Detail, EntryBadge, ListRow } from "./ui";
 
 type Props = { onExit: () => void; onTour: () => void };
 
@@ -41,11 +42,7 @@ export default function Tutorial({ onExit, onTour }: Props) {
       key={page}
       title="Singil"
       onBack={last ? () => setPage(0) : undefined}
-      leading={
-        <View style={s.brand}>
-          <Icon name="receipt" color={c.onLime} />
-        </View>
-      }
+      leading={<Logo />}
       action={
         <View
           style={common.inline}
@@ -155,13 +152,6 @@ const useStyles = themed((c) => {
   const common = commonStyles(c);
   return StyleSheet.create({
     // As wide as Back, which takes its place on the next page.
-    brand: {
-      ...common.round,
-      borderWidth: 0,
-      borderRadius: radius.sm,
-      backgroundColor: c.lime,
-      boxShadow: "none",
-    },
     dot: {
       width: 8,
       height: 8,

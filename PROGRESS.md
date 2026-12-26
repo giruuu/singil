@@ -57,6 +57,7 @@ On the `ui-consistency` branch. Not yet released.
 | Buttons | The button that finishes a form is always in the bottom bar, where the tabs would be. **Add utang** and **Bayad** sit in the green area. |
 | Double taps | The second half of a double tap no longer presses the next screen’s button, so **Review** can’t also confirm. |
 | Keyboard | The bottom bar is meant to stay above the keyboard on Android as well. Check this on a real phone. |
+| Logo | A sari-sari store awning over a torn receipt, on the `new-logo` branch. It replaces the receipt on the app icon, Home, the introduction and the lock screen. |
 | Depth | Cards, buttons and tabs have soft shadows, in both themes. |
 | Color | Each customer’s initials have their own color. |
 | Motion | Content rises into place, the open tab’s pill widens, and the new balance counts up after saving. All stay still with reduced motion. |

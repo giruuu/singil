@@ -90,7 +90,7 @@ To add a tour step, mark the control with a `spot` from [spot.tsx](src/presentat
 
 Vibration and sound follow a saved entry or a wrong PIN, through `useFeedback()`. Animation goes through [motion.tsx](src/presentation/motion.tsx), which stays still when the phone asks for reduced motion.
 
-Icons live in [icons.tsx](src/presentation/icons.tsx). They share one grid, line width and soft fill, come in three sizes, and each symbol has one meaning. The home screen icon in `assets` uses the same receipt as the app.
+Icons live in [icons.tsx](src/presentation/icons.tsx). They share one grid, line width and soft fill, come in three sizes, and each symbol has one meaning. The logo is a sari-sari store awning over a torn receipt. [Logo.tsx](src/presentation/Logo.tsx) draws it in the app, and the icons in `assets` come from the same shapes in [logo.svg](design/logo.svg).
 
 Money is stored in integer centavos. The allowed balance per customer runs from zero to ₱999,999,999.99. Daily totals use the device’s local calendar day. Tests cover amount parsing, balance limits, persistence, voids, backup validation, rollback and tutorial eligibility.
 
