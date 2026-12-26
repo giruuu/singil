@@ -37,10 +37,29 @@ async function firstLaunchOfInstall(): Promise<boolean> {
   }
 }
 
+/** SQLite seeds its generator from the phone’s own source of randomness. */
+async function randomBytes(count: number) {
+  const db = await openDatabaseAsync("singil-security.db", {
+    useNewConnection: true,
+  });
+  try {
+    const row = await db.getFirstAsync<{ hex: string }>(
+      "SELECT hex(randomblob(?)) AS hex",
+      count,
+    );
+    const bytes = (row?.hex.match(/../g) ?? []).map((h) => parseInt(h, 16));
+    if (bytes.length !== count) throw new Error("No random bytes");
+    return bytes;
+  } finally {
+    await db.closeAsync().catch(() => {});
+  }
+}
+
 export const secureStorage: SecurityStorage = {
   available: () => SecureStore.isAvailableAsync(),
   firstLaunchOfInstall,
   read,
   write,
   wipe,
+  randomBytes,
 };

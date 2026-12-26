@@ -25,6 +25,7 @@ export function createWebSecurityStorage(): SecurityStorage {
       if (mode() === "write_error") throw new Error("Secure store delete failed");
       localStorage.removeItem(prefix + key);
     },
+    randomBytes: async (count) => crypto.getRandomValues(new Uint8Array(count)),
   };
 }
 

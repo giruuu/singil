@@ -1,6 +1,6 @@
 # Singil progress
 
-Status on December 23, 2026. AI-assisted summary.
+Status on December 26, 2026. AI-assisted summary.
 
 ## In main
 
@@ -78,8 +78,23 @@ On the `ui-consistency` branch. Not yet released.
 
 To click through the design in a browser, run `npm ci` and `npm run dev` in `e2e`.
 
+## Forgotten PIN
+
+On the `recovery-code` branch, on top of `ui-consistency`. Not yet released.
+
+| Area | What changes |
+| --- | --- |
+| Setting a PIN | Singil shows an 8-character recovery code once, to keep on paper. |
+| Lock screen | **Forgot PIN?** takes the code, then a new PIN, then shows a new code. The old code stops working and the records stay. |
+| Wrong codes | Five tries, then waits that grow from 30 seconds to 15 minutes. Restarting the app doesn’t reset them, and a blocked PIN pad doesn’t block the code. |
+| Leaving halfway | The reset starts again from the PIN pad. A code nobody confirmed writing down is marked in Settings. |
+| Older PINs | Settings says **No recovery code** until the owner gets one. |
+| Phone passcode | Never opens Singil, because other people may know it. |
+
+Checked with 42 unit tests, 84 browser tests and both app bundles. Not yet tried on a real phone.
+
 ## Next
 
-1. Try the new shadows and guided tour on a real phone.
+1. Try the new shadows, guided tour and recovery code on a real phone, and check that the keyboard doesn’t cover the bottom button.
 2. Try version 1.1.0 on a real phone, especially vibration, sound, rotation, dark mode, the share sheet, screen reader and large text.
 3. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.
