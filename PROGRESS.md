@@ -1,6 +1,6 @@
 # Singil progress
 
-Status on December 26, 2026. AI-assisted summary.
+Status on December 27, 2026. AI-assisted summary.
 
 ## In main
 
@@ -49,7 +49,7 @@ Merged in [pull request #5](https://github.com/giruuu/singil/pull/5). Part of ve
 
 ## Depth, consistency and the guided tour
 
-On the `ui-consistency` branch. Not yet released.
+Merged in [pull request #8](https://github.com/giruuu/singil/pull/8), with the logo in [pull request #11](https://github.com/giruuu/singil/pull/11). Part of version 1.2.0.
 
 | Area | What changes |
 | --- | --- |
@@ -57,7 +57,7 @@ On the `ui-consistency` branch. Not yet released.
 | Buttons | The button that finishes a form is always in the bottom bar, where the tabs would be. **Add utang** and **Bayad** sit in the green area. |
 | Double taps | The second half of a double tap no longer presses the next screen’s button, so **Review** can’t also confirm. |
 | Keyboard | The bottom bar is meant to stay above the keyboard on Android as well. Check this on a real phone. |
-| Logo | A sari-sari store awning over a torn receipt, on the `new-logo` branch. It replaces the receipt on the app icon, Home, the introduction and the lock screen. |
+| Logo | A sari-sari store awning over a torn receipt. It replaces the receipt on the app icon, Home, the introduction and the lock screen. |
 | Depth | Cards, buttons and tabs have soft shadows, in both themes. |
 | Color | Each customer’s initials have their own color. |
 | Motion | Content rises into place, the open tab’s pill widens, and the new balance counts up after saving. All stay still with reduced motion. |
@@ -72,8 +72,8 @@ On the `ui-consistency` branch. Not yet released.
 | Check | Result |
 | --- | --- |
 | Type checks | Pass |
-| Unit tests | 37 of 37 pass |
-| Browser tests | 75 of 75 pass |
+| Unit tests | 43 of 43 pass |
+| Browser tests | 84 of 84 pass |
 | Android and iOS bundles | Both export |
 | Real phone | Not yet tried |
 
@@ -81,7 +81,7 @@ To click through the design in a browser, run `npm ci` and `npm run dev` in `e2e
 
 ## Forgotten PIN
 
-On the `recovery-code` branch, on top of `ui-consistency`. Not yet released.
+Merged in [pull request #10](https://github.com/giruuu/singil/pull/10). Part of version 1.2.0.
 
 | Area | What changes |
 | --- | --- |
@@ -92,10 +92,10 @@ On the `recovery-code` branch, on top of `ui-consistency`. Not yet released.
 | Older PINs | Settings says **No recovery code** until the owner gets one. |
 | Phone passcode | Never opens Singil, because other people may know it. |
 
-Checked with 42 unit tests, 84 browser tests and both app bundles. Not yet tried on a real phone.
-
 ## Next
 
 1. Try the new shadows, guided tour and recovery code on a real phone, and check that the keyboard doesn’t cover the bottom button.
-2. Try version 1.1.0 on a real phone, especially vibration, sound, rotation, dark mode, the share sheet, screen reader and large text.
-3. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.
+2. Also try vibration, sound, rotation, dark mode, the share sheet, screen reader and large text there.
+3. Check that the logo doesn’t look like an existing trademark.
+4. Replace the README pictures, which show the older design.
+5. Move the fingerprint and face unlock call out of the Security screen, the one device service a screen still calls directly.
